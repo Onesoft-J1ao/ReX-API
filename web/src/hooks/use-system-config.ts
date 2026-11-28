@@ -57,6 +57,9 @@ interface StatusApiResponse {
     custom_currency_exchange_rate?: number
     perf_metrics_bucket_time?: string
     site_appearance?: {
+      auth_background_enabled?: boolean
+      auth_page_style?: string
+      auth_split_image?: string
       background_image?: string
       background_random_category?: string
       background_blur_opacity?: number
@@ -113,6 +116,14 @@ function normalizeAppearance(
     ),
     legalBackgroundEnabled:
       value?.legal_background_enabled ?? defaults.legalBackgroundEnabled,
+    authBackgroundEnabled:
+      value?.auth_background_enabled ?? defaults.authBackgroundEnabled,
+    authPageStyle: enumValue(
+      value?.auth_page_style,
+      ['centered', 'split'],
+      defaults.authPageStyle
+    ),
+    authSplitImage: value?.auth_split_image?.trim() || '',
     defaultTheme: enumValue(
       value?.default_theme,
       ['system', 'light', 'dark'],
@@ -249,7 +260,7 @@ export function mapStatusDataToConfig(
     homepage: {
       style: enumValue(
         data.homepage?.style,
-        ['default', 'custom', 'preset-1'],
+        ['default', 'custom', 'preset-1', 'preset-2'],
         DEFAULT_HOMEPAGE_CONFIG.style
       ) as HomepageStyle,
       presetTitleMode: enumValue(

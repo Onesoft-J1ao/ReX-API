@@ -66,6 +66,9 @@ export interface SiteAppearanceConfig {
   backgroundRandomCategory: string
   backgroundBlurOpacity: number
   legalBackgroundEnabled: boolean
+  authBackgroundEnabled: boolean
+  authPageStyle: 'centered' | 'split'
+  authSplitImage: string
   defaultTheme: SiteTheme
   defaultThemeOverride: SiteThemeOverride
   defaultThemePreset: SiteThemePreset
@@ -87,7 +90,7 @@ export interface SPAMetaConfig {
   ogDescription: string
 }
 
-export type HomepageStyle = 'default' | 'custom' | 'preset-1'
+export type HomepageStyle = 'default' | 'custom' | 'preset-1' | 'preset-2'
 
 export interface HomepageConfig {
   style: HomepageStyle
@@ -123,6 +126,9 @@ export const DEFAULT_SITE_APPEARANCE: SiteAppearanceConfig = {
   backgroundRandomCategory: '',
   backgroundBlurOpacity: 40,
   legalBackgroundEnabled: true,
+  authBackgroundEnabled: false,
+  authPageStyle: 'centered',
+  authSplitImage: '',
   defaultTheme: 'system',
   defaultThemeOverride: 'none',
   defaultThemePreset: 'default',

@@ -38,7 +38,7 @@ import { useUpdateOption } from '../hooks/use-update-option'
 
 const homepageSchema = z.object({
   HomePageContent: z.string().optional(),
-  HomepageStyle: z.enum(['default', 'custom', 'preset-1']),
+  HomepageStyle: z.enum(['default', 'custom', 'preset-1', 'preset-2']),
   HomepagePresetTitleMode: z.enum(['i18n', 'english']),
   HomepagePresetSLAEnabled: z.boolean(),
   HomepagePresetSLAText: z.string().max(120).optional(),
@@ -54,6 +54,7 @@ const HOMEPAGE_STYLES = [
   { value: 'default', label: 'Default homepage' },
   { value: 'custom', label: 'Custom homepage' },
   { value: 'preset-1', label: 'Homepage preset 1' },
+  { value: 'preset-2', label: 'Homepage preset 2' },
 ] as const
 
 function normalizeValue(value: unknown): string {

@@ -27,6 +27,9 @@ type ConsoleSetting struct {
 	BackgroundUnsplashAccessKey string `json:"background_unsplash_access_key"`
 	BackgroundBlurOpacity       int    `json:"background_blur_opacity"`
 	LegalBackgroundEnabled      bool   `json:"legal_background_enabled"`
+	AuthBackgroundEnabled       bool   `json:"auth_background_enabled"`
+	AuthPageStyle               string `json:"auth_page_style"`
+	AuthSplitImage              string `json:"auth_split_image"`
 	DefaultTheme                string `json:"default_theme"`
 	DefaultThemeOverride        string `json:"default_theme_override"`
 	DefaultThemePreset          string `json:"default_theme_preset"`
@@ -89,6 +92,7 @@ var defaultConsoleSetting = ConsoleSetting{
 	FAQEnabled:                      true,
 	BackgroundBlurOpacity:           40,
 	LegalBackgroundEnabled:          true,
+	AuthPageStyle:                   "centered",
 	DefaultTheme:                    "system",
 	DefaultThemeOverride:            "none",
 	DefaultThemePreset:              "default",
@@ -141,6 +145,9 @@ type AppearanceSetting struct {
 	BackgroundUnsplashQuery  string `json:"background_unsplash_query"`
 	BackgroundBlurOpacity    int    `json:"background_blur_opacity"`
 	LegalBackgroundEnabled   bool   `json:"legal_background_enabled"`
+	AuthBackgroundEnabled    bool   `json:"auth_background_enabled"`
+	AuthPageStyle            string `json:"auth_page_style"`
+	AuthSplitImage           string `json:"auth_split_image"`
 	DefaultTheme             string `json:"default_theme"`
 	DefaultThemeOverride     string `json:"default_theme_override"`
 	DefaultThemePreset       string `json:"default_theme_preset"`
@@ -185,6 +192,9 @@ func GetAppearanceSetting() AppearanceSetting {
 		BackgroundUnsplashQuery:  consoleSetting.BackgroundUnsplashQuery,
 		BackgroundBlurOpacity:    consoleSetting.BackgroundBlurOpacity,
 		LegalBackgroundEnabled:   consoleSetting.LegalBackgroundEnabled,
+		AuthBackgroundEnabled:    consoleSetting.AuthBackgroundEnabled,
+		AuthPageStyle:            consoleSetting.AuthPageStyle,
+		AuthSplitImage:           consoleSetting.AuthSplitImage,
 		DefaultTheme:             consoleSetting.DefaultTheme,
 		DefaultThemeOverride:     consoleSetting.DefaultThemeOverride,
 		DefaultThemePreset:       consoleSetting.DefaultThemePreset,
@@ -321,6 +331,12 @@ func ValidatePublicOption(key, value string) error {
 		return validateUnsplashQuery(value)
 	case "background_unsplash_access_key":
 		return validateUnsplashAccessKey(value)
+	case "auth_background_enabled":
+		return validateEnum(value, "true", "false")
+	case "auth_page_style":
+		return validateEnum(value, "centered", "split")
+	case "auth_split_image":
+		return validatePublicImageURL("login illustration", value)
 	case "background_blur_opacity":
 		parsed, err := strconv.Atoi(strings.TrimSpace(value))
 		if err != nil || parsed < 0 || parsed > 100 {
@@ -361,7 +377,7 @@ func ValidatePublicOption(key, value string) error {
 			return fmt.Errorf("model square table page size must be between 5 and 100")
 		}
 	case "homepage_style":
-		return validateEnum(value, "default", "custom", "preset-1")
+		return validateEnum(value, "default", "custom", "preset-1", "preset-2")
 	case "homepage_preset_title_mode":
 		return validateEnum(value, "i18n", "english")
 	case "homepage_preset_sla_text":

@@ -177,6 +177,9 @@ export type SiteSettings = {
   'console_setting.background_unsplash_access_key': string
   'console_setting.background_blur_opacity': number
   'console_setting.legal_background_enabled': boolean
+  'console_setting.auth_background_enabled': boolean
+  'console_setting.auth_page_style': 'centered' | 'split'
+  'console_setting.auth_split_image': string
   'console_setting.default_theme': 'system' | 'light' | 'dark'
   'console_setting.default_theme_override': 'none' | 'light' | 'dark'
   'console_setting.default_theme_preset':
@@ -209,7 +212,7 @@ export type SiteSettings = {
   'console_setting.spa_meta_description': string
   'console_setting.spa_meta_og_type': string
   'console_setting.spa_meta_og_description': string
-  'console_setting.homepage_style': 'default' | 'custom' | 'preset-1'
+  'console_setting.homepage_style': 'default' | 'custom' | 'preset-1' | 'preset-2'
   'console_setting.homepage_preset_title_mode': 'i18n' | 'english'
   'console_setting.homepage_preset_sla_enabled': boolean
   'console_setting.homepage_preset_sla_text': string
