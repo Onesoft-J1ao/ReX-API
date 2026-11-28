@@ -20,9 +20,11 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Skeleton } from '@/components/ui/skeleton'
+import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 
+import { AuthParticleField } from './components/auth-particle-field'
 import { AuthTrustStrip } from './components/auth-trust-strip'
 
 type AuthLayoutProps = {
@@ -30,9 +32,56 @@ type AuthLayoutProps = {
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
+  const { appearance } = useSystemConfig()
+  if (appearance.authPageStyle === 'split') {
+    return <SplitAuthLayout>{children}</SplitAuthLayout>
+  }
+  return <CenteredAuthLayout>{children}</CenteredAuthLayout>
+}
+
+function BrandMark(props: { className?: string; translucent?: boolean }) {
   const { t } = useTranslation()
-  const { systemName, logo, loading, appearance } = useSystemConfig()
-  const backgroundImage = appearance.backgroundImage
+  const { systemName, logo, loading } = useSystemConfig()
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-2',
+        props.translucent && 'rounded-lg p-2 backdrop-blur-sm'
+      )}
+      style={
+        props.translucent
+          ? {
+              backgroundColor:
+                'color-mix(in oklch, var(--card) 60%, transparent)',
+            }
+          : undefined
+      }
+    >
+      <div className='relative h-8 w-8'>
+        {loading ? (
+          <Skeleton className='absolute inset-0 rounded-full' />
+        ) : (
+          <img
+            src={logo}
+            alt={t('Logo')}
+            className='h-8 w-8 rounded-full object-cover'
+          />
+        )}
+      </div>
+      {loading ? (
+        <Skeleton className='h-6 w-24' />
+      ) : (
+        <h1 className='text-xl font-medium'>{systemName}</h1>
+      )}
+    </div>
+  )
+}
+
+function CenteredAuthLayout({ children }: AuthLayoutProps) {
+  const { systemName, appearance } = useSystemConfig()
+  const backgroundImage = appearance.authBackgroundEnabled
+    ? appearance.backgroundImage
+    : ''
   const blurOpacity = Math.min(
     100,
     Math.max(0, appearance.backgroundBlurOpacity ?? 40)
@@ -51,69 +100,32 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
   return (
     <div
-      className='relative isolate grid min-h-svh max-w-none overflow-x-clip'
+      className='relative isolate grid min-h-svh max-w-none'
       data-console-background={backgroundImage ? 'image' : undefined}
       style={surfaceStyles}
+      data-auth-layout='centered'
+      aria-label={systemName}
     >
-      {backgroundImage ? (
+      {backgroundImage && (
         <div
           aria-hidden='true'
           className='pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat'
           style={{ backgroundImage: `url(${JSON.stringify(backgroundImage)})` }}
         />
-      ) : (
-        <>
-          {/* Same visual language as the landing hero: horizon glow, faint
-              grid fading into a radial mask, and a vignette that keeps the
-              edges quiet so the form owns the viewport. These three tokens
-              (--primary, --muted-foreground, --background) are global, so no
-              landing scope leaks into the rest of the app. */}
-          <div
-            aria-hidden='true'
-            className='pointer-events-none absolute top-[-16rem] left-1/2 -z-10 h-[38rem] w-[120%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_22%,transparent),transparent)]'
-          />
-          <div
-            aria-hidden='true'
-            className='pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(color-mix(in_oklch,var(--muted-foreground)_7%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_oklch,var(--muted-foreground)_7%,transparent)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_75%_60%_at_50%_35%,black,transparent)] [background-size:56px_56px]'
-          />
-          <div
-            aria-hidden='true'
-            className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_70%_at_50%_45%,transparent_55%,var(--background)_100%)]'
-          />
-        </>
       )}
       <Link
         to='/'
         className={cn(
-          'absolute top-4 left-4 z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8',
-          backgroundImage && 'rounded-lg p-2 backdrop-blur-sm'
+          'absolute top-4 left-4 z-10 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'
         )}
-        style={glassSurfaceStyle}
       >
-        <div className='relative h-8 max-w-[12rem]'>
-          {loading ? (
-            <Skeleton className='h-full w-24 rounded-md' />
-          ) : (
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='h-full w-auto rounded-md object-contain'
-            />
-          )}
-        </div>
-        {loading ? (
-          <Skeleton className='h-6 w-24' />
-        ) : (
-          <h1 className='text-xl font-medium'>{systemName}</h1>
-        )}
+        <BrandMark translucent={Boolean(backgroundImage)} />
       </Link>
       <div className='relative z-0 container flex items-center pt-16 sm:pt-0'>
         <div
           className={cn(
-            'mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[520px] sm:p-8',
-            backgroundImage
-              ? 'rounded-lg backdrop-blur-sm'
-              : 'sm:rounded-2xl sm:border sm:bg-card sm:shadow-[0_18px_50px_-24px_rgba(0,0,0,0.35)]'
+            'mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[480px] sm:p-8',
+            backgroundImage && 'rounded-lg backdrop-blur-sm'
           )}
           style={glassSurfaceStyle}
         >
@@ -122,5 +134,118 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * Two-column sign-in: a branded illustration panel beside the form. Below the
+ * large breakpoint the illustration is dropped so the form keeps the full
+ * width, matching the centered layout on phones.
+ */
+function SplitAuthLayout({ children }: AuthLayoutProps) {
+  const { appearance } = useSystemConfig()
+  const illustration = appearance.authSplitImage
+  // A split layout is all about the illustration panel; keep the configured
+  // background image available there instead of behind the form.
+  const backgroundImage =
+    appearance.authBackgroundEnabled && !illustration
+      ? appearance.backgroundImage
+      : ''
+  // A configured illustration wins; otherwise the background image, then the
+  // built-in particle field.
+  const panelImage = illustration || backgroundImage
+
+  return (
+    <div
+      className='grid min-h-svh max-w-none lg:grid-cols-2'
+      data-auth-layout='split'
+    >
+      <div className='bg-muted relative hidden overflow-hidden lg:flex lg:flex-col'>
+        {panelImage ? (
+          <img
+            src={panelImage}
+            alt=''
+            aria-hidden='true'
+            className='absolute inset-0 h-full w-full object-cover'
+          />
+        ) : (
+          <BuiltInIllustration />
+        )}
+        <div className='relative z-10 flex flex-1 flex-col justify-between p-8 xl:p-12'>
+          <Link to='/' className='w-fit transition-opacity hover:opacity-80'>
+            <BrandMark translucent={Boolean(panelImage)} />
+          </Link>
+          <LegalLinks className='text-muted-foreground' />
+        </div>
+      </div>
+
+      <div className='relative flex flex-col'>
+        <div className='flex items-center justify-between p-6 lg:hidden'>
+          <Link to='/' className='transition-opacity hover:opacity-80'>
+            <BrandMark />
+          </Link>
+        </div>
+        <div className='flex flex-1 items-center justify-center px-6 pb-10 lg:px-8 lg:py-12'>
+          <div className='mx-auto flex w-full flex-col justify-center space-y-2 sm:w-[420px]'>
+            {children}
+            <AuthTrustStrip className='pt-4' />
+          </div>
+        </div>
+        <div className='p-6 lg:hidden'>
+          <LegalLinks className='text-muted-foreground text-center' />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Animated particle field drawn from the active theme colors. The glows sit
+ * where the field's strands gather: at its waist and at both of its ends.
+ */
+function BuiltInIllustration() {
+  return (
+    <div
+      aria-hidden='true'
+      className='from-muted via-background to-secondary absolute inset-0 overflow-hidden bg-gradient-to-br'
+    >
+      <div className='bg-chart-3/15 absolute -top-[8%] -left-[10%] size-[44%] rounded-full blur-3xl' />
+      <div className='bg-chart-1/15 absolute top-[28%] left-[34%] size-[44%] rounded-full blur-3xl' />
+      <div className='bg-chart-2/15 absolute -right-[10%] -bottom-[8%] size-[48%] rounded-full blur-3xl' />
+      <AuthParticleField className='absolute inset-0' />
+    </div>
+  )
+}
+
+function LegalLinks(props: { className?: string }) {
+  const { t } = useTranslation()
+  const { status } = useStatus()
+  const links: { label: string; to: '/user-agreement' | '/privacy-policy' }[] =
+    []
+  if (status?.user_agreement_enabled) {
+    links.push({ label: t('User Agreement'), to: '/user-agreement' })
+  }
+  if (status?.privacy_policy_enabled) {
+    links.push({ label: t('Privacy Policy'), to: '/privacy-policy' })
+  }
+  if (links.length === 0) return null
+
+  return (
+    <nav
+      aria-label={t('Legal documents')}
+      className={cn('flex flex-wrap gap-x-6 gap-y-2 text-xs', props.className)}
+    >
+      {/* Router links: both pages are app routes, so a plain anchor would
+          reload the whole app just to switch pages. */}
+      {links.map((link) => (
+        <Link
+          key={link.to}
+          to={link.to}
+          className='hover:text-primary underline-offset-4 hover:underline'
+        >
+          {link.label}
+        </Link>
+      ))}
+    </nav>
   )
 }

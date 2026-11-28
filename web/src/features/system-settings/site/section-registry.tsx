@@ -89,6 +89,12 @@ const SITE_SECTIONS = [
             settings['console_setting.background_blur_opacity'],
           legalBackgroundEnabled:
             settings['console_setting.legal_background_enabled'] ?? true,
+          authBackgroundEnabled:
+            settings['console_setting.auth_background_enabled'] ?? false,
+          authPageStyle:
+            settings['console_setting.auth_page_style'] ?? 'centered',
+          authSplitImage:
+            settings['console_setting.auth_split_image'] ?? '',
           defaultTheme: settings['console_setting.default_theme'],
           defaultThemeOverride:
             settings['console_setting.default_theme_override'],

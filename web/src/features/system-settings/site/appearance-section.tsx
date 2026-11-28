@@ -59,6 +59,9 @@ const appearanceSchema = z.object({
   backgroundUnsplashAccessKey: z.string(),
   backgroundBlurOpacity: z.coerce.number().min(0).max(100).default(40),
   legalBackgroundEnabled: z.boolean(),
+  authBackgroundEnabled: z.boolean(),
+  authPageStyle: z.enum(['centered', 'split']),
+  authSplitImage: z.string(),
   defaultTheme: z.enum(['system', 'light', 'dark']),
   defaultThemeOverride: z.enum(['none', 'light', 'dark']),
   defaultThemePreset: z.string(),
@@ -83,6 +86,9 @@ const OPTION_KEYS: Record<keyof AppearanceFormValues, string> = {
     'console_setting.background_unsplash_access_key',
   backgroundBlurOpacity: 'console_setting.background_blur_opacity',
   legalBackgroundEnabled: 'console_setting.legal_background_enabled',
+  authBackgroundEnabled: 'console_setting.auth_background_enabled',
+  authPageStyle: 'console_setting.auth_page_style',
+  authSplitImage: 'console_setting.auth_split_image',
   defaultTheme: 'console_setting.default_theme',
   defaultThemeOverride: 'console_setting.default_theme_override',
   defaultThemePreset: 'console_setting.default_theme_preset',
@@ -265,6 +271,76 @@ export function AppearanceSection({ defaultValues }: AppearanceSectionProps) {
                       'Apply the configured background image to the user agreement and privacy policy.'
                     )}
                   />
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='authBackgroundEnabled'
+                render={({ field }) => (
+                  <SettingsSwitchField
+                    controlId='auth-background-enabled'
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    label={t('Sign-in page background')}
+                    description={t(
+                      'Show the configured background image behind the sign-in form. The split layout ignores it when an illustration is set.'
+                    )}
+                  />
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='authPageStyle'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Sign-in layout')}</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value='centered'>
+                          {t('Centered form')}
+                        </SelectItem>
+                        <SelectItem value='split'>
+                          {t('Two-column with illustration')}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      {t(
+                        'The two-column layout collapses to the centered form below the large breakpoint.'
+                      )}
+                    </FormDescription>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name='authSplitImage'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Sign-in illustration')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder='/_custom/img/auth-split.webp'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'Left panel image for the two-column layout. Leave empty for the built-in particle field.'
+                      )}
+                    </FormDescription>
+                  </FormItem>
                 )}
               />
 
