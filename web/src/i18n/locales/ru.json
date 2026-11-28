@@ -8126,7 +8126,8 @@
     "Two-column with illustration": "Две колонки с иллюстрацией",
     "The two-column layout collapses to the centered form below the large breakpoint.": "Двухколоночный макет сворачивается в форму по центру ниже большого брейкпоинта.",
     "Sign-in illustration": "Иллюстрация страницы входа",
-    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Изображение левой панели для двухколоночного макета. Оставьте пустым для встроенного поля частиц."
+    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Изображение левой панели для двухколоночного макета. Оставьте пустым для встроенного поля частиц.",
+    "Available daily {{window}}": "Доступно ежедневно {{window}}"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

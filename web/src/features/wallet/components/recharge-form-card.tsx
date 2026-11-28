@@ -340,11 +340,11 @@ export function RechargeFormCard({
           {hasConfigurableTopup && (
             <>
               {presetAmounts.length > 0 && (
-                <div className='space-y-2.5 sm:space-y-3'>
-                  <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                <div className='space-y-1.5'>
+                  <Label className='text-muted-foreground text-[11px] font-medium tracking-wider uppercase'>
                     {t('Amount')}
                   </Label>
-                  <div className='grid grid-cols-2 gap-1.5 sm:gap-3 md:grid-cols-4'>
+                  <div className='grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2'>
                     {presetAmounts.map((preset) => {
                       const discount =
                         preset.discount ||
@@ -352,34 +352,44 @@ export function RechargeFormCard({
                         1.0
                       const { displayValue, hasDiscount } =
                         calculatePresetPricing(
-                        preset.value,
-                        priceRatio,
-                        discount,
-                        usdExchangeRate
-                      )
+                          preset.value,
+                          priceRatio,
+                          discount,
+                          usdExchangeRate
+                        )
+                      const isSelected = selectedPreset === preset.value
                       return (
-                        <Button
+                        <button
                           key={preset.value}
-                          variant='outline'
-                          className={cn(
-                            'flex min-h-16 flex-col items-start rounded-md px-3 py-2 text-left whitespace-normal sm:min-h-[72px] sm:p-4',
-                            selectedPreset === preset.value
-                              ? 'border-foreground bg-foreground/5 dark:border-foreground dark:bg-foreground/10'
-                              : 'border-muted'
-                          )}
+                          type='button'
+                          aria-pressed={isSelected}
                           onClick={() => onSelectPreset(preset)}
+                          className={cn(
+                            'group relative flex h-12 flex-col items-center justify-center overflow-hidden rounded-lg border transition-all duration-150',
+                            isSelected
+                              ? 'border-foreground/70 bg-foreground/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                              : 'border-border/60 bg-gradient-to-b from-transparent to-foreground/[0.025] hover:border-foreground/40 hover:to-foreground/[0.05]'
+                          )}
                         >
-                          <div className='flex w-full items-center justify-between'>
-                            <div className='font-mono text-base font-semibold tabular-nums sm:text-lg'>
-                              {formatNumber(displayValue)}
-                            </div>
-                            {hasDiscount && (
-                              <div className='text-success text-xs font-medium'>
-                                {getDiscountLabel(discount)}
-                              </div>
+                          {/* 选中时左侧竖条标记 */}
+                          <span
+                            aria-hidden='true'
+                            className={cn(
+                              'absolute inset-y-1.5 left-0 w-0.5 rounded-full transition-opacity',
+                              isSelected
+                                ? 'bg-foreground opacity-100'
+                                : 'opacity-0'
                             )}
-                          </div>
-                        </Button>
+                          />
+                          <span className='font-mono text-sm leading-none font-semibold tabular-nums'>
+                            {formatNumber(displayValue)}
+                          </span>
+                          {hasDiscount && (
+                            <span className='text-success mt-0.5 text-[10px] leading-none font-medium'>
+                              {getDiscountLabel(discount)}
+                            </span>
+                          )}
+                        </button>
                       )
                     })}
                   </div>
@@ -430,15 +440,31 @@ export function RechargeFormCard({
                         method,
                         topupInfo
                       )
-                      const disabled = minTopup > topupAmount
-                      const disabledReason = disabled
-                        ? t('Minimum topup amount: {{amount}}', {
-                            amount: minTopup,
-                          })
-                        : undefined
-                      const disabledLabel = disabled
-                        ? `${t('Minimum:')} ${minTopup}`
-                        : undefined
+                      // 营业窗口外的网关仍然展示，但不能选；置灰并给出开放时间。
+                      const unavailable = method.unavailable === 'true'
+                      const schedule =
+                        unavailable &&
+                        method.available_from &&
+                        method.available_to
+                          ? `${method.available_from} - ${method.available_to}`
+                          : undefined
+                      const disabled = unavailable || minTopup > topupAmount
+                      let disabledReason: string | undefined
+                      if (unavailable) {
+                        disabledReason = t('Available daily {{window}}', {
+                          window: schedule ?? '',
+                        })
+                      } else if (disabled) {
+                        disabledReason = t('Minimum topup amount: {{amount}}', {
+                          amount: minTopup,
+                        })
+                      }
+                      let disabledLabel: string | undefined
+                      if (unavailable) {
+                        disabledLabel = schedule
+                      } else if (disabled) {
+                        disabledLabel = `${t('Minimum:')} ${minTopup}`
+                      }
 
                       const button = (
                         <Button
@@ -452,7 +478,10 @@ export function RechargeFormCard({
                               ? `${method.name}. ${disabledReason}`
                               : method.name
                           }
-                          className='min-h-14 min-w-0 justify-start gap-2 rounded-md px-3 py-2 text-left'
+                          className={cn(
+                            'min-h-14 min-w-0 justify-start gap-2 rounded-md px-3 py-2 text-left',
+                            unavailable && 'opacity-50'
+                          )}
                         >
                           {paymentLoading === methodKey ? (
                             <Loader2 className='h-4 w-4 animate-spin' />
@@ -498,6 +527,11 @@ export function RechargeFormCard({
                       )}
                     </AlertDescription>
                   </Alert>
+                )}
+
+                {/* 支付方式下方的公告，后台「支付设置 → 支付公告」可编辑 */}
+                {topupInfo?.payment_announcement && (
+                  <PaymentAnnouncement markdown={topupInfo.payment_announcement} />
                 )}
               </div>
 
@@ -608,10 +642,6 @@ export function RechargeFormCard({
             />
           </div>
         )}
-
-      {topupInfo?.payment_announcement && (
-        <PaymentAnnouncement markdown={topupInfo.payment_announcement} />
-      )}
 
       {/* Redemption Code Section */}
       {redemptionEnabled ? (

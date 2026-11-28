@@ -8126,7 +8126,8 @@
     "Two-column with illustration": "2カラム + イラスト",
     "The two-column layout collapses to the centered form below the large breakpoint.": "分割レイアウトは大画面のブレークポイント未満で中央揃えフォームに変わります。",
     "Sign-in illustration": "サインインのイラスト",
-    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "2カラムレイアウトの左パネル画像。空欄にすると内蔵のパーティクルフィールドを使用します。"
+    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "2カラムレイアウトの左パネル画像。空欄にすると内蔵のパーティクルフィールドを使用します。",
+    "Available daily {{window}}": "毎日 {{window}} に利用可能"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

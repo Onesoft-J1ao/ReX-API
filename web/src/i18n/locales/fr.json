@@ -8126,7 +8126,8 @@
     "Two-column with illustration": "Deux colonnes avec illustration",
     "The two-column layout collapses to the centered form below the large breakpoint.": "La mise en page en deux colonnes se replie sur le formulaire centré sous le grand point d'arrêt.",
     "Sign-in illustration": "Illustration de connexion",
-    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Image du panneau gauche pour la mise en page en deux colonnes. Laisser vide pour le champ de particules intégré."
+    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Image du panneau gauche pour la mise en page en deux colonnes. Laisser vide pour le champ de particules intégré.",
+    "Available daily {{window}}": "Disponible tous les jours {{window}}"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

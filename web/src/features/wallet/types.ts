@@ -200,6 +200,15 @@ export interface PaymentMethod {
   fee?: number
   /** Percentage fee charged to the payer */
   fee_rate?: number
+  /**
+   * Set when the gateway's schedule window is closed. The method still renders
+   * so the payer can see it exists, but it cannot be selected.
+   */
+  unavailable?: string
+  /** Schedule window start, present with `unavailable` when a window is set. */
+  available_from?: string
+  /** Schedule window end, present with `unavailable` when a window is set. */
+  available_to?: string
 }
 
 /**

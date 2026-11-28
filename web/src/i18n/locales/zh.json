@@ -8219,7 +8219,8 @@
     "Two-column with illustration": "分屏 + 插图",
     "The two-column layout collapses to the centered form below the large breakpoint.": "分屏布局在大屏断点以下自动退化为居中表单。",
     "Sign-in illustration": "登录页插图",
-    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "分屏布局的左侧面板图片。留空则使用内置粒子场。"
+    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "分屏布局的左侧面板图片。留空则使用内置粒子场。",
+    "Available daily {{window}}": "每日可用时间 {{window}}"
   },
   "Time range": "时间范围",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

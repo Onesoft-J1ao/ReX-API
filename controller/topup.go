@@ -31,12 +31,17 @@ func GetTopUpInfo(c *gin.Context) {
 
 	// 获取支付方式
 	payMethods := make([]map[string]string, 0, len(operation_setting.PayMethods)+4)
-	for _, gateway := range operation_setting.GetAvailableEpayGateways() {
+	now := time.Now()
+	for _, gateway := range operation_setting.GetEpayGateways() {
+		if !gateway.Enabled {
+			continue
+		}
+		available := gateway.IsAvailableAt(now)
 		for _, method := range gateway.PayMethods {
 			if method["type"] == model.PaymentMethodWaffoPancake {
 				continue
 			}
-			copy := make(map[string]string, len(method)+1)
+			copy := make(map[string]string, len(method)+3)
 			for key, value := range method {
 				copy[key] = value
 			}
@@ -44,6 +49,14 @@ func GetTopUpInfo(c *gin.Context) {
 				copy["name"] = copy["type"]
 			}
 			copy["gateway"] = gateway.ID
+			// 营业窗口外的网关仍然展示，但标记为不可用并带上窗口，前端据此置灰并提示。
+			if !available {
+				copy["unavailable"] = "true"
+				if gateway.ScheduleEnabled {
+					copy["available_from"] = gateway.ScheduleStart
+					copy["available_to"] = gateway.ScheduleEnd
+				}
+			}
 			payMethods = append(payMethods, copy)
 		}
 	}

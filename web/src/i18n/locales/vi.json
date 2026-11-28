@@ -8126,7 +8126,8 @@
     "Two-column with illustration": "Hai cột kèm hình minh họa",
     "The two-column layout collapses to the centered form below the large breakpoint.": "Bố cục hai cột tự thu về biểu mẫu căn giữa dưới điểm ngắt màn hình lớn.",
     "Sign-in illustration": "Hình minh họa trang đăng nhập",
-    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Ảnh bảng trái cho bố cục hai cột. Để trống để dùng trường hạt tích hợp sẵn."
+    "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Ảnh bảng trái cho bố cục hai cột. Để trống để dùng trường hạt tích hợp sẵn.",
+    "Available daily {{window}}": "Khả dụng hàng ngày {{window}}"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
