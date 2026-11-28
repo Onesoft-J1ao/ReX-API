@@ -263,7 +263,7 @@ function GroupSection(props: {
                   aria-expanded={open}
                   onClick={() => toggle(family.id)}
                   className={cn(
-                    'flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs transition-colors',
+                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
                     open ? 'bg-muted/70' : 'hover:bg-muted/60'
                   )}
                 >
@@ -318,7 +318,7 @@ function GroupSection(props: {
                             tabIndex={open ? -1 : undefined}
                             onClick={() => props.onChange(group)}
                             className={cn(
-                              'shrink-0 rounded px-1 py-0.5 text-[10px] leading-none tabular-nums transition-colors',
+                              'shrink-0 rounded-md px-1 py-0.5 text-[10px] leading-none tabular-nums transition-colors',
                               active && 'bg-foreground text-background',
                               !active &&
                                 ratio === 'x0' &&
@@ -354,7 +354,7 @@ function GroupSection(props: {
                                 tabIndex={open ? undefined : -1}
                                 onClick={() => props.onChange(group)}
                                 className={cn(
-                                  'flex h-6 min-w-0 items-center justify-between gap-1 rounded px-1.5 text-[10px] transition-colors',
+                                  'flex h-6 min-w-0 items-center justify-between gap-1 rounded-md px-1.5 text-[10px] transition-colors',
                                   active
                                     ? 'bg-foreground text-background'
                                     : 'hover:bg-muted/70'

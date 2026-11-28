@@ -38,12 +38,15 @@ export function consoleSurfaceStyles(
       : Math.min(100, Math.max(0, opacityOverride))
   return {
     '--console-surface-opacity': `${blurOpacity}%`,
-    // Outer containers stay quite sheer so the photo reads through them.
-    '--console-card-opacity': `${Math.min(60, Math.round(blurOpacity * 0.85))}%`,
+    // The card step is the density most pages are read against, so it sits
+    // above the raw background step instead of tracking it one-to-one: at the
+    // common 40% default the panels stay legible over a bright photo rather
+    // than washing out.
+    '--console-card-opacity': `${Math.min(82, Math.round(blurOpacity * 0.5 + 42))}%`,
     // A card nested inside another is denser, so the two levels stay
     // distinguishable instead of flattening into one translucent sheet.
-    '--console-inner-card-opacity': `${Math.min(95, blurOpacity + 45)}%`,
-    '--console-sidebar-opacity': `${Math.min(80, blurOpacity + 10)}%`,
-    '--console-list-opacity': `${Math.min(75, blurOpacity + 20)}%`,
+    '--console-inner-card-opacity': `${Math.min(98, blurOpacity + 50)}%`,
+    '--console-sidebar-opacity': `${Math.min(85, blurOpacity + 20)}%`,
+    '--console-list-opacity': `${Math.min(80, blurOpacity + 25)}%`,
   } as React.CSSProperties
 }

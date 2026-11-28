@@ -57,14 +57,14 @@ function BrandMark(props: { className?: string; translucent?: boolean }) {
           : undefined
       }
     >
-      <div className='relative h-8 w-8'>
+      <div className='relative h-8 min-w-8'>
         {loading ? (
-          <Skeleton className='absolute inset-0 rounded-full' />
+          <Skeleton className='absolute inset-0 rounded-md' />
         ) : (
           <img
             src={logo}
             alt={t('Logo')}
-            className='h-8 w-8 rounded-full object-cover'
+            className='h-8 w-auto max-w-[9rem] rounded-md object-contain'
           />
         )}
       </div>

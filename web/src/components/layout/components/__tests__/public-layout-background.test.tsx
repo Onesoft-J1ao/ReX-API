@@ -104,11 +104,11 @@ describe('public layout background surfaces', () => {
     const root = renderLayout('hero')
 
     expect(root).toHaveAttribute('data-console-background', 'image')
-    // 40% configured -> card clamps at round(40 * 0.85) = 34, sidebar 50, list 60.
+    // 40% configured -> card round(40 * 0.5 + 42) = 62, sidebar 60, list 65.
     expect(root.style.getPropertyValue('--console-surface-opacity')).toBe('40%')
-    expect(root.style.getPropertyValue('--console-card-opacity')).toBe('34%')
-    expect(root.style.getPropertyValue('--console-sidebar-opacity')).toBe('50%')
-    expect(root.style.getPropertyValue('--console-list-opacity')).toBe('60%')
+    expect(root.style.getPropertyValue('--console-card-opacity')).toBe('62%')
+    expect(root.style.getPropertyValue('--console-sidebar-opacity')).toBe('60%')
+    expect(root.style.getPropertyValue('--console-list-opacity')).toBe('65%')
   })
 
   test('follows the configured blur opacity and clamps the derived steps', () => {
@@ -120,10 +120,10 @@ describe('public layout background surfaces', () => {
     expect(root.style.getPropertyValue('--console-surface-opacity')).toBe(
       '100%'
     )
-    // 100% is the ceiling: card clamps at 60, sidebar at 80, list at 75.
-    expect(root.style.getPropertyValue('--console-card-opacity')).toBe('60%')
-    expect(root.style.getPropertyValue('--console-sidebar-opacity')).toBe('80%')
-    expect(root.style.getPropertyValue('--console-list-opacity')).toBe('75%')
+    // 100% is the ceiling: card clamps at 82, sidebar at 85, list at 80.
+    expect(root.style.getPropertyValue('--console-card-opacity')).toBe('82%')
+    expect(root.style.getPropertyValue('--console-sidebar-opacity')).toBe('85%')
+    expect(root.style.getPropertyValue('--console-list-opacity')).toBe('80%')
   })
 
   test('falls back to the bundled pool when no image is configured', () => {
@@ -132,7 +132,7 @@ describe('public layout background surfaces', () => {
     const root = renderLayout('hero')
 
     expect(root).toHaveAttribute('data-console-background', 'image')
-    expect(root.style.getPropertyValue('--console-card-opacity')).toBe('34%')
+    expect(root.style.getPropertyValue('--console-card-opacity')).toBe('62%')
   })
 
   test('leaves surfaces solid when the page does not request the hero backdrop', () => {
