@@ -107,6 +107,47 @@ func TestStreamResponseOpenAI2GeminiMapsToolCallFinishReasonAndUsage(t *testing.
 	assert.Equal(t, map[string]any{"q": "x"}, resp.Candidates[0].Content.Parts[0].FunctionCall.Arguments)
 }
 
+func TestGeminiCachedContentTokenCountFromChatUsage(t *testing.T) {
+	// Non-stream: cached tokens live in PromptTokensDetails.
+	resp := ResponseOpenAI2Gemini(&dto.OpenAITextResponse{
+		Choices: []dto.OpenAITextResponseChoice{{Index: 0, Message: dto.Message{Role: "assistant", Content: "ok"}}},
+		Usage: dto.Usage{
+			PromptTokens:       100,
+			CompletionTokens:   10,
+			TotalTokens:        110,
+			PromptTokensDetails: dto.InputTokenDetails{CachedTokens: 64},
+		},
+	}, nil)
+	assert.Equal(t, 64, resp.UsageMetadata.CachedContentTokenCount)
+	assert.Equal(t, 100, resp.UsageMetadata.PromptTokenCount)
+
+	// Stream without usage must not invent a cache count.
+	streamResp := StreamResponseOpenAI2Gemini(&dto.ChatCompletionsStreamResponse{
+		Choices: []dto.ChatCompletionsStreamResponseChoice{{Index: 0, Delta: dto.ChatCompletionsStreamResponseChoiceDelta{Content: geminiRespPtr("hi")}}},
+	}, &convmeta.Values{})
+	require.NotNil(t, streamResp)
+	assert.Zero(t, streamResp.UsageMetadata.CachedContentTokenCount)
+
+	// Stream with usage mirrors the chat cache count.
+	streamUsage := StreamResponseOpenAI2Gemini(&dto.ChatCompletionsStreamResponse{
+		Choices: []dto.ChatCompletionsStreamResponseChoice{{Index: 0, Delta: dto.ChatCompletionsStreamResponseChoiceDelta{Content: geminiRespPtr("hi")}}},
+		Usage: &dto.Usage{
+			PromptTokens:       200,
+			CompletionTokens:   20,
+			TotalTokens:        220,
+			PromptTokensDetails: dto.InputTokenDetails{CachedTokens: 128},
+		},
+	}, &convmeta.Values{})
+	require.NotNil(t, streamUsage)
+	assert.Equal(t, 128, streamUsage.UsageMetadata.CachedContentTokenCount)
+
+	// Normalized stream state keeps cache counts on InputTokensDetails.
+	assert.Equal(t, 77, geminiCachedContentTokenCount(&dto.Usage{
+		InputTokensDetails: &dto.InputTokenDetails{CachedTokens: 77},
+	}))
+	assert.Zero(t, geminiCachedContentTokenCount(nil))
+}
+
 func geminiRespPtr[T any](value T) *T {
 	return &value
 }
