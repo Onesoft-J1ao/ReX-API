@@ -1,0 +1,216 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/**
+ * Local group names are long and numerous (25+ on this deployment), so a flat
+ * chip list pushed every other filter below the fold. This module folds them
+ * into vendor families purely from the name prefix: no schema change, and a
+ * new group lands in the right family without touching this file.
+ */
+
+export type GroupFamily = {
+  id: string
+  /** Display name shown on the collapsed row. */
+  label: string
+  /** Dot colour; keeps families distinguishable without shipping logos. */
+  color: string
+  groups: string[]
+}
+
+type FamilyRule = {
+  id: string
+  label: string
+  color: string
+  /** Matched against the group name after normalising case and separators. */
+  test: (normalized: string) => boolean
+}
+
+const FAMILY_RULES: FamilyRule[] = [
+  {
+    id: 'image',
+    label: '图像',
+    color: '#0891b2',
+    test: (n) => n.includes('image') || n.includes('生图'),
+  },
+  {
+    id: 'chatgpt',
+    label: 'ChatGPT',
+    color: '#10a37f',
+    test: (n) =>
+      n.startsWith('chatgpt') || n.startsWith('codex') || n.startsWith('gpt'),
+  },
+  {
+    id: 'claude',
+    label: 'Claude',
+    color: '#d97757',
+    test: (n) => n.startsWith('claude') || n.startsWith('kiro'),
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    color: '#4d6bfe',
+    test: (n) => n.startsWith('deepseek') || n.startsWith('ds'),
+  },
+  {
+    id: 'gemini',
+    label: 'Gemini',
+    color: '#4285f4',
+    test: (n) => n.startsWith('gemini'),
+  },
+  {
+    id: 'grok',
+    label: 'Grok',
+    color: '#111827',
+    test: (n) => n.startsWith('grok'),
+  },
+  {
+    id: 'domestic',
+    label: '国模 / 自部署',
+    color: '#8b5cf6',
+    test: (n) =>
+      n.includes('国模') ||
+      n.includes('自部署') ||
+      n.startsWith('selfdeploy') ||
+      n.startsWith('qwen') ||
+      n.startsWith('glm') ||
+      n.startsWith('kimi') ||
+      n.startsWith('minimax'),
+  },
+  {
+    id: 'subscription',
+    label: '套餐',
+    color: '#6366f1',
+    test: (n) => n.startsWith('goplan'),
+  },
+  {
+    id: 'free',
+    label: '免费 / 试用',
+    color: '#0d9488',
+    test: (n) =>
+      n === 'nim' ||
+      n.startsWith('free') ||
+      n.startsWith('k31') ||
+      n.includes('限时免费'),
+  },
+  {
+    id: 'default',
+    label: '综合',
+    color: '#64748b',
+    test: (n) => n === 'default',
+  },
+]
+
+/** Trailing bucket for whatever the rules did not claim. */
+const FALLBACK: Omit<FamilyRule, 'test'> = {
+  id: 'other',
+  label: '其他',
+  color: '#6b7280',
+}
+
+function normalize(name: string): string {
+  return name.toLowerCase().replaceAll(/[\s_-]/g, '')
+}
+
+/**
+ * Group names into families while preserving the caller's ordering inside each
+ * family. Families keep the rule order, so the sidebar never reshuffles between
+ * renders as ratios update.
+ */
+export function groupIntoFamilies(groups: string[]): GroupFamily[] {
+  const buckets = new Map<string, GroupFamily>()
+
+  for (const rule of FAMILY_RULES) {
+    buckets.set(rule.id, {
+      id: rule.id,
+      label: rule.label,
+      color: rule.color,
+      groups: [],
+    })
+  }
+  const other: GroupFamily = {
+    id: FALLBACK.id,
+    label: FALLBACK.label,
+    color: FALLBACK.color,
+    groups: [],
+  }
+
+  for (const group of groups) {
+    const normalized = normalize(group)
+    const rule = FAMILY_RULES.find((candidate) => candidate.test(normalized))
+    const bucket = rule ? buckets.get(rule.id) : other
+    bucket?.groups.push(group)
+  }
+
+  const result = [...buckets.values()].filter(
+    (family) => family.groups.length > 0
+  )
+  if (other.groups.length > 0) result.push(other)
+  return result
+}
+
+/**
+ * Lowest ratio inside a family, used for the "x0.03 起" hint and the cheap badge.
+ * Free groups (ratio 0) count as the floor, which is what a visitor looks for.
+ */
+export function familyFloorRatio(
+  groups: string[],
+  ratios: Record<string, number> | undefined
+): number | undefined {
+  if (!ratios) return undefined
+  let floor: number | undefined
+  for (const group of groups) {
+    const ratio = ratios[group]
+    if (typeof ratio !== 'number' || Number.isNaN(ratio)) continue
+    if (floor === undefined || ratio < floor) floor = ratio
+  }
+  return floor
+}
+
+/** `x0.04` / `x1` — trims trailing zeros so 0.4000 never renders. */
+export function formatRatio(ratio: number | undefined): string | undefined {
+  if (ratio == null) return undefined
+  const formatted = Number.isInteger(ratio)
+    ? ratio.toString()
+    : ratio.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')
+  return `x${formatted}`
+}
+
+/** Drops the vendor prefix that the family label already conveys. */
+export function shortenGroupLabel(group: string, familyId: string): string {
+  const rules: Record<string, RegExp[]> = {
+    chatgpt: [/^chatgpt[-_\s]*/i, /^codex[-_\s]*/i],
+    claude: [/^claude[-_\s]*/i, /^kiro[-_\s]*/i],
+    deepseek: [/^deepseek[-_\s]*/i, /^ds[-_\s]*/i],
+    gemini: [/^gemini[-_\s]*/i],
+    grok: [/^grok[-_\s]*/i],
+    domestic: [/^selfdeploy\//i],
+  }
+  let label = group
+  for (const pattern of rules[familyId] ?? []) {
+    if (pattern.test(label)) {
+      const stripped = label.replace(pattern, '')
+      // A rule that eats the whole name ("Gemini") is worse than the original.
+      if (stripped.trim()) {
+        label = stripped
+        break
+      }
+    }
+  }
+  return label
+}

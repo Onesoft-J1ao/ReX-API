@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ChevronDown, RotateCcw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
@@ -39,6 +39,12 @@ import {
 } from '../constants'
 import { hasTaskUsageSchema } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
+import {
+  familyFloorRatio,
+  formatRatio,
+  groupIntoFamilies,
+  shortenGroupLabel,
+} from '../lib/group-families'
 import type { PricingModel, PricingVendor } from '../types'
 
 type FilterOption = {
@@ -153,6 +159,238 @@ function FilterSection(props: FilterSectionProps) {
               onClick={() => props.onChange(option.value)}
             />
           ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
+function GroupSection(props: {
+  value: string
+  options: FilterOption[]
+  groupRatios?: Record<string, number>
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation()
+  // The family of the current selection starts expanded so the active chip is
+  // visible without a click; everything else stays collapsed.
+  const [openFamilies, setOpenFamilies] = useState<Record<string, boolean>>(
+    () => {
+      const initial: Record<string, boolean> = {}
+      for (const family of groupIntoFamilies(
+        props.options
+          .map((option) => option.value)
+          .filter((value) => value !== FILTER_ALL)
+      )) {
+        initial[family.id] = family.groups.includes(props.value)
+      }
+      return initial
+    }
+  )
+
+  const families = groupIntoFamilies(
+    props.options
+      .map((option) => option.value)
+      .filter((value) => value !== FILTER_ALL)
+  )
+  const allOption = props.options.find((option) => option.value === FILTER_ALL)
+  const selected = props.options.find((option) => option.value === props.value)
+
+  const toggle = (id: string) =>
+    setOpenFamilies((current) => ({ ...current, [id]: !current[id] }))
+
+  return (
+    <Collapsible
+      defaultOpen
+      className='border-border/70 border-b pb-3 last:border-b-0'
+    >
+      <CollapsibleTrigger className='group flex w-full items-center justify-between py-2 text-left'>
+        <span className='text-foreground text-sm font-semibold'>
+          {t('Groups')}
+        </span>
+        <ChevronDown className='text-muted-foreground size-4 transition-transform group-data-[panel-open]:rotate-180' />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className='flex items-center gap-2 pb-2'>
+          <span className='text-muted-foreground min-w-0 flex-1 truncate text-xs'>
+            {selected?.label ?? t('All Groups')}
+          </span>
+          {selected?.suffix && (
+            <span className='bg-muted text-muted-foreground shrink-0 rounded-md px-1.5 py-0.5 text-xs'>
+              {selected.suffix}
+            </span>
+          )}
+        </div>
+
+        <div className='space-y-1.5'>
+          <button
+            type='button'
+            aria-pressed={props.value === FILTER_ALL}
+            onClick={() => props.onChange(FILTER_ALL)}
+            className={cn(
+              'flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-xs transition-colors',
+              props.value === FILTER_ALL
+                ? 'border-foreground/25 bg-muted font-semibold'
+                : 'border-border hover:bg-muted/60'
+            )}
+          >
+            <span className='min-w-0 flex-1 truncate text-left'>
+              {allOption?.label ?? t('All Groups')}
+            </span>
+          </button>
+
+          {families.map((family) => {
+            const open = Boolean(openFamilies[family.id])
+            const floor = familyFloorRatio(family.groups, props.groupRatios)
+            const isCheapest =
+              floor != null &&
+              floor > 0 &&
+              floor ===
+                familyFloorRatio(
+                  families.flatMap((item) => item.groups),
+                  props.groupRatios
+                )
+            return (
+              <div
+                key={family.id}
+                className={cn(
+                  'rounded-md border transition-colors',
+                  open ? 'border-foreground/20' : 'border-border'
+                )}
+              >
+                <button
+                  type='button'
+                  aria-expanded={open}
+                  onClick={() => toggle(family.id)}
+                  className={cn(
+                    'flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs transition-colors',
+                    open ? 'bg-muted/70' : 'hover:bg-muted/60'
+                  )}
+                >
+                  <ChevronDown
+                    className={cn(
+                      'text-muted-foreground size-3 shrink-0 transition-transform',
+                      open && 'rotate-0',
+                      !open && '-rotate-90'
+                    )}
+                  />
+                  <span
+                    className='size-1.5 shrink-0 rounded-full'
+                    style={{ backgroundColor: family.color }}
+                  />
+                  <span className='truncate font-medium'>{family.label}</span>
+                  <span className='text-muted-foreground ml-auto shrink-0 tabular-nums'>
+                    {family.groups.length}
+                  </span>
+                  {isCheapest && (
+                    <span className='shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600'>
+                      {t('Cheapest')}
+                    </span>
+                  )}
+                </button>
+
+                {(() => {
+                  const options = family.groups.map((group) => ({
+                    group,
+                    option: props.options.find((item) => item.value === group),
+                    active: props.value === group,
+                    ratio: formatRatio(props.groupRatios?.[group]),
+                  }))
+                  return (
+                    <>
+                      {/* Collapsed: one compact ratio rail; labels appear after
+                          expansion so every group still has a visible target. */}
+                      <div
+                        className={cn(
+                          'flex flex-nowrap gap-0.5 overflow-x-auto px-1.5 pb-1 pt-0.5 transition-[max-height,opacity,transform] duration-150 ease-out',
+                          open
+                            ? 'pointer-events-none max-h-0 -translate-y-1 overflow-hidden opacity-0'
+                            : 'max-h-7 translate-y-0 opacity-100'
+                        )}
+                      >
+                        {options.map(({ group, active, ratio }) => (
+                          <button
+                            key={group}
+                            type='button'
+                            aria-label={`${group} ${ratio ?? '—'}`}
+                            aria-pressed={active}
+                            title={group}
+                            tabIndex={open ? -1 : undefined}
+                            onClick={() => props.onChange(group)}
+                            className={cn(
+                              'shrink-0 rounded px-1 py-0.5 text-[10px] leading-none tabular-nums transition-colors',
+                              active && 'bg-foreground text-background',
+                              !active &&
+                                ratio === 'x0' &&
+                                'text-amber-600 hover:bg-muted/70',
+                              !active &&
+                                ratio !== 'x0' &&
+                                'text-muted-foreground hover:bg-muted/70'
+                            )}
+                          >
+                            {ratio ?? '—'}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Expanded: each row reads name → its own ratio. */}
+                      <div
+                        className={cn(
+                          'grid transition-[grid-template-rows,opacity,transform] duration-150 ease-out',
+                          open
+                            ? 'grid-rows-[1fr] translate-y-0 opacity-100'
+                            : 'pointer-events-none grid-rows-[0fr] -translate-y-1 opacity-0'
+                        )}
+                        aria-hidden={!open}
+                      >
+                        <div className='min-h-0 overflow-hidden'>
+                          <div className='grid grid-cols-2 gap-x-1 gap-y-0.5 px-1.5 pt-0.5 pb-1.5'>
+                            {options.map(({ group, option, active, ratio }) => (
+                              <button
+                                key={group}
+                                type='button'
+                                aria-pressed={active}
+                                title={group}
+                                tabIndex={open ? undefined : -1}
+                                onClick={() => props.onChange(group)}
+                                className={cn(
+                                  'flex h-6 min-w-0 items-center justify-between gap-1 rounded px-1.5 text-[10px] transition-colors',
+                                  active
+                                    ? 'bg-foreground text-background'
+                                    : 'hover:bg-muted/70'
+                                )}
+                              >
+                                <span className='min-w-0 truncate text-left leading-none whitespace-nowrap'>
+                                  {shortenGroupLabel(
+                                    option?.label ?? group,
+                                    family.id
+                                  )}
+                                </span>
+                                <span
+                                  className={cn(
+                                    'shrink-0 tabular-nums leading-none',
+                                    active && 'text-background/75',
+                                    !active &&
+                                      ratio === 'x0' &&
+                                      'text-amber-600',
+                                    !active &&
+                                      ratio !== 'x0' &&
+                                      'text-muted-foreground'
+                                  )}
+                                >
+                                  {ratio ?? '—'}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )
+                })()}
+              </div>
+            )
+          })}
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -293,10 +531,10 @@ export function PricingSidebar(props: PricingSidebarProps) {
       )}
 
       <div className='space-y-1'>
-        <FilterSection
-          title={t('Groups')}
+        <GroupSection
           value={props.groupFilter}
           options={groupOptions}
+          groupRatios={props.groupRatios}
           onChange={props.onGroupChange}
         />
         <FilterSection

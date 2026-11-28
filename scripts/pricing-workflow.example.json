@@ -1,0 +1,16 @@
+{
+  "groups": [
+    {
+      "local_group": "LOCAL_GROUP_A",
+      "upstream_group": "UPSTREAM_GROUP_A",
+      "gross_margin": 0.2
+    },
+    {
+      "local_group": "LOCAL_GROUP_B",
+      "upstream_group": "UPSTREAM_GROUP_B",
+      "upstream_ratio": 0.17,
+      "gross_margin": 0.15,
+      "models": ["model-id-if-narrowing-is-needed"]
+    }
+  ]
+}

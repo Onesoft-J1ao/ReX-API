@@ -720,12 +720,13 @@ func buildUpstreamModelUpdateTaskNotificationContent(
 }
 
 type upstreamModelUpdateSummary struct {
-	CheckedChannels      int `json:"checked_channels"`
-	ChangedChannels      int `json:"changed_channels"`
-	DetectedAddModels    int `json:"detected_add_models"`
-	DetectedRemoveModels int `json:"detected_remove_models"`
-	FailedChannels       int `json:"failed_channels"`
-	AutoAddedModels      int `json:"auto_added_models"`
+	CheckedChannels      int                `json:"checked_channels"`
+	ChangedChannels      int                `json:"changed_channels"`
+	DetectedAddModels    int                `json:"detected_add_models"`
+	DetectedRemoveModels int                `json:"detected_remove_models"`
+	FailedChannels       int                `json:"failed_channels"`
+	AutoAddedModels      int                `json:"auto_added_models"`
+	AutomaticPricing     autoPricingSummary `json:"automatic_pricing,omitempty"`
 }
 
 // runChannelUpstreamModelUpdateTaskOnce runs one synchronous upstream model

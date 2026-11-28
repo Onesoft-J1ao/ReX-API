@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  familyFloorRatio,
+  formatRatio,
+  groupIntoFamilies,
+  shortenGroupLabel,
+} from '../lib/group-families'
+
+describe('group families', () => {
+  it('keeps every group once and puts image groups before the GPT prefix rule', () => {
+    const input = [
+      'ChatGPT-Plus特惠',
+      'gpt-image',
+      'gpt-image原生',
+      '自部署or无审查模型',
+      'NIM',
+      'default',
+      'K3.1限时免费',
+      'vendor-unknown',
+    ]
+    const families = groupIntoFamilies(input)
+    const all = families.flatMap((family) => family.groups)
+
+    expect(all).toHaveLength(input.length)
+    expect(new Set(all)).toEqual(new Set(input))
+    expect(families.find((family) => family.id === 'image')?.groups).toEqual([
+      'gpt-image',
+      'gpt-image原生',
+    ])
+    expect(families.find((family) => family.id === 'chatgpt')?.groups).toEqual([
+      'ChatGPT-Plus特惠',
+    ])
+  })
+
+  it('separates subscription, free, and default groups so ratio rails stay short', () => {
+    const families = groupIntoFamilies([
+      'Go Plan',
+      'NIM',
+      'free1',
+      'free2',
+      'K3.1限时免费',
+      'default',
+    ])
+
+    expect(
+      families.find((family) => family.id === 'subscription')?.groups
+    ).toEqual(['Go Plan'])
+    expect(families.find((family) => family.id === 'free')?.groups).toEqual([
+      'NIM',
+      'free1',
+      'free2',
+      'K3.1限时免费',
+    ])
+    expect(families.find((family) => family.id === 'default')?.groups).toEqual([
+      'default',
+    ])
+  })
+
+  it('formats ratios and vendor-shortened labels for the aligned list', () => {
+    expect(formatRatio(0.04)).toBe('x0.04')
+    expect(formatRatio(1)).toBe('x1')
+    expect(formatRatio(undefined)).toBeUndefined()
+    expect(shortenGroupLabel('ChatGPT-Plus特惠不降智', 'chatgpt')).toBe(
+      'Plus特惠不降智'
+    )
+    expect(shortenGroupLabel('selfdeploy/kimi-k3', 'domestic')).toBe('kimi-k3')
+  })
+
+  it('returns the cheapest ratio in a family', () => {
+    expect(
+      familyFloorRatio(['ChatGPT-Plus特惠', 'ChatGPT-Pro稳定'], {
+        'ChatGPT-Plus特惠': 0.04,
+        'ChatGPT-Pro稳定': 0.13,
+      })
+    ).toBe(0.04)
+  })
+})
