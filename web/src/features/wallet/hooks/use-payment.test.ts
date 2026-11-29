@@ -115,4 +115,33 @@ describe('payment amount routing', () => {
       epay_gateway: 'backup',
     })
   })
+
+  test('surfaces the backend reason when the gateway refuses the order', async () => {
+    const calculators = {
+      regular: async () => ({
+        success: false,
+        message: '该支付方式仅在 09:00-22:00 开放',
+      }),
+      stripe: async () => ({ success: false }),
+      waffo: async () => ({ success: false }),
+      waffoPancake: async () => ({ success: false }),
+    }
+
+    await expect(
+      requestPaymentAmount(120, 'alipay', calculators, 'mpay-alipay')
+    ).rejects.toThrow('该支付方式仅在 09:00-22:00 开放')
+  })
+
+  test('falls back to a generic message when the backend gives no reason', async () => {
+    const calculators = {
+      regular: async () => ({ success: false }),
+      stripe: async () => ({ success: false }),
+      waffo: async () => ({ success: false }),
+      waffoPancake: async () => ({ success: false }),
+    }
+
+    await expect(
+      requestPaymentAmount(120, 'alipay', calculators)
+    ).rejects.toThrow('Failed to calculate payment amount')
+  })
 })

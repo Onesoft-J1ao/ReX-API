@@ -461,7 +461,9 @@ export function RechargeFormCard({
                       }
                       let disabledLabel: string | undefined
                       if (unavailable) {
-                        disabledLabel = schedule
+                        disabledLabel = t('Unavailable now · daily {{window}}', {
+                          window: schedule ?? '',
+                        })
                       } else if (disabled) {
                         disabledLabel = `${t('Minimum:')} ${minTopup}`
                       }
@@ -480,7 +482,8 @@ export function RechargeFormCard({
                           }
                           className={cn(
                             'min-h-14 min-w-0 justify-start gap-2 rounded-md px-3 py-2 text-left',
-                            unavailable && 'opacity-50'
+                            unavailable &&
+                              'border-dashed bg-muted/40 opacity-60'
                           )}
                         >
                           {paymentLoading === methodKey ? (

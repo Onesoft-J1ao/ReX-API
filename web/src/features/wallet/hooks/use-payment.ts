@@ -80,7 +80,13 @@ export async function requestPaymentAmount(
     epay_gateway: epayGateway,
   })
   if (!isApiSuccess(response) || !response.data) {
-    return 0
+    // The backend explains why a method is unavailable (e.g. the gateway's
+    // business hours), so surface that instead of a generic failure.
+    throw new Error(
+      typeof response.message === 'string' && response.message.trim()
+        ? response.message
+        : 'Failed to calculate payment amount'
+    )
   }
 
   return Number.parseFloat(response.data)
@@ -104,9 +110,9 @@ export function usePayment() {
         )
         setAmount(calculatedAmount)
         return calculatedAmount
-      } catch {
+      } catch (error) {
         setAmount(0)
-        return 0
+        throw error
       } finally {
         setCalculating(false)
       }

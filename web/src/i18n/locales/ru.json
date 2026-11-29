@@ -8127,7 +8127,10 @@
     "The two-column layout collapses to the centered form below the large breakpoint.": "Двухколоночный макет сворачивается в форму по центру ниже большого брейкпоинта.",
     "Sign-in illustration": "Иллюстрация страницы входа",
     "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Изображение левой панели для двухколоночного макета. Оставьте пустым для встроенного поля частиц.",
-    "Available daily {{window}}": "Доступно ежедневно {{window}}"
+    "Available daily {{window}}": "Доступно ежедневно {{window}}",
+    "Unavailable now · daily {{window}}": "Недоступно сейчас · ежедневно {{window}}",
+    "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "Вне окна шлюз всё равно отображается пользователю, но затемнён с указанием часов и не может создавать заказы. Колбэки по-прежнему обрабатываются.",
+    "Failed to calculate payment amount": "Не удалось рассчитать сумму платежа"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

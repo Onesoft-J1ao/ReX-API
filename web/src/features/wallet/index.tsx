@@ -194,6 +194,14 @@ export function Wallet(props: WalletProps) {
     }
   }, [props.initialShowHistory])
 
+  // 金额试算失败不应该打断输入；仅静默清零，真正的失败在用户点击支付时提示。
+  const recalculateAmountQuietly = useCallback(
+    (amount: number, paymentType: string, gateway?: string) => {
+      void calculatePaymentAmount(amount, paymentType, gateway).catch(() => {})
+    },
+    [calculatePaymentAmount]
+  )
+
   // Initialize topup amount when topup info is loaded
   const topupAmountInitializedRef = useRef(false)
   useEffect(() => {
@@ -207,13 +215,13 @@ export function Wallet(props: WalletProps) {
       const defaultPaymentMethod = topupInfo.pay_methods?.find(
         (method) => method.type === defaultPaymentType
       )
-      calculatePaymentAmount(
+      recalculateAmountQuietly(
         minTopup,
         defaultPaymentType,
         defaultPaymentMethod?.gateway
       )
     }
-  }, [topupInfo, calculatePaymentAmount])
+  }, [topupInfo, recalculateAmountQuietly])
 
   useEffect(() => {
     const currencies = topupInfo?.nowpayments_pay_currencies || []
@@ -239,7 +247,7 @@ export function Wallet(props: WalletProps) {
   const handleSelectPreset = (preset: PresetAmount) => {
     setTopupAmount(preset.value)
     setSelectedPreset(preset.value)
-    calculatePaymentAmount(
+    recalculateAmountQuietly(
       preset.value,
       getCurrentPaymentType(),
       getCurrentEpayGateway()
@@ -250,7 +258,7 @@ export function Wallet(props: WalletProps) {
   const handleTopupAmountChange = (amount: number) => {
     setTopupAmount(amount)
     setSelectedPreset(null)
-    calculatePaymentAmount(
+    recalculateAmountQuietly(
       amount,
       getCurrentPaymentType(),
       getCurrentEpayGateway()
@@ -287,8 +295,17 @@ export function Wallet(props: WalletProps) {
         return
       }
 
-      await calculatePaymentAmount(topupAmount, method.type, method.gateway)
-      setConfirmDialogOpen(true)
+      try {
+        await calculatePaymentAmount(topupAmount, method.type, method.gateway)
+        setConfirmDialogOpen(true)
+      } catch (error) {
+        // 后端会说明具体原因（例如网关营业时间），直接展示比通用错误有用。
+        const message =
+          error instanceof Error && error.message
+            ? error.message
+            : t('Failed to calculate payment amount')
+        toast.error(message)
+      }
     } finally {
       setPaymentLoading(null)
     }
@@ -410,6 +427,12 @@ export function Wallet(props: WalletProps) {
     try {
       await calculatePaymentAmount(topupAmount, PAYMENT_TYPES.WAFFO)
       setConfirmDialogOpen(true)
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : t('Failed to calculate payment amount')
+      )
     } finally {
       setPaymentLoading(null)
     }

@@ -2238,7 +2238,6 @@
     "Enable filtering": "Enable filtering",
     "Enable gateway": "Enable gateway",
   "Business hours only": "Business hours only",
-  "Outside the window this gateway is hidden from users and cannot create orders. Callbacks still settle.": "Outside the window this gateway is hidden from users and cannot create orders. Callbacks still settle.",
   "Window start": "Window start",
   "Window end": "Window end",
   "24-hour HH:MM, evaluated in Asia/Shanghai.": "24-hour HH:MM, evaluated in Asia/Shanghai.",
@@ -8194,7 +8193,10 @@
     "The two-column layout collapses to the centered form below the large breakpoint.": "The two-column layout collapses to the centered form below the large breakpoint.",
     "Sign-in illustration": "Sign-in illustration",
     "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Left panel image for the two-column layout. Leave empty for the built-in particle field.",
-    "Available daily {{window}}": "Available daily {{window}}"
+    "Available daily {{window}}": "Available daily {{window}}",
+    "Unavailable now · daily {{window}}": "Unavailable now · daily {{window}}",
+    "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.",
+    "Failed to calculate payment amount": "Failed to calculate payment amount"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

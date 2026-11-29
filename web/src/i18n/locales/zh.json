@@ -2245,7 +2245,6 @@
     "Enable filtering": "启用过滤",
     "Enable gateway": "启用网关",
     "Business hours only": "仅营业时间开放",
-    "Outside the window this gateway is hidden from users and cannot create orders. Callbacks still settle.": "窗口外该网关对用户隐藏且不能下单；到账回调仍会正常结算。",
     "Window start": "开始时间",
     "Window end": "结束时间",
     "24-hour HH:MM, evaluated in Asia/Shanghai.": "24 小时制 HH:MM，按北京时间判断。",
@@ -8220,7 +8219,10 @@
     "The two-column layout collapses to the centered form below the large breakpoint.": "分屏布局在大屏断点以下自动退化为居中表单。",
     "Sign-in illustration": "登录页插图",
     "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "分屏布局的左侧面板图片。留空则使用内置粒子场。",
-    "Available daily {{window}}": "每日可用时间 {{window}}"
+    "Available daily {{window}}": "每日可用时间 {{window}}",
+    "Unavailable now · daily {{window}}": "当前不可用 · 每日 {{window}}",
+    "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "营业时间外仍会向用户显示该网关，但置灰并标注可用时段，且无法下单；回调仍会正常结算。",
+    "Failed to calculate payment amount": "支付金额计算失败"
   },
   "Time range": "时间范围",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

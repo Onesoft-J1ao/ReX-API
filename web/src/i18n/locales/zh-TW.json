@@ -8138,7 +8138,10 @@
     "The two-column layout collapses to the centered form below the large breakpoint.": "分欄佈局在大螢幕斷點以下自動退化為置中表單。",
     "Sign-in illustration": "登入頁插圖",
     "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "分欄佈局的左側面板圖片。留空則使用內建粒子場。",
-    "Available daily {{window}}": "每日可用時間 {{window}}"
+    "Available daily {{window}}": "每日可用時間 {{window}}",
+    "Unavailable now · daily {{window}}": "目前不可用 · 每日 {{window}}",
+    "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "營業時間外仍會向使用者顯示該閘道，但置灰並標註可用時段，且無法下單；回呼仍會正常結算。",
+    "Failed to calculate payment amount": "支付金額計算失敗"
   },
   "Time range": "時間範圍",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

@@ -312,7 +312,7 @@ export function EpayGatewayDialog(props: EpayGatewayDialogProps) {
                     <FormLabel>{t('Business hours only')}</FormLabel>
                     <FormDescription>
                       {t(
-                        'Outside the window this gateway is hidden from users and cannot create orders. Callbacks still settle.'
+                        'Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.'
                       )}
                     </FormDescription>
                   </div>

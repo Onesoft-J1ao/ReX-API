@@ -8127,7 +8127,10 @@
     "The two-column layout collapses to the centered form below the large breakpoint.": "La mise en page en deux colonnes se replie sur le formulaire centré sous le grand point d'arrêt.",
     "Sign-in illustration": "Illustration de connexion",
     "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "Image du panneau gauche pour la mise en page en deux colonnes. Laisser vide pour le champ de particules intégré.",
-    "Available daily {{window}}": "Disponible tous les jours {{window}}"
+    "Available daily {{window}}": "Disponible tous les jours {{window}}",
+    "Unavailable now · daily {{window}}": "Indisponible · tous les jours {{window}}",
+    "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "En dehors de la plage horaire, la passerelle reste visible mais grisée avec ses horaires et ne peut pas créer de commande. Les rappels sont toujours réglés.",
+    "Failed to calculate payment amount": "Échec du calcul du montant du paiement"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

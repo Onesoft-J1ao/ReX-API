@@ -8127,7 +8127,10 @@
     "The two-column layout collapses to the centered form below the large breakpoint.": "分割レイアウトは大画面のブレークポイント未満で中央揃えフォームに変わります。",
     "Sign-in illustration": "サインインのイラスト",
     "Left panel image for the two-column layout. Leave empty for the built-in particle field.": "2カラムレイアウトの左パネル画像。空欄にすると内蔵のパーティクルフィールドを使用します。",
-    "Available daily {{window}}": "毎日 {{window}} に利用可能"
+    "Available daily {{window}}": "毎日 {{window}} に利用可能",
+    "Unavailable now · daily {{window}}": "現在利用不可 · 毎日 {{window}}",
+    "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "営業時間外でもこのゲートウェイは利用者に表示されますが、グレーアウトと利用時間の表示のみで、注文は作成できません。コールバックは通常どおり精算されます。",
+    "Failed to calculate payment amount": "支払金額の計算に失敗しました"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
