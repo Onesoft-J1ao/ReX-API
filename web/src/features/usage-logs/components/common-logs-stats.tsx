@@ -115,6 +115,11 @@ export function CommonLogsStats() {
         accent='bg-destructive/65'
       />
       <StatBadge
+        label={t('TPM')}
+        value={formatTokenCount(stats?.tpm || 0)}
+        accent='bg-warning/70'
+      />
+      <StatBadge
         label={t('Total Tokens')}
         value={formatTokenCount(stats?.tokens || 0)}
         accent='bg-neutral/70'

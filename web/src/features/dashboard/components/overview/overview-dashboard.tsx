@@ -65,6 +65,7 @@ import {
 } from '../../hooks/use-status-data'
 import { AnnouncementsPanel } from './announcements-panel'
 import { ApiInfoPanel } from './api-info-panel'
+import { ContributionsCard } from './contributions/contributions-card'
 import { FAQPanel } from './faq-panel'
 import { PerformanceHealthPanel } from './performance-health-panel'
 import { SummaryCards } from './summary-cards'
@@ -798,6 +799,13 @@ export function OverviewDashboard() {
           )}
 
           <SummaryCards />
+
+          {/* 用量日历：按天聚合的 token 消耗，2D/3D 两种视图 */}
+          <CardStaggerContainer>
+            <CardStaggerItem>
+              <ContributionsCard />
+            </CardStaggerItem>
+          </CardStaggerContainer>
 
           {showContentPanels && (
             <CardStaggerContainer

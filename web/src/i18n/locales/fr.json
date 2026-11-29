@@ -8130,7 +8130,16 @@
     "Available daily {{window}}": "Disponible tous les jours {{window}}",
     "Unavailable now · daily {{window}}": "Indisponible · tous les jours {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "En dehors de la plage horaire, la passerelle reste visible mais grisée avec ses horaires et ne peut pas créer de commande. Les rappels sont toujours réglés.",
-    "Failed to calculate payment amount": "Échec du calcul du montant du paiement"
+    "Failed to calculate payment amount": "Échec du calcul du montant du paiement",
+    "Usage calendar": "Calendrier d'utilisation",
+    "Usage view": "Vue d'utilisation",
+    "2d": "2D",
+    "Usage by day": "Utilisation par jour",
+    "3D is unavailable on this device. Showing 2D instead.": "La 3D n'est pas disponible sur cet appareil. Affichage en 2D.",
+    "Failed to load usage data": "Échec du chargement des données d'utilisation",
+    "Loading usage data": "Chargement des données d'utilisation",
+    "No usage recorded in this period.": "Aucune utilisation enregistrée sur cette période.",
+    "Select a day to view token usage.": "Sélectionnez un jour pour voir l'utilisation des tokens."
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

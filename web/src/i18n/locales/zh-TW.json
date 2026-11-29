@@ -8141,7 +8141,16 @@
     "Available daily {{window}}": "每日可用時間 {{window}}",
     "Unavailable now · daily {{window}}": "目前不可用 · 每日 {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "營業時間外仍會向使用者顯示該閘道，但置灰並標註可用時段，且無法下單；回呼仍會正常結算。",
-    "Failed to calculate payment amount": "支付金額計算失敗"
+    "Failed to calculate payment amount": "支付金額計算失敗",
+    "Usage calendar": "用量日曆",
+    "Usage view": "用量檢視",
+    "2d": "2D",
+    "Usage by day": "每日用量",
+    "3D is unavailable on this device. Showing 2D instead.": "此裝置不支援 3D，已切換為 2D。",
+    "Failed to load usage data": "用量資料載入失敗",
+    "Loading usage data": "正在載入用量資料",
+    "No usage recorded in this period.": "該時間段內沒有用量記錄。",
+    "Select a day to view token usage.": "選擇一天檢視 token 用量。"
   },
   "Time range": "時間範圍",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

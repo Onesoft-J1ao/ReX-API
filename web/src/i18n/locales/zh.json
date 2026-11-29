@@ -8222,7 +8222,16 @@
     "Available daily {{window}}": "每日可用时间 {{window}}",
     "Unavailable now · daily {{window}}": "当前不可用 · 每日 {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "营业时间外仍会向用户显示该网关，但置灰并标注可用时段，且无法下单；回调仍会正常结算。",
-    "Failed to calculate payment amount": "支付金额计算失败"
+    "Failed to calculate payment amount": "支付金额计算失败",
+    "Usage calendar": "用量日历",
+    "Usage view": "用量视图",
+    "2d": "2D",
+    "Usage by day": "每日用量",
+    "3D is unavailable on this device. Showing 2D instead.": "此设备不支持 3D，已切换为 2D。",
+    "Failed to load usage data": "用量数据加载失败",
+    "Loading usage data": "正在加载用量数据",
+    "No usage recorded in this period.": "该时间段内没有用量记录。",
+    "Select a day to view token usage.": "选择一天查看 token 用量。"
   },
   "Time range": "时间范围",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

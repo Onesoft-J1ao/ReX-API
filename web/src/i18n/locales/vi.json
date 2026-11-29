@@ -8130,7 +8130,16 @@
     "Available daily {{window}}": "Khả dụng hàng ngày {{window}}",
     "Unavailable now · daily {{window}}": "Hiện không khả dụng · hàng ngày {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "Ngoài khung giờ, cổng vẫn hiển thị cho người dùng nhưng bị làm mờ kèm giờ hoạt động và không thể tạo đơn. Callback vẫn được xử lý.",
-    "Failed to calculate payment amount": "Không tính được số tiền thanh toán"
+    "Failed to calculate payment amount": "Không tính được số tiền thanh toán",
+    "Usage calendar": "Lịch sử dụng",
+    "Usage view": "Chế độ xem sử dụng",
+    "2d": "2D",
+    "Usage by day": "Sử dụng theo ngày",
+    "3D is unavailable on this device. Showing 2D instead.": "Thiết bị này không hỗ trợ 3D. Đang hiển thị 2D.",
+    "Failed to load usage data": "Không tải được dữ liệu sử dụng",
+    "Loading usage data": "Đang tải dữ liệu sử dụng",
+    "No usage recorded in this period.": "Không có dữ liệu sử dụng trong khoảng thời gian này.",
+    "Select a day to view token usage.": "Chọn một ngày để xem lượng token đã dùng."
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

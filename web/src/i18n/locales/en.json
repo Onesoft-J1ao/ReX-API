@@ -8196,7 +8196,16 @@
     "Available daily {{window}}": "Available daily {{window}}",
     "Unavailable now · daily {{window}}": "Unavailable now · daily {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.",
-    "Failed to calculate payment amount": "Failed to calculate payment amount"
+    "Failed to calculate payment amount": "Failed to calculate payment amount",
+    "Usage calendar": "Usage calendar",
+    "Usage view": "Usage view",
+    "2d": "2d",
+    "Usage by day": "Usage by day",
+    "3D is unavailable on this device. Showing 2D instead.": "3D is unavailable on this device. Showing 2D instead.",
+    "Failed to load usage data": "Failed to load usage data",
+    "Loading usage data": "Loading usage data",
+    "No usage recorded in this period.": "No usage recorded in this period.",
+    "Select a day to view token usage.": "Select a day to view token usage."
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

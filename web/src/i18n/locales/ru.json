@@ -8130,7 +8130,16 @@
     "Available daily {{window}}": "Доступно ежедневно {{window}}",
     "Unavailable now · daily {{window}}": "Недоступно сейчас · ежедневно {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "Вне окна шлюз всё равно отображается пользователю, но затемнён с указанием часов и не может создавать заказы. Колбэки по-прежнему обрабатываются.",
-    "Failed to calculate payment amount": "Не удалось рассчитать сумму платежа"
+    "Failed to calculate payment amount": "Не удалось рассчитать сумму платежа",
+    "Usage calendar": "Календарь использования",
+    "Usage view": "Вид использования",
+    "2d": "2D",
+    "Usage by day": "Использование по дням",
+    "3D is unavailable on this device. Showing 2D instead.": "3D недоступно на этом устройстве. Показано 2D.",
+    "Failed to load usage data": "Не удалось загрузить данные об использовании",
+    "Loading usage data": "Загрузка данных об использовании",
+    "No usage recorded in this period.": "За этот период использование не зафиксировано.",
+    "Select a day to view token usage.": "Выберите день, чтобы увидеть расход токенов."
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"

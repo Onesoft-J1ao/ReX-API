@@ -8130,7 +8130,16 @@
     "Available daily {{window}}": "毎日 {{window}} に利用可能",
     "Unavailable now · daily {{window}}": "現在利用不可 · 毎日 {{window}}",
     "Outside the window this gateway still shows to users, greyed out with its hours, and cannot create orders. Callbacks still settle.": "営業時間外でもこのゲートウェイは利用者に表示されますが、グレーアウトと利用時間の表示のみで、注文は作成できません。コールバックは通常どおり精算されます。",
-    "Failed to calculate payment amount": "支払金額の計算に失敗しました"
+    "Failed to calculate payment amount": "支払金額の計算に失敗しました",
+    "Usage calendar": "利用カレンダー",
+    "Usage view": "利用ビュー",
+    "2d": "2D",
+    "Usage by day": "日別利用量",
+    "3D is unavailable on this device. Showing 2D instead.": "この端末では3Dを利用できないため、2Dで表示します。",
+    "Failed to load usage data": "利用データの読み込みに失敗しました",
+    "Loading usage data": "利用データを読み込み中",
+    "No usage recorded in this period.": "この期間の利用記録はありません。",
+    "Select a day to view token usage.": "日を選択してトークン使用量を表示します。"
   },
   "Time range": "Time range",
   "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
