@@ -40,6 +40,12 @@ export function LegalConsent({
   const { t } = useTranslation()
   const hasUserAgreement = Boolean(status?.user_agreement_enabled)
   const hasPrivacyPolicy = Boolean(status?.privacy_policy_enabled)
+  // CJK and Russian join nouns with no surrounding space; English and the
+  // Romance languages need one. Hard-coding `' and the '` leaked English into
+  // every locale, which is what put "and the" between 用户协议 and 隐私政策.
+  const joiner = /[぀-ヿ㐀-䶿一-鿿豈-﫿Ѐ-ӿ]/.test(t('and'))
+    ? t('and')
+    : ` ${t('and')} `
 
   if (!hasUserAgreement && !hasPrivacyPolicy) {
     return null
@@ -60,7 +66,11 @@ export function LegalConsent({
         id='legal-consent'
         checked={checked}
         onCheckedChange={handleChange}
-        className='mt-0.5'
+        // The shared checkbox border is the input token, which sits within a
+        // hair of this panel's tinted background: at rest the control was
+        // invisible and the gate looked like plain text. A foreground border
+        // plus a faint fill gives it an edge in both themes.
+        className='border-foreground/45 bg-background/70 hover:border-foreground/75 focus-visible:border-foreground mt-0.5'
       />
       <Label
         htmlFor='legal-consent'
@@ -78,7 +88,7 @@ export function LegalConsent({
               {t('User Agreement')}
             </a>
           )}
-          {hasUserAgreement && hasPrivacyPolicy && ' and the '}
+          {hasUserAgreement && hasPrivacyPolicy && joiner}
           {hasPrivacyPolicy && (
             <a
               href='/privacy-policy'

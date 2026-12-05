@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
@@ -59,10 +59,24 @@ type RatioRow = {
   cache: string
 }
 
-let _idCounter = 0
-function uid() {
-  return `gmr_${++_idCounter}`
+// Compiled once. Testing the string on every render allocated a RegExp per row
+// for no reason.
+const NON_IDENTIFIER = /[^\w-]/g
+
+/**
+ * The row key is derived from the group/model pair it represents, not from a
+ * counter. A counter made every render mint new ids, so React unmounted every
+ * row and remounted its inputs on each change — and since the editor writes
+ * through the form on every keystroke, typing in one row tore down and rebuilt
+ * all the others, losing their focus and forcing a full relayout mid-edit.
+ */
+function rowId(group: string, model: string): string {
+  if (!group && !model) return 'gmr_new'
+  return `gmr_${group}\u0000${model}`.replace(NON_IDENTIFIER, '_')
 }
+
+/** One row per configured model. Memoised so a keystroke in a sibling row does
+ * not re-render every other row's combobox and inputs. */
 
 function readNumber(
   map: Record<string, Record<string, number>>,
@@ -96,7 +110,7 @@ function flatten(data: GroupModelRatioData): RatioRow[] {
   for (const [group, models] of seen) {
     for (const model of models) {
       rows.push({
-        _id: uid(),
+        _id: rowId(group, model),
         group,
         model,
         ratio: readNumber(data.ratio, group, model),
@@ -197,10 +211,17 @@ export function GroupModelRatioEditor(props: GroupModelRatioEditorProps) {
 
   const addRow = useCallback(
     (group: string) => {
-      commit([
-        ...rows,
-        { _id: uid(), group, model: '', ratio: '', completion: '', cache: '' },
-      ])
+      // A blank draft names no model, so it cannot share the derived id of an
+      // existing row; give it its own local key until a model is chosen.
+      const draft = {
+        _id: `gmr_draft_${Date.now()}`,
+        group,
+        model: '',
+        ratio: '',
+        completion: '',
+        cache: '',
+      }
+      commit([...rows, draft])
       if (!expanded.includes(group)) setExpanded((c) => [...c, group])
     },
     [commit, expanded, rows]
@@ -208,7 +229,16 @@ export function GroupModelRatioEditor(props: GroupModelRatioEditorProps) {
 
   const updateRow = useCallback(
     (id: string, patch: Partial<Omit<RatioRow, '_id'>>) => {
-      commit(rows.map((row) => (row._id === id ? { ...row, ...patch } : row)))
+      commit(
+        rows.map((row) => {
+          if (row._id !== id) return row
+          const next = { ...row, ...patch }
+          // Once the model is known the row can take its stable identity, so a
+          // later re-render finds the same key instead of remounting the row.
+          next._id = patch.model ? rowId(next.group, next.model) : row._id
+          return next
+        })
+      )
     },
     [commit, rows]
   )
@@ -232,7 +262,9 @@ export function GroupModelRatioEditor(props: GroupModelRatioEditorProps) {
   return (
     <Card className={sectionCardClassName}>
       <CardHeader className={sectionHeaderClassName}>
-        <CardTitle className='text-base'>{t('Per-group token pricing')}</CardTitle>
+        <CardTitle className='text-base'>
+          {t('Per-group token pricing')}
+        </CardTitle>
         <CardDescription>
           {t(
             'Override a model’s token ratio, output multiplier and cache-read multiplier inside one group. The group ratio still multiplies the result, so the numbers here are the cost base, not the final charge.'
@@ -245,7 +277,11 @@ export function GroupModelRatioEditor(props: GroupModelRatioEditorProps) {
           const open = expanded.includes(group)
           const isKnownGroup = props.groupOptions.includes(group)
           return (
-            <Collapsible key={group} open={open} onOpenChange={() => toggleGroup(group)}>
+            <Collapsible
+              key={group}
+              open={open}
+              onOpenChange={() => toggleGroup(group)}
+            >
               <div className='rounded-xl border'>
                 <div className='flex items-center justify-between p-3'>
                   <div className='flex items-center gap-2'>
@@ -323,7 +359,7 @@ export function GroupModelRatioEditor(props: GroupModelRatioEditorProps) {
   )
 }
 
-function RatioRowEditor(props: {
+function RatioRowEditorInner(props: {
   row: RatioRow
   modelOptions: string[]
   onUpdate: (id: string, patch: Partial<Omit<RatioRow, '_id'>>) => void
@@ -342,7 +378,9 @@ function RatioRowEditor(props: {
             label: name,
           }))}
           value={row.model}
-          onValueChange={(value) => props.onUpdate(row._id, { model: value ?? '' })}
+          onValueChange={(value) =>
+            props.onUpdate(row._id, { model: value ?? '' })
+          }
           className='min-w-48 flex-1'
           placeholder={t('Model')}
           aria-label={t('Model')}
@@ -353,7 +391,9 @@ function RatioRowEditor(props: {
         <Input
           inputMode='decimal'
           value={row.ratio}
-          onChange={(event) => props.onUpdate(row._id, { ratio: event.target.value })}
+          onChange={(event) =>
+            props.onUpdate(row._id, { ratio: event.target.value })
+          }
         />
       </div>
       <div className='w-28'>
@@ -371,7 +411,9 @@ function RatioRowEditor(props: {
         <Input
           inputMode='decimal'
           value={row.cache}
-          onChange={(event) => props.onUpdate(row._id, { cache: event.target.value })}
+          onChange={(event) =>
+            props.onUpdate(row._id, { cache: event.target.value })
+          }
         />
       </div>
       <Button
@@ -385,6 +427,8 @@ function RatioRowEditor(props: {
     </div>
   )
 }
+
+const RatioRowEditor = memo(RatioRowEditorInner)
 
 function AddGroup(props: {
   groupOptions: string[]

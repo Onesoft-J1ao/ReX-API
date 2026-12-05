@@ -57,6 +57,8 @@ export interface CommonLogFilters extends CommonFilters {
   userId?: string
   /** Comma-separated account ids to hide, so the rest can be read on their own. */
   excludeUserId?: string
+  /** Hide channel-test and probe rows, whose noise buries real traffic. */
+  excludeTests?: boolean
   requestId?: string
   upstreamRequestId?: string
 }
@@ -436,6 +438,7 @@ export interface GetLogsParams {
   end_timestamp?: number
   channel?: number
   group?: string
+  exclude_tests?: string
   request_id?: string
   upstream_request_id?: string
 }
@@ -460,6 +463,7 @@ export interface GetLogStatsParams {
   end_timestamp?: number
   channel?: number
   group?: string
+  exclude_tests?: string
   request_id?: string
   upstream_request_id?: string
 }

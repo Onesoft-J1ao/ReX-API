@@ -111,7 +111,10 @@ export function GroupBadge(props: GroupBadgeProps) {
       showDot={showDot ?? (isSpecialGroup ? false : undefined)}
       variant={isSpecialGroup ? 'neutral' : undefined}
       autoColor={isSpecialGroup ? undefined : groupName}
-      className={cn('min-w-0 shrink overflow-hidden', className)}
+      className={cn(
+        'min-w-0 shrink overflow-hidden text-ellipsis whitespace-nowrap',
+        className
+      )}
     />
   )
 
@@ -126,7 +129,12 @@ export function GroupBadge(props: GroupBadgeProps) {
         containerClassName
       )}
     >
-      <span className='max-w-full min-w-0 overflow-hidden'>{badge}</span>
+      {/* `flex-1` is what lets the badge shrink below its text width. With only
+          `min-w-0` it stayed at content width and the outer `overflow-hidden`
+          cut the tail of a long group name — no ellipsis, just a chopped word.
+          The inner label in StatusBadge already truncates, so shrinking here
+          reaches that ellipsis instead of clipping. */}
+      <span className='max-w-full min-w-0 flex-1 overflow-hidden'>{badge}</span>
       <GroupMultiplierBadge ratio={ratio} label={ratioLabel} />
     </span>
   )

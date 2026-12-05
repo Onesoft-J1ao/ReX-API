@@ -45,10 +45,20 @@ export function AnimateInView(props: AnimateInViewProps) {
     const el = ref.current
     if (!el) return
 
+    // `will-change` promotes the element to its own compositor layer. Left in
+    // place after the entrance it stays for the life of the page, so a long
+    // landing page ends up holding a dozen large layers the compositor must
+    // track on every scroll. It is only useful while the animation runs, so
+    // drop it as soon as the animation ends.
+    const releaseLayer = () => {
+      el.style.willChange = 'auto'
+    }
+
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (mq.matches) {
       el.classList.remove('opacity-0')
       el.classList.add(`landing-animate-${animation}`)
+      releaseLayer()
       return
     }
 
@@ -57,17 +67,22 @@ export function AnimateInView(props: AnimateInViewProps) {
         if (entry.isIntersecting) {
           el.classList.remove('opacity-0')
           el.classList.add(`landing-animate-${animation}`)
+          el.addEventListener('animationend', releaseLayer, { once: true })
           if (once) observer.unobserve(el)
         } else if (!once) {
           el.classList.add('opacity-0')
           el.classList.remove(`landing-animate-${animation}`)
+          el.style.willChange = ''
         }
       },
       { threshold, rootMargin: '0px 0px -40px 0px' }
     )
 
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('animationend', releaseLayer)
+    }
   }, [threshold, once, animation])
 
   return (

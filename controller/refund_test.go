@@ -249,7 +249,7 @@ func TestPlanRefundRefusesIllegalTransitionsAndCreditsTheCreationSnapshot(t *tes
 	assert.False(t, decodeAPIResponse(t, rejected).Success, "a settled request must not be reversible")
 
 	// The state changes are visible in the user's own refund log.
-	logs, total, err := model.GetUserLogs(user.Id, model.LogTypeRefund, 0, 0, "", "", 0, 10, "", "", "")
+	logs, total, err := model.GetUserLogs(user.Id, model.LogTypeRefund, 0, 0, "", "", 0, 10, "", "", "", false)
 	require.NoError(t, err)
 	assert.Equal(t, int64(3), total, "create, approve and credited are logged")
 	assert.Len(t, logs, 3)

@@ -95,6 +95,7 @@ function buildSearchSourceKey(values: {
   token?: unknown
   group?: unknown
   username?: unknown
+  excludeTests?: unknown
   requestId?: unknown
   upstreamRequestId?: unknown
   type?: unknown
@@ -107,6 +108,7 @@ function buildSearchSourceKey(values: {
     values.token,
     values.group,
     values.username,
+    values.excludeTests,
     values.requestId,
     values.upstreamRequestId,
     Array.isArray(values.type) ? values.type.join(',') : values.type,
@@ -167,6 +169,7 @@ export function CommonLogsFilterBar<TData>(
       username: searchParams.username,
       userId: searchParams.userId,
       excludeUserId: searchParams.excludeUserId,
+      excludeTests: searchParams.excludeTests,
       requestId: searchParams.requestId,
       upstreamRequestId: searchParams.upstreamRequestId,
       type: searchParams.type,
@@ -183,6 +186,7 @@ export function CommonLogsFilterBar<TData>(
       username: searchParams.username || undefined,
       userId: searchParams.userId || undefined,
       excludeUserId: searchParams.excludeUserId || undefined,
+      excludeTests: searchParams.excludeTests || undefined,
       requestId: searchParams.requestId || undefined,
       upstreamRequestId: searchParams.upstreamRequestId || undefined,
     }
@@ -201,6 +205,7 @@ export function CommonLogsFilterBar<TData>(
     searchParams.username,
     searchParams.userId,
     searchParams.excludeUserId,
+    searchParams.excludeTests,
     searchParams.requestId,
     searchParams.upstreamRequestId,
     searchParams.type,
@@ -212,7 +217,7 @@ export function CommonLogsFilterBar<TData>(
   const logType = activeDraft.logType
 
   const handleChange = useCallback(
-    (field: keyof CommonLogFilters, value: Date | string | undefined) => {
+    (field: keyof CommonLogFilters, value: Date | string | boolean | undefined) => {
       setDraft((current) => {
         const base =
           current.sourceKey === searchState.sourceKey ? current : searchState
@@ -302,7 +307,8 @@ export function CommonLogsFilterBar<TData>(
     !!filters.token ||
     !!filters.channel ||
     !!filters.requestId ||
-    !!filters.upstreamRequestId
+    !!filters.upstreamRequestId ||
+    !!filters.excludeTests
 
   const hasTypeFilter = logType !== LOG_TYPE_ALL_VALUE
   const hasAdditionalFilters =
@@ -314,6 +320,8 @@ export function CommonLogsFilterBar<TData>(
     filters.requestId,
     filters.upstreamRequestId,
   ].filter(Boolean).length
+  const advancedFilterCount =
+    expandedFilterCount + (filters.excludeTests ? 1 : 0)
   const sensitiveInputClass = sensitiveVisible
     ? undefined
     : '[-webkit-text-security:disc]'
@@ -543,6 +551,17 @@ export function CommonLogsFilterBar<TData>(
   const advancedFilters = (
     <>
       <LogsFilterField>
+        <label className='text-muted-foreground flex h-8 items-center gap-2 text-xs'>
+          <Switch
+            size='sm'
+            checked={!!filters.excludeTests}
+            onCheckedChange={(checked) => handleChange('excludeTests', checked)}
+            aria-label={t('Hide test requests')}
+          />
+          <span>{t('Hide test requests')}</span>
+        </label>
+      </LogsFilterField>
+      <LogsFilterField>
         <LogsFilterInput
           placeholder={t('Token Name')}
           className={sensitiveInputClass}
@@ -613,10 +632,10 @@ export function CommonLogsFilterBar<TData>(
         }
         mobileFilterCount={
           [filters.model, filters.group, hasTypeFilter].filter(Boolean).length +
-          expandedFilterCount
+          advancedFilterCount
         }
         hasAdvancedActiveFilters={hasExpandedFilters}
-        advancedFilterCount={expandedFilterCount}
+        advancedFilterCount={advancedFilterCount}
         hasActiveFilters={hasAdditionalFilters}
         onSearch={() => handleApply()}
         searchLoading={fetchingLogs > 0}

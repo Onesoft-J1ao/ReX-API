@@ -56,6 +56,7 @@ export function buildSearchParams(
         ...(commonFilters.username && { username: commonFilters.username }),
         ...(commonFilters.userId && { userId: commonFilters.userId }),
         ...(commonFilters.excludeUserId && { excludeUserId: commonFilters.excludeUserId }),
+        ...(commonFilters.excludeTests && { excludeTests: commonFilters.excludeTests }),
         ...(commonFilters.requestId && { requestId: commonFilters.requestId }),
         ...(commonFilters.upstreamRequestId && {
           upstreamRequestId: commonFilters.upstreamRequestId,

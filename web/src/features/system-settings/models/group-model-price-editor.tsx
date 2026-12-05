@@ -44,16 +44,28 @@ type PriceRow = {
   price: string
 }
 
-let _idCounter = 0
-function uid() {
-  return `gmp_${++_idCounter}`
+const NON_IDENTIFIER = /[^\w-]/g
+
+/**
+ * Keyed by the group/model pair, not by a counter. A counter minted fresh ids
+ * on every render, so React remounted every row (and its inputs) whenever the
+ * form value was written back — once per keystroke, which is what made typing
+ * in this editor feel like it dropped frames.
+ */
+function rowId(group: string, model: string): string {
+  if (!group && !model) return 'gmp_new'
+  return `gmp_${group}\u0000${model}`.replace(NON_IDENTIFIER, '_')
 }
 
 function safeParse(raw: string): Record<string, Record<string, number>> {
-  if (!raw.trim()) return {}
+  if (!raw.trim()) {
+    return {}
+  }
   try {
     const parsed = JSON.parse(raw) as unknown
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {}
+    }
     return parsed as Record<string, Record<string, number>>
   } catch {
     return {}
@@ -66,7 +78,12 @@ function flatten(nested: Record<string, Record<string, number>>): PriceRow[] {
     if (!byModel || typeof byModel !== 'object') continue
     for (const [model, price] of Object.entries(byModel)) {
       if (typeof price !== 'number' || !Number.isFinite(price)) continue
-      rows.push({ _id: uid(), group, model, price: String(price) })
+      rows.push({
+        _id: rowId(group, model),
+        group,
+        model,
+        price: String(price),
+      })
     }
   }
   return rows
@@ -132,7 +149,12 @@ export function GroupModelPriceEditor(props: GroupModelPriceEditorProps) {
 
   const addRow = useCallback(
     (group: string) => {
-      commit([...rows, { _id: uid(), group, model: '', price: '' }])
+      // A blank draft has no model yet, so give it a one-off key; it takes the
+      // derived id as soon as a model is picked.
+      commit([
+        ...rows,
+        { _id: `gmp_draft_${Date.now()}`, group, model: '', price: '' },
+      ])
       if (!expanded.includes(group)) setExpanded((c) => [...c, group])
     },
     [commit, expanded, rows]
@@ -140,7 +162,14 @@ export function GroupModelPriceEditor(props: GroupModelPriceEditorProps) {
 
   const updateRow = useCallback(
     (id: string, patch: Partial<Omit<PriceRow, '_id'>>) => {
-      commit(rows.map((row) => (row._id === id ? { ...row, ...patch } : row)))
+      commit(
+        rows.map((row) => {
+          if (row._id !== id) return row
+          const next = { ...row, ...patch }
+          next._id = patch.model ? rowId(next.group, next.model) : row._id
+          return next
+        })
+      )
     },
     [commit, rows]
   )

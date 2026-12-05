@@ -327,12 +327,12 @@ func TestUserCSVExportsOmitProviderIdentifiers(t *testing.T) {
 	}
 
 	logHeader := readCSV(func(buffer *bytes.Buffer) error {
-		return WriteLogsCSV(buffer, userID, 0, 0, 0, "", "", "", 0, "", "", "", 0, true)
+		return WriteLogsCSV(buffer, userID, false, 0, 0, 0, "", "", "", 0, "", "", "", 0, true)
 	})
 	assert.NotContains(t, logHeader, "channel_id")
 	assert.NotContains(t, logHeader, "upstream_request_id")
 	var logCSV bytes.Buffer
-	require.NoError(t, WriteLogsCSV(&logCSV, userID, 0, 0, 0, "", "", "", 0, "", "", "", 0, true))
+	require.NoError(t, WriteLogsCSV(&logCSV, userID, false, 0, 0, 0, "", "", "", 0, "", "", "", 0, true))
 	assert.NotContains(t, logCSV.String(), "upstream-request-secret")
 
 	taskHeader := readCSV(func(buffer *bytes.Buffer) error {

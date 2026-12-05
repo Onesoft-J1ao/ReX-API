@@ -33,7 +33,10 @@ func GetAllLogs(c *gin.Context) {
 	// exclude_user_id takes a comma-separated list, so an operator can hide a
 	// few noisy accounts (their own probes, internal jobs) and read the rest.
 	excludeUserIds := parseExcludedUserIds(c.Query("exclude_user_id"))
-	logs, total, err := model.GetAllLogs(logType, startTimestamp, endTimestamp, modelName, username, tokenName, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), channel, group, requestId, upstreamRequestId, filterUserId, excludeUserIds)
+	// Channel tests and the scheduled probe run as an administrator account, so
+	// only their fixed content separates them from real traffic.
+	excludeTests := c.Query("exclude_tests") == "true"
+	logs, total, err := model.GetAllLogs(logType, startTimestamp, endTimestamp, modelName, username, tokenName, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), channel, group, requestId, upstreamRequestId, filterUserId, excludeUserIds, excludeTests)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -60,7 +63,8 @@ func GetUserLogs(c *gin.Context) {
 	group := c.Query("group")
 	requestId := c.Query("request_id")
 	upstreamRequestId := c.Query("upstream_request_id")
-	logs, total, err := model.GetUserLogs(userId, logType, startTimestamp, endTimestamp, modelName, tokenName, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), group, requestId, upstreamRequestId)
+	excludeTests := c.Query("exclude_tests") == "true"
+	logs, total, err := model.GetUserLogs(userId, logType, startTimestamp, endTimestamp, modelName, tokenName, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), group, requestId, upstreamRequestId, excludeTests)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -85,7 +89,8 @@ func ExportLogsCSV(c *gin.Context) {
 		channel = 0
 	}
 	writeCSVDownload(c, "usage-logs", func(writer io.Writer) error {
-		return model.WriteLogsCSV(writer, userId, logType, startTimestamp, endTimestamp, c.Query("model_name"), username, c.Query("token_name"), channel, c.Query("group"), c.Query("request_id"), c.Query("upstream_request_id"), c.GetInt("role"), selfView)
+		excludeTests := c.Query("exclude_tests") == "true"
+		return model.WriteLogsCSV(writer, userId, excludeTests, logType, startTimestamp, endTimestamp, c.Query("model_name"), username, c.Query("token_name"), channel, c.Query("group"), c.Query("request_id"), c.Query("upstream_request_id"), c.GetInt("role"), selfView)
 	})
 }
 
@@ -169,7 +174,8 @@ func GetLogsStat(c *gin.Context) {
 	channel, _ := strconv.Atoi(c.Query("channel"))
 	group := c.Query("group")
 	excludeUserIds := parseExcludedUserIds(c.Query("exclude_user_id"))
-	stat, err := model.SumUsedQuota(logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, excludeUserIds)
+	excludeTests := c.Query("exclude_tests") == "true"
+	stat, err := model.SumUsedQuota(logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, excludeUserIds, excludeTests)
 	if err != nil {
 		common.ApiError(c, err)
 		return
@@ -197,7 +203,8 @@ func GetLogsSelfStat(c *gin.Context) {
 	modelName := c.Query("model_name")
 	channel, _ := strconv.Atoi(c.Query("channel"))
 	group := c.Query("group")
-	quotaNum, err := model.SumUsedQuota(logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, nil)
+	excludeTests := c.Query("exclude_tests") == "true"
+	quotaNum, err := model.SumUsedQuota(logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, nil, excludeTests)
 	if err != nil {
 		common.ApiError(c, err)
 		return

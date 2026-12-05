@@ -21,6 +21,22 @@ import (
 	"gorm.io/gorm"
 )
 
+// logChannelTestContent marks the consume rows written by channel tests and the
+// scheduled group probe (controller/channel-test.go writes it as both the token
+// name and the content). Those requests run as an administrator account, so no
+// user-id filter can separate them from real traffic; the fixed content is the
+// only reliable discriminator.
+const logChannelTestContent = "模型测试"
+
+// applyExcludeTests drops channel-test and probe rows so an operator can read
+// real traffic without the noise the monitor generates on every cycle.
+func applyExcludeTests(tx *gorm.DB, excludeTests bool) *gorm.DB {
+	if !excludeTests {
+		return tx
+	}
+	return tx.Where("content <> ?", logChannelTestContent)
+}
+
 func applyExplicitLogTextFilter(tx *gorm.DB, column string, value string) (*gorm.DB, error) {
 	if value == "" {
 		return tx, nil
@@ -513,8 +529,9 @@ func RecordTaskBillingLog(params RecordTaskBillingLogParams) {
 	}
 }
 
-func buildLogsQuery(userId int, excludeUserIds []int, logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, channel int, group string, requestId string, upstreamRequestId string) (*gorm.DB, error) {
+func buildLogsQuery(userId int, excludeUserIds []int, excludeTests bool, logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, channel int, group string, requestId string, upstreamRequestId string) (*gorm.DB, error) {
 	tx := LOG_DB.Model(&Log{})
+	tx = applyExcludeTests(tx, excludeTests)
 	if userId > 0 {
 		tx = tx.Where("logs.user_id = ?", userId)
 	}
@@ -569,7 +586,7 @@ var userLogCSVHeader = []string{
 
 // WriteLogsCSV streams matching usage logs without materializing the complete
 // result set or requiring client-side pagination.
-func WriteLogsCSV(writer io.Writer, userId int, logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, channel int, group string, requestId string, upstreamRequestId string, viewerRole int, selfView bool) error {
+func WriteLogsCSV(writer io.Writer, userId int, excludeTests bool, logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, channel int, group string, requestId string, upstreamRequestId string, viewerRole int, selfView bool) error {
 	if selfView {
 		// Self exports are intentionally independent of administrator-only
 		// channel and upstream-request filters as well as their hidden columns.
@@ -577,7 +594,7 @@ func WriteLogsCSV(writer io.Writer, userId int, logType int, startTimestamp int6
 		channel = 0
 		upstreamRequestId = ""
 	}
-	tx, err := buildLogsQuery(userId, nil, logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, requestId, upstreamRequestId)
+	tx, err := buildLogsQuery(userId, nil, excludeTests, logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, requestId, upstreamRequestId)
 	if err != nil {
 		return err
 	}
@@ -645,8 +662,8 @@ func WriteLogsCSV(writer io.Writer, userId int, logType int, startTimestamp int6
 	return csvWriter.Error()
 }
 
-func GetAllLogs(logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, startIdx int, num int, channel int, group string, requestId string, upstreamRequestId string, filterUserId int, excludeUserIds []int) (logs []*Log, total int64, err error) {
-	tx, err := buildLogsQuery(filterUserId, excludeUserIds, logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, requestId, upstreamRequestId)
+func GetAllLogs(logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, startIdx int, num int, channel int, group string, requestId string, upstreamRequestId string, filterUserId int, excludeUserIds []int, excludeTests bool) (logs []*Log, total int64, err error) {
+	tx, err := buildLogsQuery(filterUserId, excludeUserIds, excludeTests, logType, startTimestamp, endTimestamp, modelName, username, tokenName, channel, group, requestId, upstreamRequestId)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -713,8 +730,8 @@ func GetAllLogs(logType int, startTimestamp int64, endTimestamp int64, modelName
 
 const logSearchCountLimit = 10000
 
-func GetUserLogs(userId int, logType int, startTimestamp int64, endTimestamp int64, modelName string, tokenName string, startIdx int, num int, group string, requestId string, upstreamRequestId string) (logs []*Log, total int64, err error) {
-	tx, err := buildLogsQuery(userId, nil, logType, startTimestamp, endTimestamp, modelName, "", tokenName, 0, group, requestId, upstreamRequestId)
+func GetUserLogs(userId int, logType int, startTimestamp int64, endTimestamp int64, modelName string, tokenName string, startIdx int, num int, group string, requestId string, upstreamRequestId string, excludeTests bool) (logs []*Log, total int64, err error) {
+	tx, err := buildLogsQuery(userId, nil, excludeTests, logType, startTimestamp, endTimestamp, modelName, "", tokenName, 0, group, requestId, upstreamRequestId)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -998,11 +1015,14 @@ func GetUserTokenIpStats(userID int, tokenIDs []int, maxIpsPerToken int) (map[in
 	return result, nil
 }
 
-func SumUsedQuota(logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, channel int, group string, excludeUserIds []int) (stat Stat, err error) {
+func SumUsedQuota(logType int, startTimestamp int64, endTimestamp int64, modelName string, username string, tokenName string, channel int, group string, excludeUserIds []int, excludeTests bool) (stat Stat, err error) {
 	tx := LOG_DB.Table("logs").Select("COALESCE(sum(quota), 0) quota, COALESCE(sum(prompt_tokens), 0) + COALESCE(sum(completion_tokens), 0) tokens")
 
 	// 为rpm和tpm创建单独的查询
 	rpmTpmQuery := LOG_DB.Table("logs").Select("count(*) rpm, COALESCE(sum(prompt_tokens), 0) + COALESCE(sum(completion_tokens), 0) tpm")
+
+	tx = applyExcludeTests(tx, excludeTests)
+	rpmTpmQuery = applyExcludeTests(rpmTpmQuery, excludeTests)
 
 	if tx, err = applyExplicitLogTextFilter(tx, "username", username); err != nil {
 		return stat, err
