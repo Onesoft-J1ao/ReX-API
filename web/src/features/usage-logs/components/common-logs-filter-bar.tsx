@@ -186,7 +186,7 @@ export function CommonLogsFilterBar<TData>(
       username: searchParams.username || undefined,
       userId: searchParams.userId || undefined,
       excludeUserId: searchParams.excludeUserId || undefined,
-      excludeTests: searchParams.excludeTests || undefined,
+      excludeTests: searchParams.excludeTests !== false,
       requestId: searchParams.requestId || undefined,
       upstreamRequestId: searchParams.upstreamRequestId || undefined,
     }
@@ -251,9 +251,14 @@ export function CommonLogsFilterBar<TData>(
 
   const handleReset = useCallback(() => {
     const { start, end } = getDefaultTimeRange()
-    const resetFilters: CommonLogFilters = { startTime: start, endTime: end }
+    const resetFilters: CommonLogFilters = {
+      startTime: start,
+      endTime: end,
+      excludeTests: true,
+    }
     const resetSearch = {
       type: [LOG_TYPE_ALL_VALUE],
+      excludeTests: true,
       startTime: start.getTime(),
       endTime: end.getTime(),
     }
@@ -308,7 +313,9 @@ export function CommonLogsFilterBar<TData>(
     !!filters.channel ||
     !!filters.requestId ||
     !!filters.upstreamRequestId ||
-    !!filters.excludeTests
+    // Hidden test requests are the default, so only opting back in counts as
+    // an active filter; otherwise the badge would always be lit.
+    filters.excludeTests === false
 
   const hasTypeFilter = logType !== LOG_TYPE_ALL_VALUE
   const hasAdditionalFilters =
@@ -321,7 +328,7 @@ export function CommonLogsFilterBar<TData>(
     filters.upstreamRequestId,
   ].filter(Boolean).length
   const advancedFilterCount =
-    expandedFilterCount + (filters.excludeTests ? 1 : 0)
+    expandedFilterCount + (filters.excludeTests === false ? 1 : 0)
   const sensitiveInputClass = sensitiveVisible
     ? undefined
     : '[-webkit-text-security:disc]'
@@ -551,14 +558,18 @@ export function CommonLogsFilterBar<TData>(
   const advancedFilters = (
     <>
       <LogsFilterField>
+        {/* The list hides test requests by default, so the switch is phrased
+            and drawn as the opt-in it is: on means "show them". */}
         <label className='text-muted-foreground flex h-8 items-center gap-2 text-xs'>
           <Switch
             size='sm'
-            checked={!!filters.excludeTests}
-            onCheckedChange={(checked) => handleChange('excludeTests', checked)}
-            aria-label={t('Hide test requests')}
+            checked={!filters.excludeTests}
+            onCheckedChange={(checked) =>
+              handleChange('excludeTests', !checked)
+            }
+            aria-label={t('Show test requests')}
           />
-          <span>{t('Hide test requests')}</span>
+          <span>{t('Show test requests')}</span>
         </label>
       </LogsFilterField>
       <LogsFilterField>

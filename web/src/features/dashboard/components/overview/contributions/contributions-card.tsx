@@ -121,6 +121,9 @@ export function ContributionsCard() {
     enabled: Boolean(userId),
     staleTime: 300000,
     refetchInterval: 300000,
+    // The card renders the failure in place; a global toast on top of it would
+    // pop up unprompted whenever the range cannot be served.
+    meta: { errorToast: false },
     // Keep the calendar on screen while a wider window loads more weeks.
     placeholderData: keepPreviousData,
   })

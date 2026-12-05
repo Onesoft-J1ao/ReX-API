@@ -56,7 +56,9 @@ export function buildSearchParams(
         ...(commonFilters.username && { username: commonFilters.username }),
         ...(commonFilters.userId && { userId: commonFilters.userId }),
         ...(commonFilters.excludeUserId && { excludeUserId: commonFilters.excludeUserId }),
-        ...(commonFilters.excludeTests && { excludeTests: commonFilters.excludeTests }),
+        // Hidden is the default, so only the opt-out is worth carrying in the
+        // URL; writing `true` on every visit would make the link misleading.
+        ...(commonFilters.excludeTests === false && { excludeTests: false }),
         ...(commonFilters.requestId && { requestId: commonFilters.requestId }),
         ...(commonFilters.upstreamRequestId && {
           upstreamRequestId: commonFilters.upstreamRequestId,

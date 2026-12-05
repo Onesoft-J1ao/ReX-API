@@ -2475,6 +2475,7 @@
     "Excellent": "优秀",
     "Exchange rate is required": "汇率为必填项",
     "Exchange rate must be greater than 0": "汇率必须大于 0",
+    "Show test requests": "显示测试请求",
     "Hide test requests": "隐藏测试请求",
     "Exclude User IDs": "排除用户 ID",
     "Exclude me from user leaderboards": "不参与用户排行榜",

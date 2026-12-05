@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
@@ -132,4 +133,49 @@ func TestGetUserFlowQuotaDatesRejectsInvalidTimeRange(t *testing.T) {
 	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &payload))
 	require.False(t, payload.Success)
 	require.Equal(t, "invalid start_timestamp", payload.Message)
+}
+
+// The dashboard usage calendar asks for a rolling year. A month-sized cap
+// rejected every one of those requests, leaving the grid blank and raising a
+// toast the user never triggered.
+func TestGetUserQuotaDatesAcceptsARollingYear(t *testing.T) {
+	setupFlowControllerTestDB(t)
+
+	const start = int64(1000)
+	const oneYear = int64(365 * 24 * 60 * 60)
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	ctx.Set("id", 1)
+	ctx.Request = httptest.NewRequest(http.MethodGet,
+		"/api/data/self?start_timestamp=1000&end_timestamp="+strconv.FormatInt(start+oneYear, 10), nil)
+
+	GetUserQuotaDates(ctx)
+
+	var payload struct {
+		Success bool              `json:"success"`
+		Message string            `json:"message"`
+		Data    []model.QuotaData `json:"data"`
+	}
+	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &payload))
+	require.True(t, payload.Success, "a full year must be served: %s", payload.Message)
+}
+
+func TestGetUserQuotaDatesRejectsBeyondAYear(t *testing.T) {
+	setupFlowControllerTestDB(t)
+
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	ctx.Set("id", 1)
+	ctx.Request = httptest.NewRequest(http.MethodGet,
+		"/api/data/self?start_timestamp=0&end_timestamp="+strconv.FormatInt(maxQuotaDateSpanSeconds+1, 10), nil)
+
+	GetUserQuotaDates(ctx)
+
+	var payload struct {
+		Success bool   `json:"success"`
+		Message string `json:"message"`
+	}
+	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &payload))
+	require.False(t, payload.Success)
+	require.Equal(t, "时间跨度不能超过 1 年", payload.Message)
 }

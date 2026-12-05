@@ -212,7 +212,8 @@ export function buildApiParams(config: {
     ...(isAdmin && searchParams.excludeUserId
       ? { exclude_user_id: String(searchParams.excludeUserId) }
       : {}),
-    ...(searchParams.excludeTests ? { exclude_tests: 'true' } : {}),
+    // Test requests are hidden unless the operator turned the filter off.
+    ...(searchParams.excludeTests === false ? {} : { exclude_tests: 'true' }),
     ...(searchParams.requestId
       ? { request_id: String(searchParams.requestId) }
       : {}),

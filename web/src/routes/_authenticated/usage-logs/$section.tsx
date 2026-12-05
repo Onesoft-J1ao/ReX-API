@@ -45,7 +45,10 @@ const usageLogsSearchSchema = z.object({
   username: z.string().optional().catch(''),
   userId: z.string().optional().catch(''),
   excludeUserId: z.string().optional().catch(''),
-  excludeTests: z.boolean().optional().catch(false),
+  // Channel tests and the group probe flood the list, so they are hidden
+  // unless the operator explicitly asks to see them. The schema defaults to
+  // true so a bare /usage-logs URL starts filtered.
+  excludeTests: z.boolean().optional().catch(true).default(true),
   requestId: z.string().optional().catch(''),
   upstreamRequestId: z.string().optional().catch(''),
   startTime: z.number().optional(),
