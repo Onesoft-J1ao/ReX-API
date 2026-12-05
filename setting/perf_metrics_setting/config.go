@@ -21,6 +21,11 @@ type PerfMetricsSetting struct {
 	// UpstreamSummaryUrls mirrors model health from each configured upstream.
 	// Keys are stable source names used by channel base-url mapping.
 	UpstreamSummaryUrls map[string]string `json:"upstream_summary_urls"`
+	// UpstreamSourceHosts pins an exact channel host to a source name. Sources
+	// are otherwise derived from UpstreamSummaryUrls by registrable domain, so
+	// this is only needed when an upstream serves its API from a host that
+	// shares no domain with the summary URL.
+	UpstreamSourceHosts map[string]string `json:"upstream_source_hosts"`
 	// UpstreamHealthGroups maps local billing groups to the upstream group whose
 	// per-model detail should be shown on that local group's cards.
 	UpstreamHealthGroups map[string]map[string]string `json:"upstream_health_groups"`
@@ -47,6 +52,7 @@ var perfMetricsSetting = PerfMetricsSetting{
 		"sheapi":  "https://www.sheapi.cc/api/perf-metrics/summary",
 		"mcapple": "https://api.mcapple.top/api/perf-metrics/summary",
 	},
+	UpstreamSourceHosts: map[string]string{},
 	// Health-mirror mappings live in the options store
 	// (perf_metrics_setting.upstream_health_groups), not here: they change
 	// whenever a channel is renamed or swapped, and baking them into the binary
