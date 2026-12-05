@@ -1,7 +1,9 @@
 package model
 
 import (
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/QuantumNous/new-api/common"
 )
@@ -38,10 +40,25 @@ func (LogContent) TableName() string {
 }
 
 func truncateContent(text string) (string, bool) {
-	if len(text) <= MaxStoredContentBytes {
-		return text, false
+	truncated := len(text) > MaxStoredContentBytes
+	if truncated {
+		// Cutting at a byte offset splits a multi-byte character whenever the
+		// boundary lands inside one. MySQL rejects that outright as invalid
+		// UTF-8 (error 1366) and the whole review sample is lost, so step back
+		// to the last character boundary first.
+		cut := MaxStoredContentBytes
+		for cut > 0 && !utf8.RuneStart(text[cut]) {
+			cut--
+		}
+		text = text[:cut]
 	}
-	return text[:MaxStoredContentBytes], true
+	if utf8.ValidString(text) {
+		return text, truncated
+	}
+	// Upstream clients can send bytes that were never valid UTF-8; neither the
+	// driver nor MySQL will store those, so drop the unencodable runes and keep
+	// the readable part of the sample.
+	return strings.ToValidUTF8(text, ""), truncated
 }
 
 // UpsertLogContent stores or replaces the bodies for one request. Failure to
