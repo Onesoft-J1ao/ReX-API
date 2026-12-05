@@ -3,6 +3,8 @@
     "360": "360",
     "1000": "1000",
     "10000": "10000",
+    "Show the redemption code shop card": "Показывать карточку магазина кодов",
+    "Shows the \"Buy a Redemption Code\" card on the wallet page. That card only links to an external shop.": "Показывает карточку «Купить код» на странице кошелька. Эта карточка лишь ведёт во внешний магазин.",
     "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"": "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"",
     "#1 App": "#1 Приложение",
     "#1 Model": "#1 Модель",

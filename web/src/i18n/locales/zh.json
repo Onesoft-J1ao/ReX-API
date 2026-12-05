@@ -1,5 +1,7 @@
 {
   "translation": {
+    "Show the redemption code shop card": "显示购买兑换码卡片",
+    "Shows the \"Buy a Redemption Code\" card on the wallet page. That card only links to an external shop.": "在钱包页显示「购买兑换码」卡片。该卡片只是跳转到外部商店的入口。",
     "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"": "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"",
     "#1 App": "#1 应用",
     "#1 Model": "#1 模型",

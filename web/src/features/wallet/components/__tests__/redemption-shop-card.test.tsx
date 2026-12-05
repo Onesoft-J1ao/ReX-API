@@ -17,13 +17,39 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { render, screen } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { RedemptionShopCard } from '../redemption-shop-card'
 
 const SHOP_URL = 'https://www.kufaka.com/shop/5753SF33'
 
+const topupInfo = vi.hoisted(() => ({
+  value: { enable_redemption_shop: true } as Record<string, unknown>,
+}))
+
+vi.mock('@/features/wallet/hooks/use-topup-info', () => ({
+  useTopupInfo: () => ({ topupInfo: topupInfo.value, presetAmounts: [] }),
+}))
+
 describe('redemption shop card', () => {
+  beforeEach(() => {
+    topupInfo.value = { enable_redemption_shop: true }
+  })
+
+  test('stays hidden until the payment settings enable it', () => {
+    topupInfo.value = { enable_redemption_shop: false }
+    const { container } = render(<RedemptionShopCard />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  test('renders nothing while the topup info is still loading', () => {
+    topupInfo.value = {}
+    const { container } = render(<RedemptionShopCard />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
   test('renders the shop entry point with its call to action', () => {
     render(<RedemptionShopCard />)
 

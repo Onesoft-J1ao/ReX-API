@@ -3,6 +3,8 @@
     "360": "360",
     "1000": "1000",
     "10000": "10000",
+    "Show the redemption code shop card": "Afficher la carte de la boutique de codes",
+    "Shows the \"Buy a Redemption Code\" card on the wallet page. That card only links to an external shop.": "Affiche la carte « Acheter un code de rédemption » sur la page portefeuille. Cette carte ne fait que renvoyer vers une boutique externe.",
     "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"": "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"",
     "#1 App": "#1 App",
     "#1 Model": "#1 Modèle",

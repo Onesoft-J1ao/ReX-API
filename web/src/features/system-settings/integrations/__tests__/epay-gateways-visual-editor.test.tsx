@@ -70,6 +70,7 @@ const paymentDefaults = {
   AmountOptions: '[]',
   AmountDiscount: '{}',
   RedemptionPurchaseEnabled: false,
+  RedemptionShopVisible: false,
   StripeApiSecret: '',
   StripeWebhookSecret: '',
   StripePriceId: '',

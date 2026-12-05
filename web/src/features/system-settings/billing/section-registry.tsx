@@ -171,6 +171,8 @@ const BILLING_SECTIONS = [
           AmountDiscount: settings['payment_setting.amount_discount'],
           RedemptionPurchaseEnabled:
             settings['payment_setting.redemption_purchase_enabled'] ?? false,
+          RedemptionShopVisible:
+            settings['payment_setting.redemption_shop_visible'] ?? false,
           StripeApiSecret: settings.StripeApiSecret,
           StripeWebhookSecret: settings.StripeWebhookSecret,
           StripePriceId: settings.StripePriceId,
