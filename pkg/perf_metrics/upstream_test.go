@@ -54,6 +54,24 @@ func upstreamServer(t *testing.T, body string) *httptest.Server {
 // Our own rows win for a model we served. They are the only figures about this
 // deployment and the only ones that can be split by group; letting the mirror
 // overwrite them is what made every group report one instance's blended number.
+// A local group is only mirrored when the channel behind it is recognised as a
+// mirrored source. A6's upstream (api.a6api.vip) was not, so its groups silently
+// fell back to probing one model per channel and every other card stayed blank.
+func TestUpstreamSourceRecognisesEveryMirroredUpstream(t *testing.T) {
+	cases := map[string]string{
+		"https://api.furry.vg":     "furry",
+		"https://www.sheapi.cc":    "sheapi",
+		"https://api.mcapple.top":  "mcapple",
+		"https://api.a6api.vip":    "a6api",
+		"https://api.a6api.vip/v1": "a6api",
+		"https://example.com":      "",
+		"":                         "",
+	}
+	for base, want := range cases {
+		assert.Equal(t, want, upstreamSourceForBaseURL(base), "base URL %q", base)
+	}
+}
+
 func TestMergeUpstreamModelsKeepsOurRowsForSharedModels(t *testing.T) {
 	server := upstreamServer(t, `{"success":true,"data":{"models":[
 		{"model_name":"shared","avg_latency_ms":1234,"success_rate":99.5,"avg_tps":42.5}
