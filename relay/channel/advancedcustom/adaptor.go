@@ -384,13 +384,13 @@ func (a *Adaptor) resolve(c *gin.Context, info *relaycommon.RelayInfo) error {
 }
 
 func incomingRequestPath(c *gin.Context, info *relaycommon.RelayInfo) string {
+	path := ""
 	if c != nil && c.Request != nil && c.Request.URL != nil {
-		return c.Request.URL.Path
+		path = c.Request.URL.Path
+	} else if info != nil {
+		path = strings.Split(info.RequestURLPath, "?")[0]
 	}
-	if info == nil {
-		return ""
-	}
-	return strings.Split(info.RequestURLPath, "?")[0]
+	return relayconstant.CanonicalRelayPath(path)
 }
 
 func (a *Adaptor) routeURL(info *relaycommon.RelayInfo) (string, error) {
