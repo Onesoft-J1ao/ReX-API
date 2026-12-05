@@ -58,10 +58,20 @@ const (
 	RelayModeSystemOne
 )
 
-func Path2RelayMode(path string) int {
+// CanonicalRelayPath maps the playground prefix onto the /v1 path that channel
+// routes are configured with, so one route set serves both the playground and
+// the public API. Every caller that matches a request path against a configured
+// route must use it, otherwise a /pg request misses the route that the channel
+// selector already accepted on the canonical path.
+func CanonicalRelayPath(path string) string {
 	if strings.HasPrefix(path, "/pg/") {
-		path = "/v1/" + strings.TrimPrefix(path, "/pg/")
+		return "/v1/" + strings.TrimPrefix(path, "/pg/")
 	}
+	return path
+}
+
+func Path2RelayMode(path string) int {
+	path = CanonicalRelayPath(path)
 	if parsed, err := url.Parse(path); err == nil {
 		path = parsed.Path
 	}

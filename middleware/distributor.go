@@ -42,7 +42,7 @@ func Distribute() func(c *gin.Context) {
 		constraints := service.GetChannelConstraints(c)
 		constraints.AddFilter(taskdto.ChannelFilter{
 			Kind:        taskdto.FilterRequestPath,
-			RequestPath: canonicalRelayPath(c.Request.URL.Path),
+			RequestPath: relayconstant.CanonicalRelayPath(c.Request.URL.Path),
 		})
 		service.AppendTaskPluginIdentityFilter(c, c.GetString("expected_task_plugin_key"))
 		modelRequest, shouldSelectChannel, err := getModelRequest(c)
@@ -96,7 +96,7 @@ func Distribute() func(c *gin.Context) {
 				Ctx:         c,
 				ModelName:   modelRequest.Model,
 				TokenGroup:  usingGroup,
-				RequestPath: canonicalRelayPath(c.Request.URL.Path),
+				RequestPath: relayconstant.CanonicalRelayPath(c.Request.URL.Path),
 				Retry:       common.GetPointer(0),
 			}
 			var selectErr *service.ChannelSelectError
@@ -232,13 +232,6 @@ func pinnedEndpointCandidateForChannel(c *gin.Context, channel *model.Channel, e
 		}
 	}
 	return selected, expectedOwned && selected.Plugin != nil
-}
-
-func canonicalRelayPath(path string) string {
-	if strings.HasPrefix(path, "/pg/") {
-		return "/v1/" + strings.TrimPrefix(path, "/pg/")
-	}
-	return path
 }
 
 // getModelFromRequest 从请求中读取模型信息
@@ -378,7 +371,7 @@ func getModelRequest(c *gin.Context) (*ModelRequest, bool, error) {
 	var modelRequest ModelRequest
 	shouldSelectChannel := true
 	var err error
-	relayPath := canonicalRelayPath(c.Request.URL.Path)
+	relayPath := relayconstant.CanonicalRelayPath(c.Request.URL.Path)
 	if modelName := c.GetString("resolved_task_model"); modelName != "" {
 		modelRequest.Model = modelName
 	} else if relayPath == "/v1/audio/speech/websocket" {
