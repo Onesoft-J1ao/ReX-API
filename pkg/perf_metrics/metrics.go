@@ -690,6 +690,8 @@ func upstreamSourceForBaseURL(baseURL string) string {
 		return "sheapi"
 	case strings.Contains(host, "mcapple.top"):
 		return "mcapple"
+	case strings.Contains(host, "a6api"):
+		return "a6api"
 	default:
 		return ""
 	}
