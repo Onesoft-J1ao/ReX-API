@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"net/url"
 	"sort"
 	"strings"
 	"sync"
@@ -681,20 +682,83 @@ func modelSummaryFromGroup(model ModelSummary, group GroupResult) ModelSummary {
 	return model
 }
 
+// upstreamSourceForBaseURL resolves a channel base URL to the mirrored upstream
+// that serves it. Sources are not hard-coded: each entry in
+// UpstreamSummaryUrls contributes its registrable domain, so adding an upstream
+// is an options change rather than a rebuild. UpstreamSourceHosts pins an exact
+// host for upstreams whose API host shares no domain with the summary host.
 func upstreamSourceForBaseURL(baseURL string) string {
-	host := strings.ToLower(baseURL)
-	switch {
-	case strings.Contains(host, "furry.vg"):
-		return "furry"
-	case strings.Contains(host, "sheapi"):
-		return "sheapi"
-	case strings.Contains(host, "mcapple.top"):
-		return "mcapple"
-	case strings.Contains(host, "a6api"):
-		return "a6api"
-	default:
+	host := channelHost(baseURL)
+	if host == "" {
 		return ""
 	}
+	setting := perf_metrics_setting.GetSetting()
+	if source, ok := setting.UpstreamSourceHosts[host]; ok && strings.TrimSpace(source) != "" {
+		return strings.TrimSpace(source)
+	}
+	if source, ok := upstreamSourceByDomain(host, setting.UpstreamSummaryUrls); ok {
+		return source
+	}
+	// The legacy single-URL setting only ever described the furry deployment.
+	if domain := registrableDomain(channelHost(setting.UpstreamSummaryUrl)); domain != "" {
+		if host == domain || strings.HasSuffix(host, "."+domain) {
+			return "furry"
+		}
+	}
+	return ""
+}
+
+// channelHost extracts the lowercased host of a channel base URL, tolerating a
+// value stored without a scheme.
+func channelHost(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if !strings.Contains(raw, "://") {
+		raw = "https://" + raw
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(parsed.Hostname())
+}
+
+// upstreamSourceByDomain matches a host against the summary URL of every
+// configured source. Providers that split their API across subdomains still
+// share the registrable domain, so this covers both.
+func upstreamSourceByDomain(host string, urls map[string]string) (string, bool) {
+	sources := make([]string, 0, len(urls))
+	for source := range urls {
+		sources = append(sources, source)
+	}
+	sort.Strings(sources)
+	for _, source := range sources {
+		domain := registrableDomain(channelHost(urls[source]))
+		if domain == "" {
+			continue
+		}
+		if host == domain || strings.HasSuffix(host, "."+domain) {
+			return source, true
+		}
+	}
+	return "", false
+}
+
+// registrableDomain reduces a host to its last two labels. Upstream domains in
+// this deployment are all simple two-label names; a public-suffix lookup would
+// add a dependency for a mapping the operator can always pin explicitly.
+func registrableDomain(host string) string {
+	host = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(host)), ".")
+	if host == "" {
+		return ""
+	}
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 {
+		return host
+	}
+	return strings.Join(labels[len(labels)-2:], ".")
 }
 
 // UpstreamSourceForGroup names the mirrored upstream behind a local group, or

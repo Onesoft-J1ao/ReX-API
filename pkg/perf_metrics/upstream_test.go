@@ -1,6 +1,7 @@
 package perfmetrics
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -54,22 +55,71 @@ func upstreamServer(t *testing.T, body string) *httptest.Server {
 // Our own rows win for a model we served. They are the only figures about this
 // deployment and the only ones that can be split by group; letting the mirror
 // overwrite them is what made every group report one instance's blended number.
-// A local group is only mirrored when the channel behind it is recognised as a
-// mirrored source. A6's upstream (api.a6api.vip) was not, so its groups silently
-// fell back to probing one model per channel and every other card stayed blank.
-func TestUpstreamSourceRecognisesEveryMirroredUpstream(t *testing.T) {
+// withSourceConfig installs the mirror configuration the resolver reads. The
+// resolver used to be a hard-coded switch, so a new upstream needed a rebuild;
+// these tests pin the configuration-driven behaviour instead.
+func withSourceConfig(t *testing.T, urls map[string]string, hosts map[string]string) {
+	t.Helper()
+	saved := map[string]string{}
+	require.NoError(t, config.GlobalConfig.SaveToDB(func(key, value string) error {
+		saved[key] = value
+		return nil
+	}))
+	t.Cleanup(func() {
+		require.NoError(t, config.GlobalConfig.LoadFromDB(saved))
+		resetUpstreamCache()
+	})
+	urlsJSON, err := json.Marshal(urls)
+	require.NoError(t, err)
+	hostsJSON, err := json.Marshal(hosts)
+	require.NoError(t, err)
+	require.NoError(t, config.GlobalConfig.LoadFromDB(map[string]string{
+		"perf_metrics_setting.upstream_summary_urls": string(urlsJSON),
+		"perf_metrics_setting.upstream_source_hosts": string(hostsJSON),
+	}))
+}
+
+// Sources are resolved from configuration, not a hard-coded switch: adding an
+// upstream must be an options change. This fails if somebody reintroduces a
+// per-provider branch for a deployment that only needs a new summary URL.
+func TestUpstreamSourceIsResolvedFromConfiguredSummaryURLs(t *testing.T) {
+	withSourceConfig(t, map[string]string{
+		"furry":    "https://api.furry.vg/api/perf-metrics/summary",
+		"sheapi":   "https://www.sheapi.cc/api/perf-metrics/summary",
+		"mcapple":  "https://api.mcapple.top/api/perf-metrics/summary",
+		"a6api":    "https://api.a6api.vip/api/perf-metrics/summary",
+		"newco":    "https://api.newco.example/api/perf-metrics/summary",
+		"noScheme": "gateway.another.example/api/perf-metrics/summary",
+	}, nil)
+
 	cases := map[string]string{
-		"https://api.furry.vg":     "furry",
-		"https://www.sheapi.cc":    "sheapi",
-		"https://api.mcapple.top":  "mcapple",
-		"https://api.a6api.vip":    "a6api",
-		"https://api.a6api.vip/v1": "a6api",
-		"https://example.com":      "",
-		"":                         "",
+		"https://api.furry.vg":          "furry",
+		"https://ai.furry.vg/v1":        "furry",
+		"https://www.sheapi.cc":         "sheapi",
+		"https://api.mcapple.top":       "mcapple",
+		"https://api.a6api.vip":         "a6api",
+		"https://api.a6api.vip/v1":      "a6api",
+		"https://api.newco.example":     "newco",
+		"GATEWAY.ANOTHER.EXAMPLE":       "noScheme",
+		"https://unrelated.example.com": "",
+		"":                              "",
 	}
 	for base, want := range cases {
 		assert.Equal(t, want, upstreamSourceForBaseURL(base), "base URL %q", base)
 	}
+}
+
+// An upstream whose API host shares no domain with its summary host is pinned
+// explicitly instead of getting a code branch.
+func TestUpstreamSourcePinsAnExactHost(t *testing.T) {
+	withSourceConfig(t,
+		map[string]string{"mirrorco": "https://mirror.example/api/perf-metrics/summary"},
+		map[string]string{"api.elsewhere.example": "mirrorco"},
+	)
+
+	assert.Equal(t, "mirrorco", upstreamSourceForBaseURL("https://api.elsewhere.example"))
+	assert.Equal(t, "mirrorco", upstreamSourceForBaseURL("https://mirror.example"))
+	assert.Equal(t, "", upstreamSourceForBaseURL("https://other.example"))
 }
 
 func TestMergeUpstreamModelsKeepsOurRowsForSharedModels(t *testing.T) {
