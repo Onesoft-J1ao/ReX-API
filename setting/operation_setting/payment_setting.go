@@ -104,6 +104,12 @@ type PaymentSetting struct {
 	// providers: the buyer pays real money and receives codes, never wallet
 	// balance. Off by default because it moves real money.
 	RedemptionPurchaseEnabled bool `json:"redemption_purchase_enabled"`
+
+	// RedemptionShopVisible shows the "buy a redemption code" card on the
+	// wallet page. That card only links out to an external shop, so hiding it
+	// is a presentation choice rather than a payment capability: it defaults
+	// off so an operator has to opt in to advertising the external shop.
+	RedemptionShopVisible bool `json:"redemption_shop_visible"`
 }
 
 const CurrentComplianceTermsVersion = "v1"
@@ -113,6 +119,7 @@ var paymentSetting = PaymentSetting{
 	AmountOptions:             []int{10, 20, 50, 100, 200, 500},
 	AmountDiscount:            map[int]float64{},
 	RedemptionPurchaseEnabled: false,
+	RedemptionShopVisible:     false,
 }
 
 func init() {

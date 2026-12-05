@@ -22,11 +22,18 @@ import { useTranslation } from 'react-i18next'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { TitledCard } from '@/components/ui/titled-card'
+import { useTopupInfo } from '@/features/wallet/hooks/use-topup-info'
 
 const REDEMPTION_SHOP_URL = 'https://www.kufaka.com/shop/5753SF33'
 
-export function RedemptionShopCard() {
+export function RedemptionShopCard(props: { forceVisible?: boolean } = {}) {
   const { t } = useTranslation()
+  const { topupInfo } = useTopupInfo()
+
+  // The card only links to an external shop, so it stays hidden unless the
+  // operator turns it on in the payment settings. The design preview route
+  // opts out of the gate so the card can still be inspected.
+  if (!props.forceVisible && !topupInfo?.enable_redemption_shop) return null
 
   return (
     <TitledCard

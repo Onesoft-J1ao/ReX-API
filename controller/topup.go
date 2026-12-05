@@ -180,6 +180,7 @@ func GetTopUpInfo(c *gin.Context) {
 		}(),
 		"enable_redemption":                complianceConfirmed,
 		"enable_redemption_purchase":       complianceConfirmed && operation_setting.GetPaymentSetting().RedemptionPurchaseEnabled,
+		"enable_redemption_shop":           operation_setting.GetPaymentSetting().RedemptionShopVisible,
 		"payment_compliance_confirmed":     complianceConfirmed,
 		"payment_compliance_terms_version": operation_setting.CurrentComplianceTermsVersion,
 		"waffo_pay_methods": func() any {

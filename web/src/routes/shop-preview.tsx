@@ -10,7 +10,7 @@ export const Route = createFileRoute('/shop-preview')({
 function ShopPreview() {
   return (
     <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 p-6 sm:gap-5'>
-      <RedemptionShopCard />
+      <RedemptionShopCard forceVisible />
       <RechargeFormCard
         topupInfo={null}
         presetAmounts={[]}

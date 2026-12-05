@@ -271,6 +271,8 @@ export interface TopupInfo {
   enable_redemption?: boolean
   /** Whether users may purchase redemption codes */
   enable_redemption_purchase?: boolean
+  /** Whether the wallet page shows the external redemption-code shop card */
+  enable_redemption_shop?: boolean
   /** Payment method types allowed for redemption purchases */
   redemption_purchase_methods?: string[]
   /** Whether compliance confirmation has been completed */

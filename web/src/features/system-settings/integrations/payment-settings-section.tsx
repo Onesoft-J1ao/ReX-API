@@ -178,6 +178,7 @@ const paymentSchema = z.object({
     }
   }),
   RedemptionPurchaseEnabled: z.boolean(),
+  RedemptionShopVisible: z.boolean(),
   StripeApiSecret: z.string(),
   StripeWebhookSecret: z.string(),
   StripePriceId: z.string(),
@@ -521,6 +522,7 @@ export function PaymentSettingsSection({
       AmountOptions: values.AmountOptions.trim(),
       AmountDiscount: values.AmountDiscount.trim(),
       RedemptionPurchaseEnabled: values.RedemptionPurchaseEnabled,
+      RedemptionShopVisible: values.RedemptionShopVisible,
       StripeApiSecret: values.StripeApiSecret.trim(),
       StripeWebhookSecret: values.StripeWebhookSecret.trim(),
       StripePriceId: values.StripePriceId.trim(),
@@ -591,6 +593,7 @@ export function PaymentSettingsSection({
       AmountOptions: initialRef.current.AmountOptions.trim(),
       AmountDiscount: initialRef.current.AmountDiscount.trim(),
       RedemptionPurchaseEnabled: initialRef.current.RedemptionPurchaseEnabled,
+      RedemptionShopVisible: initialRef.current.RedemptionShopVisible,
       StripeApiSecret: initialRef.current.StripeApiSecret.trim(),
       StripeWebhookSecret: initialRef.current.StripeWebhookSecret.trim(),
       StripePriceId: initialRef.current.StripePriceId.trim(),
@@ -725,6 +728,13 @@ export function PaymentSettingsSection({
       updates.push({
         key: 'payment_setting.redemption_purchase_enabled',
         value: sanitized.RedemptionPurchaseEnabled,
+      })
+    }
+
+    if (sanitized.RedemptionShopVisible !== initial.RedemptionShopVisible) {
+      updates.push({
+        key: 'payment_setting.redemption_shop_visible',
+        value: sanitized.RedemptionShopVisible,
       })
     }
 
@@ -1218,6 +1228,31 @@ export function PaymentSettingsSection({
                         <FormDescription>
                           {t(
                             'Users can buy codes only through configured external payment methods; wallet balance is never used.'
+                          )}
+                        </FormDescription>
+                      </SettingsSwitchContent>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </SettingsSwitchItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='RedemptionShopVisible'
+                  render={({ field }) => (
+                    <SettingsSwitchItem>
+                      <SettingsSwitchContent>
+                        <FormLabel>
+                          {t('Show the redemption code shop card')}
+                        </FormLabel>
+                        <FormDescription>
+                          {t(
+                            'Shows the "Buy a Redemption Code" card on the wallet page. That card only links to an external shop.'
                           )}
                         </FormDescription>
                       </SettingsSwitchContent>

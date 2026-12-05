@@ -3,6 +3,8 @@
     "360": "360",
     "1000": "1000",
     "10000": "10000",
+    "Show the redemption code shop card": "顯示購買兌換碼卡片",
+    "Shows the \"Buy a Redemption Code\" card on the wallet page. That card only links to an external shop.": "在錢包頁顯示「購買兌換碼」卡片。該卡片只是跳轉到外部商店的入口。",
     "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"": "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"",
     "#1 App": "#1 套用程式",
     "#1 Model": "#1 模型",
