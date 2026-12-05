@@ -2477,6 +2477,8 @@
     "Exchange rate must be greater than 0": "汇率必须大于 0",
     "Show test requests": "显示测试请求",
     "Hide test requests": "隐藏测试请求",
+    "Show test requests": "显示测试请求",
+    "Statistics available from {{date}} due to the site query limit.": "受站点查询上限限制，仅显示 {{date}} 起的统计数据。",
     "Exclude User IDs": "排除用户 ID",
     "Exclude me from user leaderboards": "不参与用户排行榜",
     "Exclude upstream HTTP 400 errors": "排除上游 HTTP 400 错误",
