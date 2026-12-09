@@ -8144,5 +8144,18 @@
     "Select a day to view token usage.": "Выберите день, чтобы увидеть расход токенов."
   },
   "Time range": "Time range",
-  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
+  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight",
+  "Published": "Опубликовано",
+  "Organic only": "Только реальный",
+  "Ranking usage scope": "Область статистики",
+  "Show the user leaderboard": "Показывать рейтинг пользователей",
+  "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.": "Рейтинг пользователей сортирует аккаунты по квоте и расходу токенов, показывая, кто потребляет больше всех. Отключите его, чтобы публиковать только рейтинг моделей; администратор по-прежнему видит пользователей.",
+  "Save rankings settings": "Сохранить настройки рейтинга",
+  "Login rate limit": "Ограничение попыток входа",
+  "Max login attempts": "Максимум попыток",
+  "How many login attempts one address may make inside the window before further attempts are refused.": "Сколько попыток входа один адрес может сделать за период, после чего они отклоняются.",
+  "Window": "Период",
+  "The counter resets once this much time passes without a new attempt.": "Счётчик сбрасывается, если за это время не было новых попыток.",
+  "seconds": "секунд",
+  "Save login rate limit": "Сохранить ограничение"
 }

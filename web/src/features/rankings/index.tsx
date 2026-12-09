@@ -23,6 +23,10 @@ import { useTranslation } from 'react-i18next'
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useQuery } from '@tanstack/react-query'
+
+import { useIsAdmin } from '@/hooks/use-admin'
+import { statusQueryOptions } from '@/lib/status-query'
 
 import {
   MarketShareSection,
@@ -32,7 +36,7 @@ import {
   UserLeaderboard,
 } from './components'
 import { useRankings, useUserRankings } from './hooks/use-rankings'
-import type { RankingPeriod, RankingsView } from './types'
+import type { RankingPeriod, RankingScope, RankingsView } from './types'
 
 const VALID_PERIODS = new Set<RankingPeriod>(['today', 'week', 'month', 'year'])
 
@@ -46,9 +50,19 @@ export function Rankings() {
   )
     ? (search.period as RankingPeriod)
     : 'week'
-  const view: RankingsView = search.view === 'users' ? 'users' : 'models'
+  const isAdmin = useIsAdmin()
+  const status = useQuery(statusQueryOptions)
+  // The users tab only exists when the operator published it. An admin can
+  // still open it, because the leaderboard is also the reconciliation view for
+  // who is actually consuming quota.
+  const userViewVisible =
+    (status.data?.data as Record<string, unknown> | undefined)
+      ?.rankings_user_view_visible === true || isAdmin
+  const view: RankingsView =
+    search.view === 'users' && userViewVisible ? 'users' : 'models'
+  const scope: RankingScope = isAdmin && search.scope === 'organic' ? 'organic' : 'all'
 
-  const rankingsQuery = useRankings(period, view === 'models')
+  const rankingsQuery = useRankings(period, view === 'models', scope)
   const userRankingsQuery = useUserRankings(period, view === 'users')
   const snapshot = rankingsQuery.data?.data
   const userSnapshot = userRankingsQuery.data?.data
@@ -56,14 +70,21 @@ export function Rankings() {
   const handlePeriodChange = (next: RankingPeriod) => {
     navigate({
       to: '/rankings',
-      search: { period: next, view },
+      search: { period: next, view, scope },
+    })
+  }
+
+  const handleScopeChange = (next: RankingScope) => {
+    navigate({
+      to: '/rankings',
+      search: { period, view, scope: next },
     })
   }
 
   const handleViewChange = (next: RankingsView) => {
     navigate({
       to: '/rankings',
-      search: { period, view: next },
+      search: { period, view: next, scope },
     })
   }
 
@@ -134,6 +155,9 @@ export function Rankings() {
             onPeriodChange={handlePeriodChange}
             view={view}
             onViewChange={handleViewChange}
+            userViewVisible={userViewVisible}
+            scope={scope}
+            onScopeChange={isAdmin ? handleScopeChange : undefined}
           />
 
           {content}

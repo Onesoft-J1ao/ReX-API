@@ -8144,5 +8144,18 @@
     "Select a day to view token usage.": "日を選択してトークン使用量を表示します。"
   },
   "Time range": "Time range",
-  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
+  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight",
+  "Published": "公開値",
+  "Organic only": "実トラフィックのみ",
+  "Ranking usage scope": "集計範囲",
+  "Show the user leaderboard": "ユーザーランキングを表示",
+  "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.": "ユーザーランキングはクォータとトークン使用量でアカウントを並べるため、誰が最も消費しているかが見えます。オフにするとモデルランキングのみ公開され、管理者はユーザー表示を引き続き確認できます。",
+  "Save rankings settings": "ランキング設定を保存",
+  "Login rate limit": "ログイン試行制限",
+  "Max login attempts": "最大試行回数",
+  "How many login attempts one address may make inside the window before further attempts are refused.": "同一アドレスが時間枠内に行えるログイン試行回数。超えると拒否されます。",
+  "Window": "時間枠",
+  "The counter resets once this much time passes without a new attempt.": "この時間が経過して新しい試行がなければカウントはリセットされます。",
+  "seconds": "秒",
+  "Save login rate limit": "制限を保存"
 }

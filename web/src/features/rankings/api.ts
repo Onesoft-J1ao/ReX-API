@@ -21,19 +21,23 @@ import { api } from '@/lib/api'
 import type {
   RankingPeriod,
   RankingsSnapshot,
+  RankingScope,
   UserRankingsSnapshot,
 } from './types'
 
 type RankingsResponse = {
   success: boolean
   message?: string
+  /** Which rows the server counted; absent on older backends. */
+  scope?: RankingScope
   data: RankingsSnapshot
 }
 
 export async function getRankings(
-  period: RankingPeriod
+  period: RankingPeriod,
+  scope: RankingScope = 'all'
 ): Promise<RankingsResponse> {
-  const res = await api.get('/api/rankings', { params: { period } })
+  const res = await api.get('/api/rankings', { params: { period, scope } })
   return res.data
 }
 

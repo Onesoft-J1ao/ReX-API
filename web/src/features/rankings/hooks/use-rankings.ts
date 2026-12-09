@@ -19,14 +19,18 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQuery } from '@tanstack/react-query'
 
 import { getRankings, getUserRankings } from '../api'
-import type { RankingPeriod } from '../types'
+import type { RankingPeriod, RankingScope } from '../types'
 
 const USER_RANKINGS_REFRESH_INTERVAL_MS = 5 * 60 * 1000
 
-export function useRankings(period: RankingPeriod, enabled = true) {
+export function useRankings(
+  period: RankingPeriod,
+  enabled = true,
+  scope: RankingScope = 'all'
+) {
   return useQuery({
-    queryKey: ['rankings', period],
-    queryFn: () => getRankings(period),
+    queryKey: ['rankings', period, scope],
+    queryFn: () => getRankings(period, scope),
     staleTime: 5 * 60 * 1000,
     enabled,
   })

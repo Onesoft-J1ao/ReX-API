@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 
-import type { RankingPeriod, RankingsView } from '../types'
+import type { RankingPeriod, RankingScope, RankingsView } from '../types'
 
 const PERIODS: { id: RankingPeriod; labelKey: string }[] = [
   { id: 'today', labelKey: 'Today' },
@@ -35,6 +35,11 @@ type RankingsHeroProps = {
   onPeriodChange: (period: RankingPeriod) => void
   view: RankingsView
   onViewChange: (view: RankingsView) => void
+  /** Whether the users tab is published. Admins see it regardless. */
+  userViewVisible?: boolean
+  scope?: RankingScope
+  /** Only passed for an administrator; its presence reveals the toggle. */
+  onScopeChange?: (scope: RankingScope) => void
 }
 
 /**
@@ -93,23 +98,51 @@ export function RankingsHero(props: RankingsHeroProps) {
           })}
         </div>
 
-        <ToggleGroup
-          value={[props.view]}
-          onValueChange={(values) => {
-            const next = values[0]
-            if (next === 'models' || next === 'users') {
-              props.onViewChange(next)
-            }
-          }}
-          variant='outline'
-          size='sm'
-          spacing={1}
-          aria-label={t('Ranking view')}
-          className='mb-1'
-        >
-          <ToggleGroupItem value='models'>{t('Models')}</ToggleGroupItem>
-          <ToggleGroupItem value='users'>{t('Users')}</ToggleGroupItem>
-        </ToggleGroup>
+        <div className='mb-1 flex flex-wrap items-center gap-2'>
+          <ToggleGroup
+            value={[props.view]}
+            onValueChange={(values) => {
+              const next = values[0]
+              if (next === 'models' || next === 'users') {
+                props.onViewChange(next)
+              }
+            }}
+            variant='outline'
+            size='sm'
+            spacing={1}
+            aria-label={t('Ranking view')}
+          >
+            <ToggleGroupItem value='models'>{t('Models')}</ToggleGroupItem>
+            {props.userViewVisible !== false && (
+              <ToggleGroupItem value='users'>{t('Users')}</ToggleGroupItem>
+            )}
+          </ToggleGroup>
+
+          {/* Organic traffic is an internal reconciliation view, so the toggle
+              only renders when the caller passes a handler. */}
+          {props.onScopeChange && (
+            <ToggleGroup
+              value={[props.scope ?? 'all']}
+              onValueChange={(values) => {
+                const next = values[0]
+                if (next === 'all' || next === 'organic') {
+                  props.onScopeChange?.(next)
+                }
+              }}
+              variant='outline'
+              size='sm'
+              spacing={1}
+              aria-label={t('Ranking usage scope')}
+            >
+              <ToggleGroupItem value='all'>
+                {t('Published')}
+              </ToggleGroupItem>
+              <ToggleGroupItem value='organic'>
+                {t('Organic only')}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
+        </div>
       </div>
     </section>
   )

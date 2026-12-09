@@ -9,6 +9,7 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/gin-gonic/gin"
 )
 
@@ -180,11 +181,22 @@ func CriticalRateLimit() func(c *gin.Context) {
 
 // LoginRateLimit protects password, passkey, and second-factor login attempts
 // without sharing a bucket with unrelated critical operations.
+// LoginRateLimit protects password, passkey, and second-factor login attempts
+// without sharing a bucket with unrelated critical operations.
+//
+// The numbers come from the operator settings when present, so a tightening of
+// the login policy does not need a restart. The environment constants remain
+// the fallback for an instance that has never opened the settings page.
 func LoginRateLimit() func(c *gin.Context) {
-	if common.CriticalRateLimitEnable {
-		return rateLimitFactory(common.LoginRateLimitNum, common.LoginRateLimitDuration, "LG")
+	if !common.CriticalRateLimitEnable {
+		return defNext
 	}
-	return defNext
+	attempts, window := common.LoginRateLimitNum, common.LoginRateLimitDuration
+	if configured := operation_setting.GetSecuritySetting(); configured.LoginRateLimitAttempts > 0 && configured.LoginRateLimitWindowSeconds > 0 {
+		attempts = configured.LoginRateLimitAttempts
+		window = int64(configured.LoginRateLimitWindowSeconds)
+	}
+	return rateLimitFactory(attempts, window, "LG")
 }
 
 // RegisterRateLimit keeps account creation attempts separate from login

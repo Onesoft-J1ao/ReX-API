@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { RateLimitSection } from '../request-limits/rate-limit-section'
+import { LoginRateLimitSection } from './login-rate-limit-section'
 import { SSRFSection } from '../request-limits/ssrf-section'
 import { TokenLimitSection } from '../request-limits/token-limit-section'
 import type { SecuritySettings } from '../types'
@@ -63,6 +64,18 @@ const SECURITY_SECTIONS = [
           'fetch_setting.apply_ip_filter_for_domain':
             settings['fetch_setting.apply_ip_filter_for_domain'],
         }}
+      />
+    ),
+  },
+  {
+    id: 'login-rate-limit',
+    titleKey: 'Login rate limit',
+    build: (settings: SecuritySettings) => (
+      <LoginRateLimitSection
+        attempts={settings['security_setting.login_rate_limit_attempts']}
+        windowSeconds={
+          settings['security_setting.login_rate_limit_window_seconds']
+        }
       />
     ),
   },

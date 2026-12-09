@@ -171,33 +171,46 @@ func InvalidateUserRankingsCache() {
 	userRankingCacheMu.Unlock()
 }
 
-func GetRankingsSnapshot(period string) (*RankingsResponse, error) {
+// GetRankingsSnapshot builds the model leaderboard. The scope decides whether
+// seeded rows count: the public page shows the combined figure, while the admin
+// toggle can ask for organic traffic only.
+func GetRankingsSnapshot(period string, scope model.RankingScope) (*RankingsResponse, error) {
 	config, err := rankingConfig(period)
 	if err != nil {
 		return nil, err
 	}
 
+	cacheKey := rankingCacheKey(config.id, scope)
 	now := time.Now()
 	rankingCacheMu.Lock()
-	if item, ok := rankingCache[config.id]; ok && now.Before(item.expiresAt) {
+	if item, ok := rankingCache[cacheKey]; ok && now.Before(item.expiresAt) {
 		rankingCacheMu.Unlock()
 		return item.data, nil
 	}
 	rankingCacheMu.Unlock()
 
-	data, err := buildRankingsSnapshot(config, now)
+	data, err := buildRankingsSnapshot(config, now, scope)
 	if err != nil {
 		return nil, err
 	}
 
 	rankingCacheMu.Lock()
-	rankingCache[config.id] = rankingCacheItem{
+	rankingCache[cacheKey] = rankingCacheItem{
 		expiresAt: now.Add(rankingCacheTTL),
 		data:      data,
 	}
 	rankingCacheMu.Unlock()
 
 	return data, nil
+}
+
+// rankingCacheKey keeps the combined and organic snapshots in separate slots,
+// so asking for one never serves the other's numbers.
+func rankingCacheKey(periodID string, scope model.RankingScope) string {
+	if scope == model.RankingScopeOrganic {
+		return periodID + ":organic"
+	}
+	return periodID + ":all"
 }
 
 // GetUserRankingsSnapshot returns the top twenty users by quota and token usage
@@ -322,13 +335,13 @@ func rankingConfig(period string) (rankingPeriodConfig, error) {
 	}
 }
 
-func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time) (*RankingsResponse, error) {
+func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time, scope model.RankingScope) (*RankingsResponse, error) {
 	startTime, endTime := rankingTimeRange(config, now)
-	currentTotals, err := model.GetRankingQuotaTotals(startTime, endTime)
+	currentTotals, err := model.GetRankingQuotaTotals(startTime, endTime, scope)
 	if err != nil {
 		return nil, err
 	}
-	currentBuckets, err := model.GetRankingQuotaBuckets(startTime, endTime, config.bucketSize)
+	currentBuckets, err := model.GetRankingQuotaBuckets(startTime, endTime, config.bucketSize, scope)
 	if err != nil {
 		return nil, err
 	}
@@ -336,7 +349,7 @@ func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time) (*Rankings
 	var previousTotals []model.RankingQuotaTotal
 	if config.hasPrevious {
 		previousStart, previousEnd := previousRankingTimeRange(config, startTime)
-		previousTotals, err = model.GetRankingQuotaTotals(previousStart, previousEnd)
+		previousTotals, err = model.GetRankingQuotaTotals(previousStart, previousEnd, scope)
 		if err != nil {
 			return nil, err
 		}

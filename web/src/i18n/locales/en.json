@@ -8210,5 +8210,18 @@
     "Select a day to view token usage.": "Select a day to view token usage."
   },
   "Time range": "Time range",
-  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
+  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight",
+  "Published": "Published",
+  "Organic only": "Organic only",
+  "Ranking usage scope": "Ranking usage scope",
+  "Show the user leaderboard": "Show the user leaderboard",
+  "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.": "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.",
+  "Save rankings settings": "Save rankings settings",
+  "Login rate limit": "Login rate limit",
+  "Max login attempts": "Max login attempts",
+  "How many login attempts one address may make inside the window before further attempts are refused.": "How many login attempts one address may make inside the window before further attempts are refused.",
+  "Window": "Window",
+  "The counter resets once this much time passes without a new attempt.": "The counter resets once this much time passes without a new attempt.",
+  "seconds": "seconds",
+  "Save login rate limit": "Save login rate limit"
 }

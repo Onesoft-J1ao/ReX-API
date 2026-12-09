@@ -29,6 +29,7 @@ const rankingsSearchSchema = z.object({
     .optional()
     .catch(undefined),
   view: z.enum(['models', 'users']).optional().catch(undefined),
+  scope: z.enum(['all', 'organic']).optional().catch(undefined),
 })
 
 export const Route = createFileRoute('/rankings/')({
