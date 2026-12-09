@@ -8144,5 +8144,18 @@
     "Select a day to view token usage.": "Sélectionnez un jour pour voir l'utilisation des tokens."
   },
   "Time range": "Time range",
-  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
+  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight",
+  "Published": "Publié",
+  "Organic only": "Organique seulement",
+  "Ranking usage scope": "Portée des statistiques",
+  "Show the user leaderboard": "Afficher le classement des utilisateurs",
+  "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.": "Le classement des utilisateurs ordonne les comptes par quota et consommation de jetons, exposant qui consomme le plus. Laissez-le désactivé pour ne publier que les modèles ; un administrateur voit toujours la vue utilisateur.",
+  "Save rankings settings": "Enregistrer les paramètres du classement",
+  "Login rate limit": "Limite de tentatives de connexion",
+  "Max login attempts": "Tentatives maximales",
+  "How many login attempts one address may make inside the window before further attempts are refused.": "Nombre de tentatives qu'une adresse peut effectuer dans la fenêtre avant refus.",
+  "Window": "Fenêtre",
+  "The counter resets once this much time passes without a new attempt.": "Le compteur se réinitialise après cette durée sans nouvelle tentative.",
+  "seconds": "secondes",
+  "Save login rate limit": "Enregistrer la limite"
 }

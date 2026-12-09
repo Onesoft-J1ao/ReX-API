@@ -28,6 +28,7 @@ import { DashboardSection } from './dashboard-section'
 import { DrawingSettingsSection } from './drawing-settings-section'
 import { FAQSection } from './faq-section'
 import { ModelSquareSection } from './model-square-section'
+import { RankingsSection } from './rankings-section'
 import { StatusCheckSection } from './status-check-section'
 import { SupportSection } from './support-section'
 import { UptimeKumaSection } from './uptime-kuma-section'
@@ -142,6 +143,15 @@ const CONTENT_SECTIONS = [
         hideWithoutEnabledChannel={
           settings['console_setting.hide_models_without_enabled_channel']
         }
+      />
+    ),
+  },
+  {
+    id: 'rankings',
+    titleKey: 'Rankings',
+    build: (settings: ContentSettings) => (
+      <RankingsSection
+        userViewVisible={settings['console_setting.rankings_user_view_visible']}
       />
     ),
   },

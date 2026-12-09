@@ -26,6 +26,13 @@ export type RankingPeriod = 'today' | 'week' | 'month' | 'year'
 
 export type RankingsView = 'models' | 'users'
 
+/**
+ * Which usage rows the leaderboard counts. `all` is the published figure and
+ * includes seeded traffic; `organic` excludes it and is only served to an
+ * administrator, for reconciling the published numbers against real usage.
+ */
+export type RankingScope = 'all' | 'organic'
+
 export type RankingCategoryId =
   | 'all'
   | 'programming'

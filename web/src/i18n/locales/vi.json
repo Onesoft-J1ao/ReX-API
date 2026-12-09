@@ -8144,5 +8144,18 @@
     "Select a day to view token usage.": "Chọn một ngày để xem lượng token đã dùng."
   },
   "Time range": "Time range",
-  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
+  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight",
+  "Published": "Đã công bố",
+  "Organic only": "Chỉ lưu lượng thật",
+  "Ranking usage scope": "Phạm vi thống kê",
+  "Show the user leaderboard": "Hiển thị bảng xếp hạng người dùng",
+  "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.": "Bảng xếp hạng người dùng xếp hạng tài khoản theo hạn mức và lượng token, cho thấy ai tiêu thụ nhiều nhất. Tắt để chỉ công bố bảng mô hình; quản trị viên vẫn thấy mục người dùng.",
+  "Save rankings settings": "Lưu cài đặt bảng xếp hạng",
+  "Login rate limit": "Giới hạn đăng nhập",
+  "Max login attempts": "Số lần thử tối đa",
+  "How many login attempts one address may make inside the window before further attempts are refused.": "Số lần đăng nhập một địa chỉ được thử trong khoảng thời gian trước khi bị từ chối.",
+  "Window": "Khoảng thời gian",
+  "The counter resets once this much time passes without a new attempt.": "Bộ đếm được đặt lại nếu không có lần thử mới trong khoảng này.",
+  "seconds": "giây",
+  "Save login rate limit": "Lưu giới hạn đăng nhập"
 }

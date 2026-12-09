@@ -8155,5 +8155,18 @@
     "Select a day to view token usage.": "選擇一天檢視 token 用量。"
   },
   "Time range": "時間範圍",
-  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight"
+  "Start ≤ end: within the day; start > end: across midnight": "Start ≤ end: within the day; start > end: across midnight",
+  "Published": "已公布用量",
+  "Organic only": "僅真實用量",
+  "Ranking usage scope": "排行榜統計範圍",
+  "Show the user leaderboard": "顯示使用者排行榜",
+  "The user leaderboard ranks accounts by quota and token usage, so visitors can see who consumes the most. Leave it off to publish only the model rankings; an administrator still sees the user view.": "使用者排行榜依額度與 token 用量排序帳號，訪客會看到誰消耗最多。關閉後只公布模型榜；管理員仍能看到使用者榜。",
+  "Save rankings settings": "儲存排行榜設定",
+  "Login rate limit": "登入頻率限制",
+  "Max login attempts": "最大嘗試次數",
+  "How many login attempts one address may make inside the window before further attempts are refused.": "同一位址在時間窗內允許多少次登入嘗試，超出後拒絕。",
+  "Window": "時間窗",
+  "The counter resets once this much time passes without a new attempt.": "超過該時長沒有新嘗試後，計數重置。",
+  "seconds": "秒",
+  "Save login rate limit": "儲存登入限制"
 }

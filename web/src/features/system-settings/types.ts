@@ -309,6 +309,7 @@ export type ContentSettings = {
   'console_setting.support_qq_url': string
   'console_setting.support_qq_enabled': boolean
   'console_setting.hide_models_without_enabled_channel': boolean
+  'console_setting.rankings_user_view_visible': boolean
   DataExportEnabled: boolean
   DataExportDefaultTime: string
   DataExportInterval: number
@@ -560,6 +561,8 @@ export type OperationsSettings = {
 }
 
 export type SecuritySettings = {
+  'security_setting.login_rate_limit_attempts': number
+  'security_setting.login_rate_limit_window_seconds': number
   ModelRequestRateLimitEnabled: boolean
   ModelRequestRateLimitCount: number
   ModelRequestRateLimitSuccessCount: number

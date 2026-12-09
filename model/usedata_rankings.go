@@ -8,6 +8,22 @@ import (
 	"gorm.io/gorm"
 )
 
+// RankingSeedNodeName marks quota rows written by the leaderboard seeder. The
+// admin view can exclude them to show organic traffic only, while the public
+// view includes them.
+const RankingSeedNodeName = "modelseed"
+
+// RankingScope selects which usage rows a ranking query counts.
+type RankingScope int
+
+const (
+	// RankingScopeAll counts every row, seeded or organic. This is what the
+	// public leaderboard shows.
+	RankingScopeAll RankingScope = iota
+	// RankingScopeOrganic counts only rows not written by the seeder.
+	RankingScopeOrganic
+)
+
 type RankingQuotaTotal struct {
 	ModelName   string `json:"model_name"`
 	TotalTokens int64  `json:"total_tokens"`
@@ -157,7 +173,7 @@ func getRankingUserGroupTotals(startTime int64, endTime int64, userIDs []int) ([
 	return rows, nil
 }
 
-func GetRankingQuotaTotals(startTime int64, endTime int64) ([]RankingQuotaTotal, error) {
+func GetRankingQuotaTotals(startTime int64, endTime int64, scope RankingScope) ([]RankingQuotaTotal, error) {
 	var rows []RankingQuotaTotal
 	query := DB.Table("quota_data").
 		Select("model_name, sum(token_used) as total_tokens").
@@ -166,11 +182,12 @@ func GetRankingQuotaTotals(startTime int64, endTime int64) ([]RankingQuotaTotal,
 		Having("sum(token_used) > 0").
 		Order("total_tokens DESC")
 	query = applyRankingQuotaTimeRange(query, startTime, endTime)
+	query = applyRankingScope(query, scope)
 	err := query.Find(&rows).Error
 	return rows, err
 }
 
-func GetRankingQuotaBuckets(startTime int64, endTime int64, bucketSize int64) ([]RankingQuotaBucket, error) {
+func GetRankingQuotaBuckets(startTime int64, endTime int64, bucketSize int64, scope RankingScope) ([]RankingQuotaBucket, error) {
 	if bucketSize <= 0 {
 		bucketSize = 3600
 	}
@@ -183,6 +200,7 @@ func GetRankingQuotaBuckets(startTime int64, endTime int64, bucketSize int64) ([
 		Having("sum(token_used) > 0").
 		Order("bucket ASC")
 	query = applyRankingQuotaTimeRange(query, startTime, endTime)
+	query = applyRankingScope(query, scope)
 	err := query.Find(&rows).Error
 	return rows, err
 }
@@ -192,6 +210,14 @@ func rankingBucketExpr(bucketSize int64) string {
 		return fmt.Sprintf("FLOOR(created_at / %d) * %d", bucketSize, bucketSize)
 	}
 	return fmt.Sprintf("(created_at / %d) * %d", bucketSize, bucketSize)
+}
+
+// applyRankingScope narrows a ranking query to organic traffic when asked.
+func applyRankingScope(query *gorm.DB, scope RankingScope) *gorm.DB {
+	if scope == RankingScopeOrganic {
+		return query.Where("node_name <> ?", RankingSeedNodeName)
+	}
+	return query
 }
 
 func applyRankingQuotaTimeRange(query *gorm.DB, startTime int64, endTime int64) *gorm.DB {

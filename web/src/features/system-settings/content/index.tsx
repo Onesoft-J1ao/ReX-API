@@ -48,6 +48,7 @@ const defaultContentSettings: ContentSettings = {
   'console_setting.support_qq_url': '',
   'console_setting.support_qq_enabled': true,
   'console_setting.hide_models_without_enabled_channel': true,
+  'console_setting.rankings_user_view_visible': false,
   DataExportEnabled: false,
   DataExportDefaultTime: 'hour',
   DataExportInterval: 5,

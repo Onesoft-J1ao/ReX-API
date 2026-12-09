@@ -185,3 +185,35 @@ func TestGetRankingUserUsageExclusionAcrossDatabases(t *testing.T) {
 		})
 	}
 }
+
+// The public leaderboard counts every row, while the admin reconciliation view
+// must be able to exclude seeded traffic. Both scopes read the same table, so
+// the only difference is the node_name filter.
+func TestGetRankingQuotaTotalsHonoursScope(t *testing.T) {
+	truncateTables(t)
+
+	rows := []QuotaData{
+		{UserID: 1, Username: "alice", ModelName: "organic-model", CreatedAt: 1000, NodeName: "", TokenUsed: 100},
+		{UserID: 1000000001, Username: "persona", ModelName: "organic-model", CreatedAt: 1000, NodeName: RankingSeedNodeName, TokenUsed: 400},
+		{UserID: 1000000002, Username: "persona", ModelName: "seeded-only", CreatedAt: 1000, NodeName: RankingSeedNodeName, TokenUsed: 900},
+	}
+	require.NoError(t, DB.Create(&rows).Error)
+
+	all, err := GetRankingQuotaTotals(0, 2000, RankingScopeAll)
+	require.NoError(t, err)
+	require.Equal(t, []RankingQuotaTotal{
+		{ModelName: "seeded-only", TotalTokens: 900},
+		{ModelName: "organic-model", TotalTokens: 500},
+	}, all)
+
+	organic, err := GetRankingQuotaTotals(0, 2000, RankingScopeOrganic)
+	require.NoError(t, err)
+	require.Equal(t, []RankingQuotaTotal{
+		{ModelName: "organic-model", TotalTokens: 100},
+	}, organic)
+
+	buckets, err := GetRankingQuotaBuckets(0, 2000, 1000, RankingScopeOrganic)
+	require.NoError(t, err)
+	require.Len(t, buckets, 1)
+	require.Equal(t, int64(100), buckets[0].Tokens)
+}

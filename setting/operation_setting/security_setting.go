@@ -9,6 +9,13 @@ type SecuritySetting struct {
 	// address the request came from, which behind a proxy is the forwarded one.
 	BlockedIPEnabled bool     `json:"blocked_ip_enabled"`
 	BlockedIPs       []string `json:"blocked_ips"`
+
+	// LoginRateLimitAttempts and LoginRateLimitWindowSeconds bound how many
+	// login attempts one client address may make inside a window. Zero keeps
+	// the built-in default, so an instance that never opened this page keeps
+	// working with the environment-provided numbers.
+	LoginRateLimitAttempts      int `json:"login_rate_limit_attempts"`
+	LoginRateLimitWindowSeconds int `json:"login_rate_limit_window_seconds"`
 }
 
 var securitySetting = SecuritySetting{
