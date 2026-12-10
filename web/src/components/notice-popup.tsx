@@ -52,20 +52,32 @@ export function NoticePopup(props: NoticePopupProps) {
   })
   const notice = data?.success ? (data.data || '').trim() : ''
 
-  // Open once per unread notice. Marking it read here — before the user had
-  // dismissed it — flipped `lastReadNotice` on the same render, so the guard
-  // below returned null and unmounted the dialog while `open` was already true.
-  // That left the Close button dead. The marker is written on dismissal instead.
-  const shouldShow = enabled && Boolean(notice) && lastReadNotice !== notice
-  useEffect(() => {
-    if (shouldShow) setOpen(true)
-  }, [shouldShow])
+  // The marker is written on dismissal, never on open: writing it while the
+  // dialog was still up flipped `lastReadNotice` on the same render and left
+  // the Close button pointing at an unmounted dialog.
+  const unread = enabled && Boolean(notice) && lastReadNotice !== notice
+  // `visible` outlives `unread`: dismissing writes the read marker, which makes
+  // `unread` false on the very next render. Unmounting at that moment tore the
+  // dialog down while its open state was still true, so the next mount animated
+  // a contentless frame and vanished. Keeping a separate flag lets the close
+  // animation finish and then leaves nothing behind.
+  const [visible, setVisible] = useState(false)
 
-  if (!shouldShow) return null
+  useEffect(() => {
+    if (unread) {
+      setOpen(true)
+      setVisible(true)
+    }
+  }, [unread])
+
+  if (!visible) return null
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next)
-    if (!next) markNoticeRead(notice)
+    if (!next) {
+      markNoticeRead(notice)
+      setVisible(false)
+    }
   }
 
   const isHtml = isLikelyHtml(notice)

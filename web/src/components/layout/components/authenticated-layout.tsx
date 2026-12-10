@@ -43,7 +43,7 @@ type AuthenticatedLayoutProps = {
 
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const { appearance } = useSystemConfig()
-  const { backgroundOpacity } = useThemeCustomization()
+  const { backgroundOpacity, wallpaperUrl } = useThemeCustomization()
   const savedSidebarState = getCookie('sidebar_state')
   const defaultOpen = savedSidebarState
     ? savedSidebarState !== 'false'
@@ -57,11 +57,17 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
     credit,
     pending: unsplashPending,
   } = useUnsplashBackground()
+  // A signed-in user's own wallpaper is painted on <body> by the theme
+  // provider. Drawing the console's backdrop here as well would cover it, so
+  // the user's picture takes precedence over every site-wide choice.
   const backgroundImage =
-    appearance.backgroundImage ||
-    unsplashImage ||
-    (unsplashPending ? '' : localBackground)
-  const showCredit = !appearance.backgroundImage && !!unsplashImage
+    wallpaperUrl !== ''
+      ? ''
+      : appearance.backgroundImage ||
+        unsplashImage ||
+        (unsplashPending ? '' : localBackground)
+  const showCredit =
+    wallpaperUrl === '' && !appearance.backgroundImage && !!unsplashImage
   const surfaceStyles = consoleSurfaceStyles(
     backgroundImage,
     appearance.backgroundBlurOpacity,

@@ -15,7 +15,7 @@ import (
 const (
 	rankingCacheTTL         = 30 * time.Minute
 	rankingLeaderboardLimit = 20
-	rankingHistoryLimit     = 10
+	rankingHistoryLimit     = 14
 	rankingVendorLimit      = 5
 	rankingMoverLimit       = 6
 	rankingOthersLabel      = "Others"
