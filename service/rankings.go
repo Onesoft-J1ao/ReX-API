@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	rankingCacheTTL         = 5 * time.Minute
+	rankingCacheTTL         = 30 * time.Minute
 	rankingLeaderboardLimit = 20
 	rankingHistoryLimit     = 10
 	rankingVendorLimit      = 5
@@ -160,6 +160,7 @@ type vendorAggregate struct {
 var (
 	rankingCacheMu     sync.Mutex
 	rankingCache       = map[string]rankingCacheItem{}
+	rankingBuilds      singleflight.Group
 	userRankingCacheMu sync.Mutex
 	userRankingCache   = map[string]userRankingCacheItem{}
 	userRankingBuilds  singleflight.Group
@@ -169,6 +170,14 @@ func InvalidateUserRankingsCache() {
 	userRankingCacheMu.Lock()
 	clear(userRankingCache)
 	userRankingCacheMu.Unlock()
+}
+
+// InvalidateRankingsCache drops the model leaderboard snapshots, so an operator
+// who changes usage data does not wait out the TTL to see the result.
+func InvalidateRankingsCache() {
+	rankingCacheMu.Lock()
+	clear(rankingCache)
+	rankingCacheMu.Unlock()
 }
 
 // GetRankingsSnapshot builds the model leaderboard. The scope decides whether
@@ -181,27 +190,45 @@ func GetRankingsSnapshot(period string, scope model.RankingScope) (*RankingsResp
 	}
 
 	cacheKey := rankingCacheKey(config.id, scope)
-	now := time.Now()
-	rankingCacheMu.Lock()
-	if item, ok := rankingCache[cacheKey]; ok && now.Before(item.expiresAt) {
-		rankingCacheMu.Unlock()
-		return item.data, nil
+	if cached, ok := cachedRankings(cacheKey); ok {
+		return cached, nil
 	}
-	rankingCacheMu.Unlock()
 
-	data, err := buildRankingsSnapshot(config, now, scope)
+	// The aggregate scans the whole window, so a cache miss under load would
+	// otherwise start one identical query per waiting request. Singleflight
+	// collapses them into a single build and hands every caller the result.
+	built, err, _ := rankingBuilds.Do(cacheKey, func() (any, error) {
+		// A build that finished while this one queued is good enough.
+		if cached, ok := cachedRankings(cacheKey); ok {
+			return cached, nil
+		}
+		data, buildErr := buildRankingsSnapshot(config, time.Now(), scope)
+		if buildErr != nil {
+			return nil, buildErr
+		}
+		rankingCacheMu.Lock()
+		rankingCache[cacheKey] = rankingCacheItem{
+			expiresAt: time.Now().Add(rankingCacheTTL),
+			data:      data,
+		}
+		rankingCacheMu.Unlock()
+		return data, nil
+	})
 	if err != nil {
 		return nil, err
 	}
+	return built.(*RankingsResponse), nil
+}
 
+// cachedRankings returns a snapshot that is still inside its TTL.
+func cachedRankings(cacheKey string) (*RankingsResponse, bool) {
 	rankingCacheMu.Lock()
-	rankingCache[cacheKey] = rankingCacheItem{
-		expiresAt: now.Add(rankingCacheTTL),
-		data:      data,
+	defer rankingCacheMu.Unlock()
+	item, ok := rankingCache[cacheKey]
+	if !ok || !time.Now().Before(item.expiresAt) {
+		return nil, false
 	}
-	rankingCacheMu.Unlock()
-
-	return data, nil
+	return item.data, true
 }
 
 // rankingCacheKey keeps the combined and organic snapshots in separate slots,
