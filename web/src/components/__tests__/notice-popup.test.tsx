@@ -98,3 +98,24 @@ it('stays closed after the user has read the notice', async () => {
 
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })
+
+// Dismissing used to unmount the dialog on the same render that wrote the read
+// marker. A second mount then animated a contentless frame before vanishing,
+// which is the flash of a large-then-small popup users reported. The dialog must
+// stay gone once dismissed.
+it('does not flash a second dialog after being dismissed', async () => {
+  const first = renderPopup()
+  const dialog = await screen.findByRole('dialog')
+  await userEvent.click(
+    within(dialog).getAllByRole('button', { name: 'Close' })[0]
+  )
+  await waitFor(() => expect(dialog).not.toBeInTheDocument())
+  first.unmount()
+
+  renderPopup()
+
+  // Give the effect a frame to run before asserting nothing reopened.
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  )
+})

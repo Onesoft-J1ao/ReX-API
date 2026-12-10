@@ -52,7 +52,7 @@ type PublicLayoutProps = {
 
 export function PublicLayout(props: PublicLayoutProps) {
   const { appearance } = useSystemConfig()
-  const { backgroundOpacity } = useThemeCustomization()
+  const { backgroundOpacity, wallpaperUrl } = useThemeCustomization()
   // Precedence: a page-provided image (the anime pages pass a Nekosia pick),
   // then the operator's explicit image, then Unsplash when a query is
   // configured, then the bundled pool. The local pick is fixed at mount so a
@@ -63,17 +63,26 @@ export function PublicLayout(props: PublicLayoutProps) {
     credit,
     pending: unsplashPending,
   } = useUnsplashBackground(!props.backgroundOverride)
-  const backgroundImage = props.backgroundPending
-    ? props.backgroundOverride
-    : props.backgroundOverride ||
-      appearance.backgroundImage ||
-      unsplashImage ||
-      // Hold the backdrop empty while the lookup runs instead of flashing the
-      // bundled pool and swapping it a moment later.
-      (unsplashPending ? '' : localBackground)
+  // A signed-in user's own wallpaper is painted on <body>, so the page must not
+  // paint over it. A page-provided override still wins, because those pages are
+  // deliberately themed.
+  const backgroundImage =
+    wallpaperUrl !== '' && !props.backgroundOverride
+      ? ''
+      : props.backgroundPending
+        ? props.backgroundOverride
+        : props.backgroundOverride ||
+          appearance.backgroundImage ||
+          unsplashImage ||
+          // Hold the backdrop empty while the lookup runs instead of flashing
+          // the bundled pool and swapping it a moment later.
+          (unsplashPending ? '' : localBackground)
   // The Unsplash credit only applies when that image is the one on screen.
   const showCredit =
-    !props.backgroundOverride && !appearance.backgroundImage && !!unsplashImage
+    wallpaperUrl === '' &&
+    !props.backgroundOverride &&
+    !appearance.backgroundImage &&
+    !!unsplashImage
   const showHeroBackground = props.backgroundMode === 'hero' && !!backgroundImage
 
   return (
