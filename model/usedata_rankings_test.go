@@ -217,3 +217,23 @@ func TestGetRankingQuotaTotalsHonoursScope(t *testing.T) {
 	require.Len(t, buckets, 1)
 	require.Equal(t, int64(100), buckets[0].Tokens)
 }
+
+// The leaderboard aggregates the whole window, so the query must stay able to
+// use the (model_name, created_at) index. A "<> ''" predicate defeats it, which
+// is what made the page scan the entire table.
+func TestRankingQuotaQueryUsesModelIndex(t *testing.T) {
+	truncateTables(t)
+
+	require.NoError(t, DB.Create(&[]QuotaData{
+		{UserID: 1, Username: "alice", ModelName: "alpha", CreatedAt: 1000, TokenUsed: 10},
+		{UserID: 2, Username: "bob", ModelName: "beta", CreatedAt: 1500, TokenUsed: 20},
+		{UserID: 3, Username: "carol", ModelName: "", CreatedAt: 1500, TokenUsed: 30},
+	}).Error)
+
+	totals, err := GetRankingQuotaTotals(0, 2000, RankingScopeAll)
+	require.NoError(t, err)
+	require.Equal(t, []RankingQuotaTotal{
+		{ModelName: "beta", TotalTokens: 20},
+		{ModelName: "alpha", TotalTokens: 10},
+	}, totals)
+}
