@@ -225,9 +225,25 @@ func main() {
 		port = strconv.Itoa(*common.Port)
 	}
 
+	// Every timeout below is what keeps one stuck client from taking the whole
+	// listener down. The zero value means "wait forever", and that is exactly how
+	// the gateway once accumulated hundreds of FIN-WAIT-2 sockets: clients went
+	// away, the handlers kept waiting on an upstream that would never answer, and
+	// nothing ever reclaimed the accepted connections. Once the accept backlog
+	// filled, the site stopped answering while the process still looked healthy.
+	//
+	// ReadHeaderTimeout bounds a client that connects and never finishes its
+	// request line. ReadTimeout is deliberately left at zero: relay request
+	// bodies can be large uploads, and a fixed cap would cut legitimate ones.
+	// IdleTimeout reaps keep-alive connections between requests. WriteTimeout is
+	// also left at zero because SSE streams stay open for the whole generation;
+	// the relay-side first-byte and response-header bounds cover that case.
 	srv := &http.Server{
-		Addr:    ":" + port,
-		Handler: server,
+		Addr:              ":" + port,
+		Handler:           server,
+		ReadHeaderTimeout: time.Duration(common.GetEnvOrDefault("HTTP_READ_HEADER_TIMEOUT_SECONDS", 60)) * time.Second,
+		IdleTimeout:       time.Duration(common.GetEnvOrDefault("HTTP_IDLE_TIMEOUT_SECONDS", 120)) * time.Second,
+		MaxHeaderBytes:    1 << 20,
 	}
 
 	go func() {

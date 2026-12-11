@@ -44,6 +44,7 @@ import {
   formatRatio,
   groupIntoFamilies,
   shortenGroupLabel,
+  sortGroupsByPrice,
 } from '../lib/group-families'
 import type { PricingModel, PricingVendor } from '../types'
 
@@ -426,7 +427,10 @@ export function PricingSidebar(props: PricingSidebarProps) {
       value: FILTER_ALL,
       label: t('All Groups'),
     },
-    ...props.groups.map((group) => ({
+    // Cheapest first: the ratio is the multiplier every model price is charged
+    // at, so this is the order a visitor comparing cost wants. The "all" chip
+    // stays pinned above it.
+    ...sortGroupsByPrice(props.groups, props.groupRatios).map((group) => ({
       value: group,
       label: group,
       suffix: formatGroupRatio(props.groupRatios?.[group]),

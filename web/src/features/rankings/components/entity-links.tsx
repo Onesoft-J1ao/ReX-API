@@ -28,6 +28,13 @@ type EntityLinkBaseProps = {
 type ModelLinkProps = EntityLinkBaseProps & {
   /** model_name as it appears in the pricing API. Used as the route param. */
   modelName: string
+  /**
+   * The cheapest group that carries this model. When set, the link opens the
+   * model square already filtered to that group and sorted cheapest-first, so a
+   * visitor arriving from the leaderboard lands on the usable price rather than
+   * on an unfiltered list they have to sort themselves.
+   */
+  cheapestGroup?: string
 }
 
 /**
@@ -40,6 +47,24 @@ type ModelLinkProps = EntityLinkBaseProps & {
  * on hover.
  */
 export function ModelLink(props: ModelLinkProps) {
+  if (props.cheapestGroup) {
+    return (
+      <Link
+        to='/pricing'
+        search={{
+          search: props.modelName,
+          group: props.cheapestGroup,
+          sort: 'price-low',
+        }}
+        className={cn(
+          'decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors',
+          props.className
+        )}
+      >
+        {props.children ?? props.modelName}
+      </Link>
+    )
+  }
   return (
     <Link
       to='/pricing/$modelId'

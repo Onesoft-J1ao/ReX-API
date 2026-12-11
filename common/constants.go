@@ -273,6 +273,15 @@ var RelayIdleConnTimeout int // unit is second
 // the whole response read and therefore breaks legitimate long streaming calls.
 // ResponseHeaderTimeout only bounds the wait for the response headers; once the
 // headers arrive, streaming is unaffected.
+//
+// The default is 120s, not the 1800s this once used. A 30-minute bound meant a
+// single upstream that accepted the TCP connection and then never answered held
+// its handler goroutine -- and the accepted client socket -- for half an hour.
+// A hundred such requests were enough to fill the accept backlog and make the
+// site unreachable while the process still reported healthy. 120s still leaves
+// room for a slow non-streaming generation to produce its headers, and it is
+// longer than RelayStreamFirstByteTimeout so the streaming bound always fires
+// first for streaming calls.
 var RelayResponseHeaderTimeout int // unit is second
 var RelayMaxIdleConns int
 var RelayMaxIdleConnsPerHost int
