@@ -17,8 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -79,10 +78,7 @@ export function Rankings() {
   )
   const cheapestGroups = useMemo(() => {
     const byName = new Map(
-      pricingModels.map((model) => [
-        model.model_name,
-        model.enable_groups as string[] | undefined,
-      ])
+      pricingModels.map((model) => [model.model_name, model.enable_groups])
     )
     const resolved: Record<string, string> = {}
     for (const [name, groups] of byName) {
