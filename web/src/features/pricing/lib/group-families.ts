@@ -182,8 +182,46 @@ export function familyFloorRatio(
   return floor
 }
 
-/** `x0.04` / `x1` — trims trailing zeros so 0.4000 never renders. */
-export function formatRatio(ratio: number | undefined): string | undefined {
+/**
+ * Groups ordered cheapest first, which is the order a visitor compares them in.
+ *
+ * The ratio is the multiplier applied to every model price, so it is the one
+ * number that ranks groups by cost regardless of which model is being looked
+ * at. A free group (ratio 0) leads. Groups without a published ratio keep their
+ * incoming order at the end rather than being treated as free, because an
+ * unknown ratio is not a cheap one.
+ */
+export function sortGroupsByPrice(
+  groups: readonly string[],
+  ratios: Record<string, number> | undefined
+): string[] {
+  const rank = (group: string): number => {
+    const ratio = ratios?.[group]
+    return typeof ratio === 'number' && Number.isFinite(ratio)
+      ? ratio
+      : Number.POSITIVE_INFINITY
+  }
+  // Array.prototype.sort is stable, so equally priced and unpriced groups keep
+  // the order the caller supplied.
+  return [...groups].sort((a, b) => rank(a) - rank(b))
+}
+
+/**
+ * The cheapest group that actually carries `modelName`, or undefined when the
+ * model is not in any of the supplied groups.
+ *
+ * Callers pass the groups the model is enabled in, so the result is a group the
+ * visitor can really use rather than the globally cheapest one.
+ */
+export function cheapestGroupForModel(
+  modelGroups: readonly string[] | undefined,
+  ratios: Record<string, number> | undefined
+): string | undefined {
+  if (!modelGroups || modelGroups.length === 0) return undefined
+  return sortGroupsByPrice(modelGroups, ratios)[0]
+}
+
+/** `x0.04` / `x1` — trims trailing zeros so 0.4000 never renders. */export function formatRatio(ratio: number | undefined): string | undefined {
   if (ratio == null) return undefined
   const formatted = Number.isInteger(ratio)
     ? ratio.toString()

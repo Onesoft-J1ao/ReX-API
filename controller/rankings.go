@@ -19,7 +19,8 @@ func GetRankings(c *gin.Context) {
 		scope = model.RankingScopeOrganic
 	}
 
-	result, err := service.GetRankingsSnapshot(c.DefaultQuery("period", "week"), scope)
+	period := c.DefaultQuery("period", "week")
+	result, err := service.GetRankingsSnapshot(period, scope)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"success": false,
@@ -27,6 +28,10 @@ func GetRankings(c *gin.Context) {
 		})
 		return
 	}
+
+	// Queued rather than written inline: this is a public read path and the
+	// visit record must not add a database round trip to it.
+	model.RecordRankingView(c, period, scopeName(scope), "models")
 
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
@@ -55,7 +60,8 @@ func isAdminRequest(c *gin.Context) bool {
 }
 
 func GetUserRankings(c *gin.Context) {
-	result, err := service.GetUserRankingsSnapshot(c.DefaultQuery("period", "week"))
+	period := c.DefaultQuery("period", "week")
+	result, err := service.GetUserRankingsSnapshot(period)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"success": false,
@@ -63,6 +69,8 @@ func GetUserRankings(c *gin.Context) {
 		})
 		return
 	}
+
+	model.RecordRankingView(c, period, "all", "users")
 
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,

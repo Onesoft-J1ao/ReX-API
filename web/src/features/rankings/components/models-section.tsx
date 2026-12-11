@@ -41,6 +41,8 @@ type ModelsSectionProps = {
   history: ModelHistorySeries
   rows: ModelRanking[]
   period: RankingPeriod
+  /** Cheapest group per model name, resolved from the model square pricing. */
+  cheapestGroups?: Record<string, string>
 }
 
 /**
@@ -223,7 +225,10 @@ export function ModelsSection(props: ModelsSectionProps) {
           </div>
         ) : (
           <div className='px-5 pt-1 pb-4'>
-            <ModelLeaderboard rows={props.rows} />
+            <ModelLeaderboard
+              rows={props.rows}
+              cheapestGroups={props.cheapestGroups}
+            />
           </div>
         )}
       </div>

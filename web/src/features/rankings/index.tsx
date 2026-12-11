@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -25,6 +26,8 @@ import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useQuery } from '@tanstack/react-query'
 
+import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
+import { cheapestGroupForModel } from '@/features/pricing/lib/group-families'
 import { useIsAdmin } from '@/hooks/use-admin'
 import { statusQueryOptions } from '@/lib/status-query'
 
@@ -66,6 +69,28 @@ export function Rankings() {
   const userRankingsQuery = useUserRankings(period, view === 'users')
   const snapshot = rankingsQuery.data?.data
   const userSnapshot = userRankingsQuery.data?.data
+
+  // The leaderboard itself carries no group information: it reports usage, not
+  // availability. The model square already publishes each model's groups and
+  // the per-group ratio, so a click can land on the cheapest group the visitor
+  // can actually use instead of an unfiltered list.
+  const { models: pricingModels, groupRatio } = usePricingData(
+    view === 'models'
+  )
+  const cheapestGroups = useMemo(() => {
+    const byName = new Map(
+      pricingModels.map((model) => [
+        model.model_name,
+        model.enable_groups as string[] | undefined,
+      ])
+    )
+    const resolved: Record<string, string> = {}
+    for (const [name, groups] of byName) {
+      const cheapest = cheapestGroupForModel(groups, groupRatio)
+      if (cheapest) resolved[name] = cheapest
+    }
+    return resolved
+  }, [pricingModels, groupRatio])
 
   const handlePeriodChange = (next: RankingPeriod) => {
     navigate({
@@ -109,6 +134,7 @@ export function Rankings() {
             history={snapshot.models_history}
             rows={snapshot.models}
             period={period}
+            cheapestGroups={cheapestGroups}
           />
 
           <MarketShareSection

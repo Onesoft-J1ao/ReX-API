@@ -32,6 +32,11 @@ type ModelLeaderboardProps = {
   variant?: 'default' | 'compact'
   /** Optional cap (rows beyond this are dropped). */
   limit?: number
+  /**
+   * Cheapest group per model name, from the model square's own pricing. A model
+   * missing here has no resolvable group and falls back to its detail page.
+   */
+  cheapestGroups?: Record<string, string>
 }
 
 /**
@@ -56,8 +61,18 @@ export function ModelLeaderboard(props: ModelLeaderboardProps) {
 
   return (
     <div className='grid grid-cols-1 gap-x-8 md:grid-cols-2'>
-      <ModelList rows={left} variant={variant} />
-      {right.length > 0 && <ModelList rows={right} variant={variant} />}
+      <ModelList
+        rows={left}
+        variant={variant}
+        cheapestGroups={props.cheapestGroups}
+      />
+      {right.length > 0 && (
+        <ModelList
+          rows={right}
+          variant={variant}
+          cheapestGroups={props.cheapestGroups}
+        />
+      )}
     </div>
   )
 }
@@ -65,6 +80,7 @@ export function ModelLeaderboard(props: ModelLeaderboardProps) {
 function ModelList(props: {
   rows: ModelRanking[]
   variant: 'default' | 'compact'
+  cheapestGroups?: Record<string, string>
 }) {
   const { t } = useTranslation()
   const compact = props.variant === 'compact'
@@ -88,6 +104,7 @@ function ModelList(props: {
           <div className='min-w-0 flex-1'>
             <ModelLink
               modelName={row.model_name}
+              cheapestGroup={props.cheapestGroups?.[row.model_name]}
               className={
                 compact
                   ? 'text-foreground block truncate font-mono text-xs font-medium'
