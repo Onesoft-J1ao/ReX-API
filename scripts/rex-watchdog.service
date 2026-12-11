@@ -1,0 +1,13 @@
+[Unit]
+Description=ReX-API liveness watchdog
+Documentation=file:///var/lib/rex-watchdog/watchdog.log
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/rex-watchdog.sh
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

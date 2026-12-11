@@ -1,0 +1,13 @@
+[Unit]
+Description=ReX-API liveness watchdog timer
+
+[Timer]
+# Probe once a minute. Three consecutive failures means the site has been
+# unreachable for about two minutes, which is long enough to rule out a single
+# slow request and short enough that users do not notice.
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
