@@ -136,7 +136,7 @@ export function PresetTwo() {
     >
       <div
         data-motion-mode={shouldReduceMotion ? 'reduced' : 'full'}
-        className='relative min-h-svh overflow-hidden bg-[#050607] text-white'
+        className='preset-two relative min-h-svh overflow-hidden bg-[#050607] text-white'
       >
         <main className='relative z-10'>
           <section className='relative isolate mx-auto flex min-h-[calc(100svh-1.5rem)] max-w-none flex-col justify-between overflow-hidden px-5 pt-28 pb-5 sm:px-8 sm:pt-32'>

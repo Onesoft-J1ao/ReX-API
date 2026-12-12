@@ -679,8 +679,57 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 /* ── Border radius ────────────────────────────────────────────────────── */
+/* Square corners are a design, not the absence of one.
+ *
+ * Zeroing `--radius` alone leaves a rounded layout that lost its corners: the
+ * cards still lean on soft edges to separate themselves, and with the edges gone
+ * every panel bleeds into the page. A square system carries the separation in
+ * the border instead, so the corner choice strengthens two other tokens: the
+ * hairlines gain contrast and the shadows lose their softness. The result is
+ * the drawn-box look rather than a rounded box with the corners cut off. */
 [data-theme-radius='none'] {
   --radius: 0rem;
+  /* A rounded card can be defined by its silhouette; a square one cannot, so
+   * the border carries the whole figure and has to be visible on the surface
+   * it sits on. */
+  --border: color-mix(in oklch, var(--foreground) 24%, var(--background));
+  --input: color-mix(in oklch, var(--foreground) 28%, var(--background));
+  --sidebar-border: color-mix(in oklch, var(--foreground) 22%, var(--background));
+  /* Shadows soften an edge. There is no rounded edge to soften here, so keep
+   * only what separates the layer and drop the blur that made it look soft. */
+  --shadow-sm: 0 1px 0 0 color-mix(in oklch, var(--foreground) 8%, transparent);
+  --shadow: 0 1px 0 0 color-mix(in oklch, var(--foreground) 10%, transparent);
+  --shadow-md: 0 2px 0 0 color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+.dark [data-theme-radius='none'],
+[data-theme-radius='none'].dark,
+.dark[data-theme-radius='none'] {
+  --border: color-mix(in oklch, var(--foreground) 22%, var(--background));
+  --input: color-mix(in oklch, var(--foreground) 26%, var(--background));
+  --sidebar-border: color-mix(in oklch, var(--foreground) 20%, var(--background));
+}
+
+/* The landing presets draw their own radii in pixels, because those cards are
+ * illustrations rather than app chrome and were designed against a fixed
+ * corner. Under the square system they have to follow the page, or the landing
+ * page keeps its rounded corners while every panel behind it is square. */
+[data-theme-radius='none'] .preset-two .rounded-3xl,
+[data-theme-radius='none'] .preset-two .rounded-2xl,
+[data-theme-radius='none'] .preset-two .rounded-xl,
+[data-theme-radius='none'] .preset-four .rounded-3xl,
+[data-theme-radius='none'] .preset-four .rounded-2xl,
+[data-theme-radius='none'] .preset-four .rounded-xl {
+  border-radius: 0;
+}
+[data-theme-radius='none'] .preset-two .rounded-\[32px\],
+[data-theme-radius='none'] .preset-four .rounded-\[32px\] {
+  border-radius: 0;
+}
+/* Circular marks stay circular: an avatar or a status dot is round because of
+ * what it means, not because the layout was rounded. */
+[data-theme-radius='none'] .preset-two .rounded-full,
+[data-theme-radius='none'] .preset-four .rounded-full {
+  border-radius: 9999px;
 }
 [data-theme-radius='sm'] {
   --radius: 0.3rem;
