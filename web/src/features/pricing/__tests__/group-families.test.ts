@@ -57,6 +57,27 @@ describe('group families', () => {
     ])
   })
 
+  it('gives MiMo and the embedding groups their own families', () => {
+    const families = groupIntoFamilies([
+      'BGE免费',
+      'MiMo免费',
+      'minimax',
+      'default',
+    ])
+
+    expect(families.find((family) => family.id === 'mimo')?.groups).toEqual([
+      'MiMo免费',
+    ])
+    expect(families.find((family) => family.id === 'embedding')?.groups).toEqual(
+      ['BGE免费']
+    )
+    // A plain vendor-prefixed group still lands in the domestic family, so the
+    // new rules did not widen past their own prefixes.
+    expect(families.find((family) => family.id === 'domestic')?.groups).toEqual([
+      'minimax',
+    ])
+  })
+
   it('formats ratios and vendor-shortened labels for the aligned list', () => {
     expect(formatRatio(0.04)).toBe('x0.04')
     expect(formatRatio(1)).toBe('x1')
