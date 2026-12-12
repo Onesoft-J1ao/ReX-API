@@ -57,7 +57,12 @@ export function LineSection(props: LineSectionProps) {
       ref={ref}
       data-shown={shown}
       style={{ '--p4-row': props.index } as CSSProperties}
-      className={cn('relative', props.className)}
+      className={cn(
+        // The gutter is the line track's home; a section's own px-5 sm:px-8
+        // already keeps its content clear of it.
+        'relative',
+        props.className
+      )}
     >
       {/* The lines that have not reached their own section yet keep falling. */}
       {LINE_CLASSES.slice(props.index + 1, props.lineCount).map((line) => (

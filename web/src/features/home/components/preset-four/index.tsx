@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useReducedMotion } from 'motion/react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,64 +24,105 @@ import { PublicLayout } from '@/components/layout'
 import { Footer } from '@/components/layout/components/footer'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { useUnsplashBackground } from '@/hooks/use-unsplash-background'
+import { pickLocalBackground } from '@/lib/local-backgrounds'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA } from '../sections/cta'
-import { Features } from '../sections/features'
-import { HowItWorks } from '../sections/how-it-works'
-import { Stats } from '../sections/stats'
+import { CapabilityGrid } from '../preset-two/capability-grid'
+import { ClosingCta } from '../preset-two/closing-cta'
+import { IntegrationSection } from '../preset-two/integration-section'
+import { MetricsBand } from '../preset-two/metrics-band'
+import { ProviderMarquee } from '../preset-two/provider-marquee'
 import { PresetFourHero } from './hero'
 import { LineSection } from './line-section'
 import { ARRIVAL_MS, MAX_LINES } from './lines'
 
-/**
- * The sections the running lines pass on their way down, in the order they
- * appear. Each entry gets one line of its own, so the diagram never has to sum
- * any of them up; the array is the single place that decides both order and
- * how many lines leave the endpoint.
- */
 type SectionEntry = {
   id: string
-  /** Takes the auth state so `CTA` can branch without a second table. */
-  render: (isAuthenticated: boolean) => ReactNode
+  /** Takes the shared page context so the table can stay one flat list. */
+  render: (context: PageContext) => ReactNode
 }
 
+type PageContext = {
+  reduced: boolean
+  baseUrl: string
+  brandName: string
+  isAuthenticated: boolean
+  docsUrl: string
+}
+
+/**
+ * The sections the running lines pass on their way down, in the order they
+ * appear.
+ *
+ * These are preset 2's own sections, not a second set of blocks: the same
+ * capability grid, metrics band, provider marquee, integration walkthrough and
+ * closing card. Preset 3 adds the line diagram around them, so the page reads
+ * as one design rather than a hero bolted onto a different one.
+ */
 const SECTIONS: SectionEntry[] = [
-  { id: 'stats', render: () => <Stats /> },
-  { id: 'features', render: () => <Features /> },
-  { id: 'how-it-works', render: () => <HowItWorks /> },
   {
-    id: 'cta',
-    render: (isAuthenticated) => <CTA isAuthenticated={isAuthenticated} />,
+    id: 'providers',
+    render: (context) => <ProviderMarquee reduced={context.reduced} />,
+  },
+  {
+    id: 'capabilities',
+    render: (context) => <CapabilityGrid reduced={context.reduced} />,
+  },
+  {
+    id: 'metrics',
+    render: (context) => <MetricsBand reduced={context.reduced} />,
+  },
+  {
+    id: 'integration',
+    render: (context) => (
+      <IntegrationSection baseUrl={context.baseUrl} reduced={context.reduced} />
+    ),
+  },
+  {
+    id: 'closing',
+    render: (context) => (
+      <ClosingCta
+        brandName={context.brandName}
+        isAuthenticated={context.isAuthenticated}
+        docsUrl={context.docsUrl}
+        reduced={context.reduced}
+      />
+    ),
   },
 ]
 
 /**
- * The homepage as one continuous line diagram: this deployment's own hero
- * opens the page, a line per section leaves the endpoint, and every section is
- * drawn into by its own line as the visitor scrolls.
+ * Preset 2's page with a line diagram running through it: the hero opens the
+ * diagram, a line per section leaves the endpoint, and each section is drawn
+ * into by its own line as it scrolls in.
  *
- * The sections themselves are the ordinary ones, unchanged; the diagram is
- * additive so a deployment that switches to this preset keeps the copy and the
- * data it already had.
+ * Everything below the hero is preset 2's design unchanged, including its dark
+ * surface and its own footer treatment, so the two presets stay recognisably
+ * the same product.
  */
 export function PresetFour() {
   const { i18n } = useTranslation()
   const { status } = useStatus()
-  const { homepage } = useSystemConfig()
+  const { systemName, appearance, homepage } = useSystemConfig()
   const isAuthenticated = useAuthStore((state) => !!state.auth.user)
+  const reduced = useReducedMotion() ?? false
+  // An operator-set background wins, then Unsplash when a query is configured;
+  // otherwise the bundled pool, fixed at mount so a re-render cannot swap it.
+  const [localBackground] = useState(pickLocalBackground)
+  const { image: unsplashImage, pending: unsplashPending } =
+    useUnsplashBackground()
+  const backgroundImage =
+    appearance.backgroundImage ||
+    unsplashImage ||
+    (unsplashPending ? '' : localBackground)
+
   // No line leaves the endpoint before the request has reached it.
   const [arrived, setArrived] = useState(false)
   useEffect(() => {
-    const reduced = globalThis.matchMedia?.(
-      '(prefers-reduced-motion: reduce)'
-    )?.matches
-    const timer = window.setTimeout(
-      () => setArrived(true),
-      reduced ? 0 : ARRIVAL_MS
-    )
+    const timer = window.setTimeout(() => setArrived(true), reduced ? 0 : ARRIVAL_MS)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [reduced])
 
   const docsUrl =
     (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
@@ -93,38 +135,64 @@ export function PresetFour() {
   const script = /^(zh|ja)/i.test(i18n.resolvedLanguage || i18n.language)
     ? 'cjk'
     : 'latin'
-
-  // More sections than lines would have to be summed up, and a bundle that
-  // stops early reads as a page that lost its place. Sections are drawn only up
-  // to the line count so the diagram always resolves.
   const lineCount = Math.min(SECTIONS.length, MAX_LINES)
+  const context: PageContext = {
+    reduced,
+    baseUrl: endpoint,
+    brandName: systemName || 'New API',
+    isAuthenticated,
+    docsUrl,
+  }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <div data-script={script} className='preset-four'>
-        <main>
-          <PresetFourHero
-            titleMode={homepage.presetTitleMode}
-            isAuthenticated={isAuthenticated}
-            docsUrl={docsUrl}
-            slaText={homepage.presetSlaEnabled ? homepage.presetSlaText : ''}
-            endpoint={endpoint}
-            lineCount={arrived ? lineCount : 0}
-          >
-            {/* Occupies the slot the first section's line turns out of, so the
-                hero and the first row share one rhythm. */}
-            <div className='pb-10 md:pb-12' />
-          </PresetFourHero>
+    <PublicLayout
+      showMainContainer={false}
+      headerProps={{ floating: true, animateFloatingEntrance: true }}
+    >
+      <div
+        data-script={script}
+        data-motion-mode={reduced ? 'reduced' : 'full'}
+        className='preset-four relative min-h-svh overflow-hidden bg-[#050607] text-white'
+      >
+        <main className='relative z-10'>
+          <section className='relative isolate mx-auto overflow-hidden px-5 pt-28 pb-5 sm:px-8 sm:pt-32'>
+            {/* Preset 2's backdrop, kept so the hero is not a separate scene. */}
+            <div
+              aria-hidden='true'
+              className='absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-60'
+              style={{
+                backgroundImage: backgroundImage
+                  ? `url(${JSON.stringify(backgroundImage)})`
+                  : undefined,
+              }}
+            />
+            <div
+              aria-hidden='true'
+              className='absolute inset-0 -z-10 bg-[#10181e]/55'
+            />
+            <div
+              aria-hidden='true'
+              className='absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(5,6,7,0.2)_0%,rgba(5,6,7,0.55)_55%,#050607_100%)]'
+            />
+            <PresetFourHero
+              titleMode={homepage.presetTitleMode}
+              isAuthenticated={isAuthenticated}
+              docsUrl={docsUrl}
+              slaText={homepage.presetSlaEnabled ? homepage.presetSlaText : ''}
+              endpoint={endpoint}
+              lineCount={arrived ? lineCount : 0}
+            >
+              <div className='pb-10 md:pb-12' />
+            </PresetFourHero>
+          </section>
 
-          <div className='mx-auto max-w-7xl px-4 md:px-6'>
-            {SECTIONS.slice(0, lineCount).map((section, index) => (
-              <LineSection key={section.id} index={index} lineCount={lineCount}>
-                {section.render(isAuthenticated)}
-              </LineSection>
-            ))}
-          </div>
+          {SECTIONS.slice(0, lineCount).map((section, index) => (
+            <LineSection key={section.id} index={index} lineCount={lineCount}>
+              {section.render(context)}
+            </LineSection>
+          ))}
         </main>
-        <Footer />
+        <Footer className='relative border-white/10 bg-[#0d151b] text-white [&_*]:border-white/10 [&_a]:text-white/55 [&_a:hover]:text-white [&_span]:text-white/40' />
       </div>
     </PublicLayout>
   )

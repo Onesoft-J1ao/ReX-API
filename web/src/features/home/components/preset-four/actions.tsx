@@ -16,12 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 
 type PresetFourActionsProps = {
   isAuthenticated: boolean
@@ -29,41 +28,51 @@ type PresetFourActionsProps = {
   className?: string
 }
 
-/** Primary, pricing, and docs entry points shared by the hero and the close. */
+/**
+ * The hero's entry points, in preset 2's dark treatment: the primary button
+ * carries the light surface the rest of that page uses, and the outlines sit on
+ * white at low opacity instead of the theme's border colour.
+ */
 export function PresetFourActions(props: PresetFourActionsProps) {
   const { t } = useTranslation()
   const isExternalDocs = props.docsUrl.startsWith('http')
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-2.5', props.className)}>
-      <Button
-        className='group bg-foreground text-background [a]:hover:bg-foreground/85 h-11 px-5 text-sm font-semibold'
-        render={<Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />}
-      >
-        {t(props.isAuthenticated ? 'Go to Dashboard' : 'Get Started')}
-        <ArrowRight className='ml-1 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-      </Button>
-      <Button
-        variant='outline'
-        className='h-11 px-5 text-sm font-medium'
-        render={<Link to='/pricing' />}
-      >
-        {t('View Pricing')}
-      </Button>
-      <Button
-        variant='ghost'
-        className='text-muted-foreground h-11 px-4 text-sm font-medium'
-        render={
-          isExternalDocs ? (
-            <a href={props.docsUrl} target='_blank' rel='noopener noreferrer' />
-          ) : (
-            <Link to={props.docsUrl} />
-          )
-        }
-      >
-        <BookOpen className='mr-1 size-4' />
-        {t('Docs')}
-      </Button>
+    <div className={props.className}>
+      <div className='flex flex-wrap items-center gap-3'>
+        <Button
+          className='group h-11 rounded-lg bg-white px-5 text-sm font-semibold text-[#050607] hover:bg-white/90'
+          render={<Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />}
+        >
+          {t(props.isAuthenticated ? 'Go to Dashboard' : 'Get Started')}
+          <ArrowRight className='ml-2 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+        </Button>
+        <Button
+          variant='outline'
+          className='h-11 rounded-lg border-white/20 bg-white/[0.04] px-5 text-sm font-medium text-white/85 hover:border-white/45 hover:bg-white/[0.1] hover:text-white'
+          render={<Link to='/pricing' />}
+        >
+          {t('View Pricing')}
+        </Button>
+        <Button
+          variant='outline'
+          className='group h-11 rounded-lg border-white/20 bg-white/[0.04] px-5 text-sm font-medium text-white/85 hover:border-white/45 hover:bg-white/[0.1] hover:text-white'
+          render={
+            isExternalDocs ? (
+              <a
+                href={props.docsUrl}
+                target='_blank'
+                rel='noopener noreferrer'
+              />
+            ) : (
+              <Link to={props.docsUrl} />
+            )
+          }
+        >
+          <BookOpen className='mr-2 size-4 text-white/65 transition-colors group-hover:text-white' />
+          {t('Docs')}
+        </Button>
+      </div>
     </div>
   )
 }
