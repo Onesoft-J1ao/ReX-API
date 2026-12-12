@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "分組家族",
+    "Save group families": "儲存分組家族",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "每條規則在分組篩選裡成為一個可折疊的家族。分組名轉小寫並去掉空格、下劃線和連字符後，歸入第一條前綴或包含詞命中的規則。留空則沿用內建分組。",
+    "Each rule must be an object.": "每條規則必須是一個物件。",
+    "Each rule needs an id and a label.": "每條規則需要 id 和標籤。",
+    "Each rule needs at least one prefix or contains term.": "每條規則至少需要一個前綴或包含詞。",
+    "Rule ids must be unique.": "規則 id 不能重複。",
+    "Family rules": "家族規則",
+    "Model square group families": "模型廣場分組家族",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

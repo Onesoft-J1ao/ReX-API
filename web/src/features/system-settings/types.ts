@@ -310,6 +310,7 @@ export type ContentSettings = {
   'console_setting.support_qq_enabled': boolean
   'console_setting.hide_models_without_enabled_channel': boolean
   'console_setting.rankings_user_view_visible': boolean
+  'console_setting.group_families': string
   DataExportEnabled: boolean
   DataExportDefaultTime: string
   DataExportInterval: number

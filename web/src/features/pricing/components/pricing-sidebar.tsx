@@ -45,6 +45,7 @@ import {
   groupIntoFamilies,
   shortenGroupLabel,
   sortGroupsByPrice,
+  type GroupFamilyConfig,
 } from '../lib/group-families'
 import type { PricingModel, PricingVendor } from '../types'
 
@@ -77,6 +78,8 @@ export interface PricingSidebarProps {
   vendors: PricingVendor[]
   groups: string[]
   groupRatios?: Record<string, number>
+  /** Operator-defined family rules; absent keeps the built-in grouping. */
+  groupFamilies?: GroupFamilyConfig[]
   tags: string[]
   models: PricingModel[]
   hasActiveFilters: boolean
@@ -170,6 +173,7 @@ function GroupSection(props: {
   value: string
   options: FilterOption[]
   groupRatios?: Record<string, number>
+  groupFamilies?: GroupFamilyConfig[]
   onChange: (value: string) => void
 }) {
   const { t } = useTranslation()
@@ -181,7 +185,8 @@ function GroupSection(props: {
       for (const family of groupIntoFamilies(
         props.options
           .map((option) => option.value)
-          .filter((value) => value !== FILTER_ALL)
+          .filter((value) => value !== FILTER_ALL),
+        props.groupFamilies
       )) {
         initial[family.id] = family.groups.includes(props.value)
       }
@@ -192,7 +197,8 @@ function GroupSection(props: {
   const families = groupIntoFamilies(
     props.options
       .map((option) => option.value)
-      .filter((value) => value !== FILTER_ALL)
+      .filter((value) => value !== FILTER_ALL),
+    props.groupFamilies
   )
   const allOption = props.options.find((option) => option.value === FILTER_ALL)
   const selected = props.options.find((option) => option.value === props.value)
@@ -539,6 +545,7 @@ export function PricingSidebar(props: PricingSidebarProps) {
           value={props.groupFilter}
           options={groupOptions}
           groupRatios={props.groupRatios}
+          groupFamilies={props.groupFamilies}
           onChange={props.onGroupChange}
         />
         <FilterSection

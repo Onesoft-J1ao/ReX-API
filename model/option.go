@@ -353,6 +353,10 @@ func validateOptionValue(key string, value string) error {
 		_, err := console_setting.NormalizeGroupAccessRules(value)
 		return err
 	}
+	if key == "console_setting.group_families" {
+		_, err := console_setting.NormalizeGroupFamilies(value)
+		return err
+	}
 	if err := operation_setting.ValidateQuotaOption(key, value); err != nil {
 		return err
 	}
@@ -407,6 +411,8 @@ func normalizeOptionValue(key, value string) (string, error) {
 		return console_setting.NormalizeModelSquareVisibleGroups(value)
 	case "console_setting.group_access_rules":
 		return console_setting.NormalizeGroupAccessRules(value)
+	case "console_setting.group_families":
+		return console_setting.NormalizeGroupFamilies(value)
 	default:
 		return value, nil
 	}

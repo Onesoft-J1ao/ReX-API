@@ -20,6 +20,8 @@ For commercial licensing, please contact support@quantumnous.com
 // Pricing Types
 // ----------------------------------------------------------------------------
 
+import type { GroupFamilyConfig } from './lib/group-families'
+
 export type PricingVendor = {
   id: number
   name: string
@@ -170,6 +172,11 @@ export type PricingData = {
   supported_endpoint: Record<string, string>
   auto_groups: string[]
   model_square_groups?: string[]
+  /**
+   * Operator-defined group families. Absent or empty means the square keeps its
+   * built-in grouping, so a deployment that never configures this is unaffected.
+   */
+  group_families?: GroupFamilyConfig[]
 }
 
 export type TokenUnit = 'M' | 'K'

@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "分组家族",
+    "Save group families": "保存分组家族",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "每条规则在分组筛选里成为一个可折叠的家族。分组名转小写并去掉空格、下划线和连字符后，归入第一条前缀或包含词命中的规则。留空则沿用内置分组。",
+    "Each rule must be an object.": "每条规则必须是一个对象。",
+    "Each rule needs an id and a label.": "每条规则需要 id 和标签。",
+    "Each rule needs at least one prefix or contains term.": "每条规则至少需要一个前缀或包含词。",
+    "Rule ids must be unique.": "规则 id 不能重复。",
+    "Family rules": "家族规则",
+    "Model square group families": "模型广场分组家族",
     "Show the redemption code shop card": "显示购买兑换码卡片",
     "Shows the \"Buy a Redemption Code\" card on the wallet page. That card only links to an external shop.": "在钱包页显示「购买兑换码」卡片。该卡片只是跳转到外部商店的入口。",
     "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"": "\"default\": \"us-central1\", \"claude-3-5-sonnet-20240620\": \"europe-west1\"",

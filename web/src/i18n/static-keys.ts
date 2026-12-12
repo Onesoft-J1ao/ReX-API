@@ -341,6 +341,7 @@ export const STATIC_I18N_KEYS = [
   "Grok",
   "Grok Settings",
   "Group",
+  "Group Families",
   "Guardrails",
   "Guest",
   "Haiku Model",
