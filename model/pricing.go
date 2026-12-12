@@ -12,6 +12,7 @@ import (
 	"github.com/QuantumNous/new-api/pkg/model_catalog"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/setting/billing_setting"
+	"github.com/QuantumNous/new-api/setting/console_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 	"github.com/QuantumNous/new-api/types"
 )
@@ -273,8 +274,14 @@ func updatePricing() {
 
 	// 先根据已有能力填充原生端点
 	for _, ability := range enableAbilities {
+		// A group rule narrows what this ability contributes: a group that
+		// cannot take an endpoint must not advertise it, or the model square
+		// offers a protocol the visitor's request then fails on. Without a
+		// rule the group keeps its full list.
+		channelTypes := console_setting.FilterGroupEndpoints(
+			ability.Group,
+			getPricingEndpointTypesForAbility(ability, advancedCustomConfigs))
 		endpoints := modelSupportEndpointsStr[ability.Model]
-		channelTypes := getPricingEndpointTypesForAbility(ability, advancedCustomConfigs)
 		for _, channelType := range channelTypes {
 			if !common.StringsContains(endpoints, string(channelType)) {
 				endpoints = append(endpoints, string(channelType))
