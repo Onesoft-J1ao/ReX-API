@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "グループファミリー",
+    "Save group families": "ファミリーを保存",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "各ルールはグループ絞り込み内の折りたたみ可能なファミリーになります。グループ名を小文字化し、空白・アンダースコア・ハイフンを除いたうえで、最初に一致したプレフィックスまたは含有語のルールに分類されます。空欄のままにすると組み込みの分類を使用します。",
+    "Each rule must be an object.": "各ルールはオブジェクトである必要があります。",
+    "Each rule needs an id and a label.": "各ルールには ID とラベルが必要です。",
+    "Each rule needs at least one prefix or contains term.": "各ルールには少なくとも 1 つのプレフィックスまたは含有語が必要です。",
+    "Rule ids must be unique.": "ルール ID は一意である必要があります。",
+    "Family rules": "ファミリールール",
+    "Model square group families": "モデル広場のグループファミリー",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

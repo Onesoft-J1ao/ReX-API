@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "Семейства групп",
+    "Save group families": "Сохранить семейства",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "Каждое правило становится сворачиваемым семейством в фильтре групп. Группа попадает в первое правило, у которого совпал префикс или вхождение, после приведения к нижнему регистру и удаления пробелов, подчёркиваний и дефисов. Оставьте поле пустым, чтобы использовать встроенную группировку.",
+    "Each rule must be an object.": "Каждое правило должно быть объектом.",
+    "Each rule needs an id and a label.": "Каждому правилу нужны идентификатор и название.",
+    "Each rule needs at least one prefix or contains term.": "Каждому правилу нужен хотя бы один префикс или условие вхождения.",
+    "Rule ids must be unique.": "Идентификаторы правил должны быть уникальными.",
+    "Family rules": "Правила семейств",
+    "Model square group families": "Семейства групп каталога моделей",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

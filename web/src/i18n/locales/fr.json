@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "Familles de groupes",
+    "Save group families": "Enregistrer les familles",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "Chaque règle devient une famille repliable dans le filtre de groupes. Un groupe rejoint la première règle dont un préfixe ou un terme contenu correspond, après passage en minuscules et suppression des espaces, soulignés et tirets. Laissez vide pour conserver le regroupement intégré.",
+    "Each rule must be an object.": "Chaque règle doit être un objet.",
+    "Each rule needs an id and a label.": "Chaque règle nécessite un identifiant et un libellé.",
+    "Each rule needs at least one prefix or contains term.": "Chaque règle nécessite au moins un préfixe ou un terme contenu.",
+    "Rule ids must be unique.": "Les identifiants de règle doivent être uniques.",
+    "Family rules": "Règles de famille",
+    "Model square group families": "Familles de groupes de la place de marché",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

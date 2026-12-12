@@ -175,9 +175,13 @@ func GetPricing(c *gin.Context) {
 		"usable_group":                    usableGroup,
 		"model_square_groups":             visibleGroups,
 		"model_square_group_descriptions": visibleDescriptions,
-		"supported_endpoint":              model.GetSupportedEndpointMap(),
-		"auto_groups":                     service.GetUserAutoGroupForUser(userID, group),
-		"pricing_version":                 "c3f81d6a4e07b9254fa8d1c63e509b72",
+		// Operator-defined group families. Empty means the SPA keeps its
+		// built-in rules, so a deployment that never touches this setting
+		// behaves exactly as before.
+		"group_families":     console_setting.GetGroupFamilies(),
+		"supported_endpoint": model.GetSupportedEndpointMap(),
+		"auto_groups":        service.GetUserAutoGroupForUser(userID, group),
+		"pricing_version":    "c3f81d6a4e07b9254fa8d1c63e509b72",
 	})
 }
 

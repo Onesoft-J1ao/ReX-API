@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "Group Families",
+    "Save group families": "Save group families",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.",
+    "Each rule must be an object.": "Each rule must be an object.",
+    "Each rule needs an id and a label.": "Each rule needs an id and a label.",
+    "Each rule needs at least one prefix or contains term.": "Each rule needs at least one prefix or contains term.",
+    "Rule ids must be unique.": "Rule ids must be unique.",
+    "Family rules": "Family rules",
+    "Model square group families": "Model square group families",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

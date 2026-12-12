@@ -89,6 +89,8 @@ export function usePricingData(enabled = true) {
     endpointMap: data?.supported_endpoint ?? {},
     autoGroups: data?.auto_groups ?? [],
     modelSquareGroups: data?.model_square_groups ?? [],
+    // Empty means "use the built-in rules"; the sidebar treats it that way.
+    groupFamilies: data?.group_families ?? [],
     isLoading,
     error,
     refetch,

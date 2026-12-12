@@ -56,6 +56,7 @@ export function Pricing() {
     usableGroup,
     modelSquareGroupDescriptions,
     modelSquareGroups,
+    groupFamilies,
     endpointMap,
     autoGroups,
     isLoading,
@@ -244,6 +245,7 @@ export function Pricing() {
               vendors={vendors || []}
               groups={availableGroups}
               groupRatios={groupRatio}
+              groupFamilies={groupFamilies}
               tags={availableTags}
               models={models || []}
               hasActiveFilters={hasActiveFilters}
@@ -276,6 +278,7 @@ export function Pricing() {
                 vendors={vendors || []}
                 groups={availableGroups}
                 groupRatios={groupRatio}
+                groupFamilies={groupFamilies}
                 tags={availableTags}
                 models={models || []}
                 hasActiveFilters={hasActiveFilters}

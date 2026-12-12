@@ -143,19 +143,60 @@ const FALLBACK: Omit<FamilyRule, 'test'> = {
   color: '#6b7280',
 }
 
+/**
+ * One operator-defined family, as published by the gateway.
+ *
+ * The server sends prefixes and contains terms already normalised; matching
+ * happens against the normalised group name, the same way the built-in rules
+ * work. This exists so a deployment can rename or add vendor groups from the
+ * settings form instead of needing a rebuild.
+ */
+export type GroupFamilyConfig = {
+  id: string
+  label: string
+  color?: string
+  prefixes?: string[]
+  contains?: string[]
+}
+
 function normalize(name: string): string {
   return name.toLowerCase().replaceAll(/[\s_-]/g, '')
+}
+
+function ruleFromConfig(config: GroupFamilyConfig): FamilyRule {
+  const prefixes = (config.prefixes ?? []).map(normalize)
+  const contains = (config.contains ?? []).map(normalize)
+  return {
+    id: config.id,
+    label: config.label,
+    color: config.color || FALLBACK.color,
+    test: (normalized) =>
+      prefixes.some((prefix) => normalized.startsWith(prefix)) ||
+      contains.some((term) => normalized.includes(term)),
+  }
 }
 
 /**
  * Group names into families while preserving the caller's ordering inside each
  * family. Families keep the rule order, so the sidebar never reshuffles between
  * renders as ratios update.
+ *
+ * `config` holds the operator's rules; when it is empty or absent the built-in
+ * table is used, so a deployment that never opens the setting keeps the exact
+ * grouping it had before this became configurable.
  */
-export function groupIntoFamilies(groups: string[]): GroupFamily[] {
+export function groupIntoFamilies(
+  groups: string[],
+  config?: GroupFamilyConfig[]
+): GroupFamily[] {
+  const rules =
+    config && config.length > 0
+      ? config.map(ruleFromConfig)
+      : FAMILY_RULES
+
   const buckets = new Map<string, GroupFamily>()
 
-  for (const rule of FAMILY_RULES) {
+  for (const rule of rules) {
     buckets.set(rule.id, {
       id: rule.id,
       label: rule.label,
@@ -172,7 +213,7 @@ export function groupIntoFamilies(groups: string[]): GroupFamily[] {
 
   for (const group of groups) {
     const normalized = normalize(group)
-    const rule = FAMILY_RULES.find((candidate) => candidate.test(normalized))
+    const rule = rules.find((candidate) => candidate.test(normalized))
     const bucket = rule ? buckets.get(rule.id) : other
     bucket?.groups.push(group)
   }

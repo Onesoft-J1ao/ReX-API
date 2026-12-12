@@ -1,5 +1,14 @@
 {
   "translation": {
+    "Group Families": "Nhóm nhóm",
+    "Save group families": "Lưu nhóm",
+    "Each rule becomes one collapsible family in the group filter. A group joins the first rule whose prefix or contains term matches it, after lowercasing and dropping spaces, underscores and hyphens. Leave this empty to keep the built-in grouping.": "Mỗi quy tắc trở thành một nhóm có thể thu gọn trong bộ lọc nhóm. Tên nhóm được chuyển sang chữ thường và bỏ khoảng trắng, dấu gạch dưới, dấu gạch nối, sau đó vào quy tắc đầu tiên khớp tiền tố hoặc từ chứa. Để trống để giữ cách nhóm mặc định.",
+    "Each rule must be an object.": "Mỗi quy tắc phải là một đối tượng.",
+    "Each rule needs an id and a label.": "Mỗi quy tắc cần id và nhãn.",
+    "Each rule needs at least one prefix or contains term.": "Mỗi quy tắc cần ít nhất một tiền tố hoặc từ chứa.",
+    "Rule ids must be unique.": "ID quy tắc phải là duy nhất.",
+    "Family rules": "Quy tắc nhóm",
+    "Model square group families": "Nhóm nhóm trong chợ mô hình",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

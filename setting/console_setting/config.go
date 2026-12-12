@@ -67,6 +67,17 @@ type ConsoleSetting struct {
 	// interpret.
 	HideModelsWithoutEnabledChannel bool `json:"hide_models_without_enabled_channel"`
 
+	// GroupFamilies overrides how the model square folds its group list into
+	// families. It is a JSON array of {id,label,color,prefixes,contains} entries,
+	// matched in order against a normalised group name; anything unmatched falls
+	// into a trailing "other" bucket. Empty keeps the built-in rules, so an
+	// operator can leave it alone and still get a sensible grouping.
+	//
+	// This is configuration rather than code because the group names on a
+	// deployment are operator data: every rename or new vendor otherwise needed
+	// a rebuild and redeploy just to move one chip.
+	GroupFamilies string `json:"group_families"`
+
 	// UpstreamStatusUrl mirrors an upstream provider's public status page into
 	// the console, next to our own monitors. It holds a complete status page URL
 	// rather than a base URL plus slug because operators copy it straight out of
@@ -115,6 +126,7 @@ var defaultConsoleSetting = ConsoleSetting{
 	ModelSquareTablePageSize:        20,
 	ModelSquareVisibleGroups:        "[]",
 	GroupAccessRules:                "[]",
+	GroupFamilies:                   "[]",
 	HomepageStyle:                   "default",
 	HomepagePresetTitleMode:         "i18n",
 	HomepagePresetSLAEnabled:        true,
@@ -383,6 +395,9 @@ func ValidatePublicOption(key, value string) error {
 		if err != nil || parsed < 5 || parsed > 100 {
 			return fmt.Errorf("model square table page size must be between 5 and 100")
 		}
+	case "group_families":
+		_, err := NormalizeGroupFamilies(value)
+		return err
 	case "homepage_style":
 		return validateEnum(value, "default", "custom", "preset-1", "preset-2")
 	case "homepage_preset_title_mode":

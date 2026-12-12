@@ -91,6 +91,47 @@ describe('group families', () => {
     ])
   })
 
+  it('lets operator-configured rules replace the built-in grouping', () => {
+    const config = [
+      {
+        id: 'kimi',
+        label: 'Kimi',
+        color: '#0f172a',
+        prefixes: ['kimi'],
+      },
+      {
+        id: 'vectors',
+        label: 'Vectors',
+        color: '#0ea5e9',
+        prefixes: ['bge'],
+        contains: ['rerank'],
+      },
+    ]
+
+    // `Gemini` matches a built-in rule but not the configured ones, so it must
+    // land in 其他: a configured list replaces the built-ins rather than
+    // extending them.
+    const families = groupIntoFamilies(['Kimi免费', 'BGE免费', 'Gemini', 'xyz'], config)
+
+    expect(families.find((f) => f.id === 'kimi')?.groups).toEqual(['Kimi免费'])
+    expect(families.find((f) => f.id === 'vectors')?.groups).toEqual(['BGE免费'])
+    expect(families.find((f) => f.id === 'other')?.groups).toEqual([
+      'Gemini',
+      'xyz',
+    ])
+    // No built-in family leaks through when a config is supplied.
+    expect(families.find((f) => f.id === 'gemini')).toBeUndefined()
+  })
+
+  it('falls back to the built-in rules when no config is supplied', () => {
+    // Both calls must agree, and an empty array must behave like "unset".
+    const implicit = groupIntoFamilies(['Kimi免费', 'default'])
+    const empty = groupIntoFamilies(['Kimi免费', 'default'], [])
+
+    expect(empty).toEqual(implicit)
+    expect(implicit.find((f) => f.id === 'kimi')?.groups).toEqual(['Kimi免费'])
+  })
+
   it('formats ratios and vendor-shortened labels for the aligned list', () => {
     expect(formatRatio(0.04)).toBe('x0.04')
     expect(formatRatio(1)).toBe('x1')
