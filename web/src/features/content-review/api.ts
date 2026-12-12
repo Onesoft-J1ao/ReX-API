@@ -94,8 +94,27 @@ export async function deleteContentReview(id: number): Promise<void> {
   await api.delete(`/api/content-review/${id}`)
 }
 
-export async function cleanupContentReview(): Promise<{ deleted: number }> {
+/**
+ * Asks for a prune. The delete runs in the background now — one unbounded
+ * transaction is what took the gateway down — so this returns as soon as the job
+ * is accepted and the caller polls {@link contentCleanupProgress}.
+ */
+export async function cleanupContentReview(): Promise<{
+  started: boolean
+  pending: number
+}> {
   const res = await api.post('/api/content-review/cleanup')
+  return res.data.data
+}
+
+export type ContentCleanupProgress = {
+  running: boolean
+  deleted: number
+  total: number
+}
+
+export async function contentCleanupProgress(): Promise<ContentCleanupProgress> {
+  const res = await api.get('/api/content-review/cleanup/progress')
   return res.data.data
 }
 

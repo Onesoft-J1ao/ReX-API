@@ -2,6 +2,7 @@
   "translation": {
     "Group Families": "分組家族",
     "Group endpoints": "分組介面",
+    "Cleaning {{deleted}}/{{total}}": "正在清理 {{deleted}}/{{total}}",
     "Unknown endpoint type {{endpoint}}": "未知介面類型 {{endpoint}}",
     "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.": "列出每個分組真正支援的介面。沒有規則的分組保持完整介面列表，因此寫規則就是刻意收窄。chat 即 openai / chat-completions；response 即 openai-response。刪除規則即恢復完整列表。",
     "Endpoint rules": "介面規則",

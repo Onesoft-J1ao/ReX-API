@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -148,9 +149,85 @@ func GetLogContentsPage(startIdx, num int, usernameLike string, startTimestamp, 
 	return rows, total, err
 }
 
-// DeleteLogContentsBefore prunes rows older than the retention window so the
-// table stays small even with the switch left on.
-func DeleteLogContentsBefore(cutoff int64) (int64, error) {
-	result := LOG_DB.Where("created_at < ?", cutoff).Delete(&LogContent{})
-	return result.RowsAffected, result.Error
+// logContentDeleteBatch bounds one delete statement.
+//
+// A single `DELETE ... WHERE created_at < ?` over the whole history is what took
+// the gateway down: every row writes an undo record, and a row here carries up
+// to two mediumtext columns, so a few thousand of them hold the transaction open
+// long enough to fill the buffer pool and saturate the disk. Because the usage
+// logs and the user table live in the same database, that also starved login and
+// the relay path — the site looked dead, not slow.
+//
+// 200 rows is a few megabytes of undo at the observed average row size, which
+// InnoDB clears between statements instead of accumulating.
+const logContentDeleteBatch = 200
+
+// logContentDeletePause gives the storage layer room to breathe between batches.
+// Without it the loop still issues back-to-back deletes and keeps the I/O queue
+// full, which is exactly the condition that made the site unreachable.
+const logContentDeletePause = 50 * time.Millisecond
+
+// DeleteLogContentsBefore prunes rows older than the retention window in bounded
+// batches, calling progress with the running total after each one.
+//
+// `ctx` is what makes this cancellable: the caller can stop a long prune when
+// the admin navigates away, and the loop exits between batches rather than
+// mid-statement. A nil ctx runs to completion.
+func DeleteLogContentsBefore(ctx context.Context, cutoff int64, progress func(deleted int64)) (int64, error) {
+	var total int64
+	for {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return total, err
+			}
+		}
+
+		// Collect the ids first, then delete by primary key. `DELETE ... LIMIT`
+		// is not portable across the three supported databases, and selecting
+		// ids keeps every statement on the primary key so the cost of a batch
+		// does not depend on how much history is left.
+		var ids []int64
+		if err := LOG_DB.Model(&LogContent{}).
+			Where("created_at < ?", cutoff).
+			Order("id").
+			Limit(logContentDeleteBatch).
+			Pluck("id", &ids).Error; err != nil {
+			return total, err
+		}
+		if len(ids) == 0 {
+			return total, nil
+		}
+
+		result := LOG_DB.Where("id IN ?", ids).Delete(&LogContent{})
+		if result.Error != nil {
+			return total, result.Error
+		}
+		total += result.RowsAffected
+		if progress != nil {
+			progress(total)
+		}
+		// A batch that deleted nothing means the rows vanished underneath us;
+		// continuing would spin on the same ids forever.
+		if result.RowsAffected == 0 {
+			return total, nil
+		}
+
+		if ctx != nil {
+			select {
+			case <-ctx.Done():
+				return total, ctx.Err()
+			case <-time.After(logContentDeletePause):
+			}
+		} else {
+			time.Sleep(logContentDeletePause)
+		}
+	}
+}
+
+// CountLogContentsBefore reports how many rows a prune would remove, so the API
+// can show the size of the job before starting it.
+func CountLogContentsBefore(cutoff int64) (int64, error) {
+	var total int64
+	err := LOG_DB.Model(&LogContent{}).Where("created_at < ?", cutoff).Count(&total).Error
+	return total, err
 }

@@ -1,9 +1,11 @@
 package controller
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
@@ -158,17 +160,94 @@ func DeleteContentReview(c *gin.Context) {
 	common.ApiSuccess(c, nil)
 }
 
-// CleanupContentReview prunes rows past the retention window by hand.
+// contentCleanupState tracks the one prune this instance may be running.
+//
+// The old handler deleted the whole window inside the request. Clicking the
+// button twice therefore ran two unbounded deletes at once, and the console's
+// own retries stacked on top — which is how a moderation chore took the gateway
+// down. A second prune now reports the running one instead of starting another.
+var (
+	contentCleanupMu      sync.Mutex
+	contentCleanupRunning bool
+	contentCleanupDeleted int64
+	contentCleanupTotal   int64
+	contentCleanupCancel  context.CancelFunc
+)
+
+// CleanupContentReview prunes rows past the retention window in the background.
+//
+// It returns as soon as the job is accepted: the work is bounded per batch but
+// can still run for minutes on a large table, and holding an admin HTTP request
+// open for that long is what made the console look hung while the deletes were
+// still loading the database.
 func CleanupContentReview(c *gin.Context) {
 	seconds := operation_setting.ContentRetentionSeconds()
 	if seconds <= 0 {
 		common.ApiErrorMsg(c, "未配置保留天数，跳过清理")
 		return
 	}
-	affected, err := model.DeleteLogContentsBefore(time.Now().Unix() - seconds)
+	cutoff := time.Now().Unix() - seconds
+
+	pending, err := model.CountLogContentsBefore(cutoff)
 	if err != nil {
 		common.ApiError(c, err)
 		return
 	}
-	common.ApiSuccess(c, gin.H{"deleted": affected})
+
+	contentCleanupMu.Lock()
+	defer contentCleanupMu.Unlock()
+	if contentCleanupRunning {
+		c.JSON(http.StatusConflict, gin.H{
+			"success": false,
+			"message": "清理已在进行中",
+			"data": gin.H{
+				"deleted": contentCleanupDeleted,
+				"total":   contentCleanupTotal,
+			},
+		})
+		return
+	}
+
+	// 没有请求上下文的后台 ctx，但可以取消：管理员可以中途停下，退出点在校验
+	// 批与批之间，不会打断一条正在执行的 DELETE。
+	ctx, cancel := context.WithCancel(context.Background())
+	contentCleanupRunning = true
+	contentCleanupDeleted = 0
+	contentCleanupTotal = pending
+	contentCleanupCancel = cancel
+
+	go func() {
+		deleted, runErr := model.DeleteLogContentsBefore(ctx, cutoff, func(running int64) {
+			contentCleanupMu.Lock()
+			contentCleanupDeleted = running
+			contentCleanupMu.Unlock()
+		})
+		contentCleanupMu.Lock()
+		contentCleanupRunning = false
+		contentCleanupDeleted = deleted
+		contentCleanupCancel = nil
+		contentCleanupMu.Unlock()
+		cancel()
+		if runErr != nil {
+			common.SysError(fmt.Sprintf("content review cleanup stopped after %d rows: %v", deleted, runErr))
+			return
+		}
+		common.SysLog(fmt.Sprintf("content review cleanup removed %d rows", deleted))
+	}()
+
+	common.ApiSuccess(c, gin.H{
+		"started": true,
+		"pending": pending,
+	})
+}
+
+// GetContentCleanupProgress reports the running prune, or the last result.
+func GetContentCleanupProgress(c *gin.Context) {
+	contentCleanupMu.Lock()
+	defer contentCleanupMu.Unlock()
+	common.ApiSuccess(c, gin.H{
+		"running": contentCleanupRunning,
+		"deleted": contentCleanupDeleted,
+		"total":   contentCleanupTotal,
+	})
 }
