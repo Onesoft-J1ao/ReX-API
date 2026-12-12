@@ -18,17 +18,20 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 /**
- * Colour and slot of each line the diagram can carry. Slots count away from
- * the page content, so the line that turns into the first row is the nearest
- * one and no two lines ever cross.
+ * One colour per region, in the order the diagram descends.
+ *
+ * All six share `--slot: 0`: the rail is a single line down the gutter, and a
+ * per-region slot would shift it sideways at every section boundary. What
+ * changes between regions is the colour, which is how the diagram reads as one
+ * continuous line passing through the palette rather than six parallel stripes.
  */
 export const LINE_CLASSES = [
   '[--line:var(--p4-line-1)] [--slot:0]',
-  '[--line:var(--p4-line-2)] [--slot:1]',
-  '[--line:var(--p4-line-3)] [--slot:2]',
-  '[--line:var(--p4-line-4)] [--slot:3]',
-  '[--line:var(--p4-line-5)] [--slot:4]',
-  '[--line:var(--p4-line-6)] [--slot:5]',
+  '[--line:var(--p4-line-2)] [--slot:0]',
+  '[--line:var(--p4-line-3)] [--slot:0]',
+  '[--line:var(--p4-line-4)] [--slot:0]',
+  '[--line:var(--p4-line-5)] [--slot:0]',
+  '[--line:var(--p4-line-6)] [--slot:0]',
 ] as const
 
 /** Sections past this count are summed up in words instead of drawn. */
