@@ -80,6 +80,14 @@ const FAMILY_RULES: FamilyRule[] = [
     test: (n) => n.startsWith('grok'),
   },
   {
+    id: 'kimi',
+    label: 'Kimi',
+    color: '#0f172a',
+    // Only the `kimi` prefix: `K3.1限时免费` deliberately stays in the free
+    // family, where it sits beside the other time-limited free groups.
+    test: (n) => n.startsWith('kimi'),
+  },
+  {
     id: 'mimo',
     label: 'MiMo',
     color: '#ff6900',
@@ -102,7 +110,6 @@ const FAMILY_RULES: FamilyRule[] = [
       n.startsWith('selfdeploy') ||
       n.startsWith('qwen') ||
       n.startsWith('glm') ||
-      n.startsWith('kimi') ||
       n.startsWith('minimax'),
   },
   {
