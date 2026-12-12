@@ -573,6 +573,9 @@ func SetApiRouter(router *gin.Engine) {
 			contentReviewRoute.GET("/:id/download", controller.DownloadContentReviewDetail)
 			contentReviewRoute.DELETE("/:id", controller.DeleteContentReview)
 			contentReviewRoute.POST("/cleanup", controller.CleanupContentReview)
+			// The prune runs in the background now, so the console polls this
+			// instead of waiting on the delete itself.
+			contentReviewRoute.GET("/cleanup/progress", controller.GetContentCleanupProgress)
 		}
 
 		systemTaskRoute := apiRouter.Group("/system-task")

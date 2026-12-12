@@ -2,6 +2,7 @@
   "translation": {
     "Group Families": "Group Families",
     "Group endpoints": "Group endpoints",
+    "Cleaning {{deleted}}/{{total}}": "Cleaning {{deleted}}/{{total}}",
     "Unknown endpoint type {{endpoint}}": "Unknown endpoint type {{endpoint}}",
     "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.": "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.",
     "Endpoint rules": "Endpoint rules",

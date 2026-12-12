@@ -2,6 +2,7 @@
   "translation": {
     "Group Families": "Nhóm nhóm",
     "Group endpoints": "Endpoint của nhóm",
+    "Cleaning {{deleted}}/{{total}}": "Đang dọn {{deleted}}/{{total}}",
     "Unknown endpoint type {{endpoint}}": "Loại endpoint không rõ {{endpoint}}",
     "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.": "Liệt kê các endpoint mà nhóm thực sự hỗ trợ. Nhóm không có quy tắc giữ nguyên danh sách đầy đủ, nên thêm quy tắc là thu hẹp có chủ đích. chat là openai / chat-completions; response là openai-response. Xóa quy tắc sẽ khôi phục danh sách đầy đủ.",
     "Endpoint rules": "Quy tắc endpoint",

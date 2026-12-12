@@ -2,6 +2,7 @@
   "translation": {
     "Group Families": "グループファミリー",
     "Group endpoints": "グループエンドポイント",
+    "Cleaning {{deleted}}/{{total}}": "クリーンアップ中 {{deleted}}/{{total}}",
     "Unknown endpoint type {{endpoint}}": "不明なエンドポイントタイプ {{endpoint}}",
     "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.": "グループが実際に提供するエンドポイントを列挙します。ルールのないグループは完全なリストを維持するため、ルールの追加は意図的な制限です。chat は openai / chat-completions、response は openai-response です。ルールを削除すると完全なリストに戻ります。",
     "Endpoint rules": "エンドポイントルール",

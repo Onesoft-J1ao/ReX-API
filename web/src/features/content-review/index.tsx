@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, RefreshCw, Trash2 } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -44,6 +44,7 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import {
   contentReviewDownloadUrl,
   contentReviewExportUrl,
+  contentCleanupProgress,
   cleanupContentReview,
   deleteContentReview,
   getContentReviewDetail,
@@ -234,11 +235,47 @@ export function ContentReview() {
     },
   })
 
+  const [cleanupPending, setCleanupPending] = useState(0)
+
+  // The prune runs in the background, so the page polls progress instead of
+  // holding a request open for the whole delete. One unbounded DELETE was what
+  // took the gateway down, so this must never look like an instant operation.
+  const cleanupProgressQuery = useQuery({
+    queryKey: ['content-review', 'cleanup-progress'],
+    queryFn: async () => {
+      const res = await contentCleanupProgress()
+      return res
+    },
+    enabled: cleanupPending > 0,
+    refetchInterval: cleanupPending > 0 ? 1500 : false,
+  })
+
+  const cleanupRunning = cleanupProgressQuery.data?.running ?? false
+  const cleanupDeleted = cleanupProgressQuery.data?.deleted ?? 0
+
+  useEffect(() => {
+    if (cleanupPending > 0 && cleanupProgressQuery.data && !cleanupRunning) {
+      toast.success(
+        t('Cleaned {{count}} records', { count: cleanupDeleted })
+      )
+      queryClient.invalidateQueries({ queryKey: ['content-review'] })
+      setCleanupPending(0)
+    }
+  }, [
+    cleanupPending,
+    cleanupDeleted,
+    cleanupProgressQuery.data,
+    cleanupRunning,
+    queryClient,
+    t,
+  ])
+
   const cleanupMutation = useMutation({
     mutationFn: () => cleanupContentReview(),
     onSuccess: (result) => {
-      toast.success(t('Cleaned {{count}} records', { count: result.deleted }))
-      queryClient.invalidateQueries({ queryKey: ['content-review'] })
+      // A running prune answers with its own progress instead of starting a
+      // second one; either way the page waits for the poll to finish.
+      setCleanupPending(result.pending || 1)
       setConfirmCleanup(false)
     },
     onError: (error) => handleServerError(error),
@@ -285,9 +322,17 @@ export function ContentReview() {
           variant='outline'
           size='sm'
           onClick={() => setConfirmCleanup(true)}
+          disabled={cleanupRunning || cleanupPending > 0}
         >
-          <RefreshCw className='size-4' />
-          {t('Clean up')}
+          <RefreshCw
+            className={`size-4 ${cleanupRunning ? 'animate-spin' : ''}`}
+          />
+          {cleanupRunning
+            ? t('Cleaning {{deleted}}/{{total}}', {
+                deleted: cleanupDeleted,
+                total: cleanupProgressQuery.data?.total ?? 0,
+              })
+            : t('Clean up')}
         </Button>
       </SectionPageLayout.Actions>
       <SectionPageLayout.Content>

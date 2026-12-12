@@ -2,6 +2,7 @@
   "translation": {
     "Group Families": "Семейства групп",
     "Group endpoints": "Эндпоинты группы",
+    "Cleaning {{deleted}}/{{total}}": "Очистка {{deleted}}/{{total}}",
     "Unknown endpoint type {{endpoint}}": "Неизвестный тип эндпоинта {{endpoint}}",
     "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.": "Перечисляет эндпоинты, которые группа реально обслуживает. Группа без правила сохраняет полный список, поэтому правило — намеренное сужение. chat это openai / chat-completions; response это openai-response. Удаление правила возвращает полный список.",
     "Endpoint rules": "Правила эндпоинтов",

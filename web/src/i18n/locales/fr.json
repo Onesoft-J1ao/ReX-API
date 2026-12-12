@@ -2,6 +2,7 @@
   "translation": {
     "Group Families": "Familles de groupes",
     "Group endpoints": "Points de terminaison de groupe",
+    "Cleaning {{deleted}}/{{total}}": "Nettoyage {{deleted}}/{{total}}",
     "Unknown endpoint type {{endpoint}}": "Type de point de terminaison inconnu {{endpoint}}",
     "List the endpoints a group really serves. A group without a rule keeps its full endpoint list, so a rule is a deliberate narrowing. Chat is openai, chat-completions; response is openai-response. Removing a rule restores the full list.": "Liste les points de terminaison qu'un groupe dessert réellement. Un groupe sans règle conserve sa liste complète, donc une règle est une restriction délibérée. Chat correspond à openai / chat-completions ; response à openai-response. Supprimer une règle restaure la liste complète.",
     "Endpoint rules": "Règles de points de terminaison",
