@@ -80,16 +80,11 @@ const FAMILY_RULES: FamilyRule[] = [
     test: (n) => n.startsWith('grok'),
   },
   {
-    id: 'mimo',
-    label: 'MiMo',
-    color: '#ff6900',
-    test: (n) => n.startsWith('mimo'),
-  },
-  {
     id: 'embedding',
     label: '向量 / 重排',
     color: '#0ea5e9',
-    test: (n) => n.startsWith('bge') || n.includes('embedding') || n.includes('rerank'),
+    test: (n) =>
+      n.startsWith('bge') || n.includes('embedding') || n.includes('rerank'),
   },
   {
     id: 'domestic',

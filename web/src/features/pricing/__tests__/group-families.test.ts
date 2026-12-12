@@ -57,22 +57,24 @@ describe('group families', () => {
     ])
   })
 
-  it('gives MiMo and the embedding/rerank groups their own families', () => {
+  it('keeps the embedding groups in their own family and leaves MiMo to 其他', () => {
     const families = groupIntoFamilies([
-      'MiMo免费',
       'BGE免费',
+      'MiMo免费',
       'minimax',
       'default',
     ])
 
-    expect(families.find((family) => family.id === 'mimo')?.groups).toEqual([
+    expect(families.find((family) => family.id === 'embedding')?.groups).toEqual(
+      ['BGE免费']
+    )
+    // MiMo has no rule of its own, so it falls to the trailing bucket rather
+    // than claiming a family of one.
+    expect(families.find((family) => family.id === 'other')?.groups).toEqual([
       'MiMo免费',
     ])
-    expect(families.find((family) => family.id === 'embedding')?.groups).toEqual([
-      'BGE免费',
-    ])
     // A plain vendor-prefixed group still lands in the domestic family, so the
-    // new rules did not widen past their own prefixes.
+    // embedding rule did not widen past its own prefixes.
     expect(families.find((family) => family.id === 'domestic')?.groups).toEqual([
       'minimax',
     ])
