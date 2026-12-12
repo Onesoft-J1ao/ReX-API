@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useInView } from 'motion/react'
-import { type ReactNode, useRef } from 'react'
+import { type CSSProperties, type ReactNode, useRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -56,7 +56,7 @@ export function LineSection(props: LineSectionProps) {
     <div
       ref={ref}
       data-shown={shown}
-      style={{ '--p4-row': props.index } as React.CSSProperties}
+      style={{ '--p4-row': props.index } as CSSProperties}
       className={cn('relative', props.className)}
     >
       {/* The lines that have not reached their own section yet keep falling. */}

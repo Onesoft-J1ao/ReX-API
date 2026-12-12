@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -39,12 +39,21 @@ import { ARRIVAL_MS, MAX_LINES } from './lines'
  * any of them up; the array is the single place that decides both order and
  * how many lines leave the endpoint.
  */
-const SECTIONS = [
+type SectionEntry = {
+  id: string
+  /** Takes the auth state so `CTA` can branch without a second table. */
+  render: (isAuthenticated: boolean) => ReactNode
+}
+
+const SECTIONS: SectionEntry[] = [
   { id: 'stats', render: () => <Stats /> },
   { id: 'features', render: () => <Features /> },
   { id: 'how-it-works', render: () => <HowItWorks /> },
-  { id: 'cta', render: (isAuthenticated: boolean) => <CTA isAuthenticated={isAuthenticated} /> },
-] as const
+  {
+    id: 'cta',
+    render: (isAuthenticated) => <CTA isAuthenticated={isAuthenticated} />,
+  },
+]
 
 /**
  * The homepage as one continuous line diagram: this deployment's own hero
@@ -110,9 +119,7 @@ export function PresetFour() {
           <div className='mx-auto max-w-7xl px-4 md:px-6'>
             {SECTIONS.slice(0, lineCount).map((section, index) => (
               <LineSection key={section.id} index={index} lineCount={lineCount}>
-                {section.id === 'cta'
-                  ? section.render(isAuthenticated)
-                  : section.render()}
+                {section.render(isAuthenticated)}
               </LineSection>
             ))}
           </div>
