@@ -78,6 +78,19 @@ describe('group families', () => {
     ])
   })
 
+  it('gives Kimi its own family without pulling K3.1 out of the free family', () => {
+    const families = groupIntoFamilies(['Kimi免费', 'K3.1限时免费', 'default'])
+
+    expect(families.find((family) => family.id === 'kimi')?.groups).toEqual([
+      'Kimi免费',
+    ])
+    // K3.1 is a time-limited free group, so it belongs with the other free
+    // groups rather than under Kimi.
+    expect(families.find((family) => family.id === 'free')?.groups).toEqual([
+      'K3.1限时免费',
+    ])
+  })
+
   it('formats ratios and vendor-shortened labels for the aligned list', () => {
     expect(formatRatio(0.04)).toBe('x0.04')
     expect(formatRatio(1)).toBe('x1')
