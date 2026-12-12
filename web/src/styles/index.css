@@ -983,14 +983,18 @@ For commercial licensing, please contact support@quantumnous.com
  * that moves is a transform or an opacity, so it animates on the compositor
  * alone and stays smooth on slow devices. */
 .preset-four {
-  /* Neighbors are far apart in hue, so the bundle reads as separate lines and
+  /* This page paints its own dark surface (`#050607`) whatever the theme is, so
+   * the lines take the brighter set here; the `.dark` block below repeats it for
+   * a page whose surface is themed rather than fixed.
+   *
+   * Neighbors are far apart in hue, so the bundle reads as separate lines and
    * not as a spectrum. */
-  --p4-line-1: oklch(0.62 0.2 27);
-  --p4-line-2: oklch(0.57 0.18 262);
-  --p4-line-3: oklch(0.72 0.15 72);
-  --p4-line-4: oklch(0.63 0.16 152);
-  --p4-line-5: oklch(0.57 0.2 312);
-  --p4-line-6: oklch(0.64 0.12 208);
+  --p4-line-1: oklch(0.7 0.18 27);
+  --p4-line-2: oklch(0.69 0.15 262);
+  --p4-line-3: oklch(0.8 0.14 78);
+  --p4-line-4: oklch(0.74 0.16 152);
+  --p4-line-5: oklch(0.7 0.17 312);
+  --p4-line-6: oklch(0.76 0.11 208);
   /* Thickness of a line, distance between neighbors, radius of a turn. */
   --p4-track: 2px;
   --p4-pitch: 5px;

@@ -25,12 +25,12 @@ import { LINE_CLASSES, TRACK_CLASS } from './lines'
 
 type LineSectionProps = {
   /**
-   * This section's place in the diagram, counted from the first section the
-   * lines enter. It sets how long the line has left to travel and which line
-   * turns out of the margin here, so sections must keep their order.
+   * This region's place in the diagram, counted from the first region the lines
+   * enter. It decides which line turns in here, how deep its rail sits, and how
+   * far the waiting bundle has drifted by now.
    */
   index: number
-  /** How many sections the diagram carries in total. */
+  /** How many regions the diagram carries in total. */
   lineCount: number
   /** Pulled from the section's own contents so the row keeps its rhythm. */
   className?: string
@@ -38,29 +38,49 @@ type LineSectionProps = {
 }
 
 /**
- * One row of the running diagram: the lines still on their way down pass by in
- * the margin, and this section's own line turns out of the margin, runs along
- * the row and ends in a mark.
+ * One region of the running diagram.
  *
- * The row reports when it has opened so the next row can start its turn; that
- * is what makes the bundle arrive section by section instead of all at once.
+ * The bundle keeps falling in the page gutter and fans outward as it descends,
+ * and this region's own line peels out of it: it turns into the row, runs the
+ * full width of the region as a band of colour, and drops a short stub at the
+ * far end. That band is what makes the diagram read as reaching every region
+ * rather than stopping at the first — the deeper the page, the further out the
+ * waiting lines have drifted, so the whole column of content is enclosed by the
+ * time the last line turns in.
  */
 export function LineSection(props: LineSectionProps) {
   const ref = useRef<HTMLDivElement>(null)
-  // `margin` rather than `amount`: a tall section may never fit the viewport,
-  // and waiting for it to would leave its line stuck at the margin forever.
+  // `margin` rather than `amount`: preset 2's regions are taller than a phone
+  // viewport, and waiting for a full height would leave their lines stuck in the
+  // gutter forever.
   const shown = useInView(ref, { margin: '0px 0px -15% 0px', once: true })
   const isLast = props.index >= props.lineCount - 1
+  // Every waiting line drifts further out as the page descends, which is what
+  // spreads the bundle across the width instead of keeping it in one column.
+  const drift = props.index * 10
 
   return (
     <div
       ref={ref}
       data-shown={shown}
-      style={{ '--p4-row': props.index } as CSSProperties}
-      className={cn('relative', props.className)}
+      style={
+        {
+          '--p4-row': props.index,
+          '--p4-drift': `${drift}px`,
+          // Each region's band sits a little deeper than the one above it, so
+          // the lines distribute down the page as well as across it.
+          '--p4-band': `calc(var(--p4-rail) + ${props.index * 7}px)`,
+        } as CSSProperties
+      }
+      className={cn(
+        // The gutter belongs to the line track; a region's own px-5 sm:px-8
+        // already keeps its content clear of it.
+        'relative',
+        props.className
+      )}
     >
-      {/* The lines that have not reached their own section yet keep falling. */}
-      {LINE_CLASSES.slice(props.index + 1, props.lineCount).map((line) => (
+      {/* The bundle that has not reached its own region yet, drifting outward. */}
+      {LINE_CLASSES.slice(props.index + 1, props.lineCount).map((line, offset) => (
         <span
           key={line}
           aria-hidden='true'
@@ -69,42 +89,55 @@ export function LineSection(props: LineSectionProps) {
             line,
             'p4-pass top-0 bottom-0 -z-10 hidden md:block'
           )}
+          style={{
+            transform: `translateX(calc(${offset + 1} * ${drift}px))`,
+          }}
         />
       ))}
 
-      {/* This section's line: down the margin, a turn, then along the row. */}
+      {/* This region's line turning out of the bundle... */}
       <span
         aria-hidden='true'
-        className='p4-bend absolute top-0 left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch))] hidden h-[calc(var(--p4-rail)_+_var(--p4-track))] w-(--p4-turn) overflow-hidden md:block'
+        className='p4-bend absolute top-0 left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_+_var(--p4-drift))] hidden h-[calc(var(--p4-band)_+_var(--p4-track))] w-(--p4-turn) overflow-hidden md:block'
       >
         <span className='p4-bend-line absolute inset-0 rounded-bl-[var(--p4-turn)] border-b-[length:var(--p4-track)] border-l-[length:var(--p4-track)] border-[color:var(--line)]' />
       </span>
+
+      {/* ...and running the full width of the region once it is in. */}
       <span
         aria-hidden='true'
         className={cn(
-          'p4-rail absolute top-(--p4-rail) right-0 left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_+_var(--p4-turn))] hidden h-(--p4-track) bg-(--line) md:block',
+          'p4-rail absolute top-(--p4-band) left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_+_var(--p4-drift)_+_var(--p4-turn))] hidden h-(--p4-track) bg-(--line) md:block',
           LINE_CLASSES[props.index]
         )}
-      />
-      <span
-        aria-hidden='true'
-        className={cn(
-          'p4-end absolute top-[calc(var(--p4-rail)_-_4px)] right-0 hidden h-[calc(var(--p4-track)_+_8px)] w-(--p4-track) bg-(--line) md:block',
-          LINE_CLASSES[props.index]
-        )}
+        style={{ right: `calc(var(--p4-turn) * ${props.index + 1})` }}
       />
 
-      {/* The last line stops here instead of running to the page edge. */}
-      {isLast && (
+      {/* A short drop at the far end, so the band reads as framing the region
+          rather than as a rule drawn through it. */}
+      <span
+        aria-hidden='true'
+        className={cn(
+          'p4-end absolute top-(--p4-band) hidden h-6 w-(--p4-track) bg-(--line) md:block',
+          LINE_CLASSES[props.index]
+        )}
+        style={{ right: `calc(var(--p4-turn) * ${props.index + 1})` }}
+      />
+
+      {/* The last region closes the diagram instead of dropping again. */}
+      {isLast ? (
         <span
           aria-hidden='true'
           className={cn(
-            'p4-end absolute top-[calc(var(--p4-rail)_+_var(--p4-track)_+_6px)] left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_-_6px)] hidden size-3 border-2 bg-background md:block',
+            'p4-end absolute top-[calc(var(--p4-band)_-_4px)] hidden size-[calc(var(--p4-track)_+_8px)] border-2 bg-[#050607] md:block',
             LINE_CLASSES[props.index]
           )}
-          style={{ borderColor: 'var(--line)' }}
+          style={{
+            borderColor: 'var(--line)',
+            right: `calc(var(--p4-turn) * ${props.index + 1} + var(--p4-track))`,
+          }}
         />
-      )}
+      ) : null}
 
       {props.children}
     </div>
