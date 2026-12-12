@@ -101,7 +101,7 @@ export function PresetFour() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div data-script={script} className='preset-four font-public-sans'>
+      <div data-script={script} className='preset-four'>
         <main>
           <PresetFourHero
             titleMode={homepage.presetTitleMode}

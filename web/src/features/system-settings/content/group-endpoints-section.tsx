@@ -20,7 +20,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, type TFunction } from 'react-i18next'
 import * as z from 'zod'
 
 import { JsonCodeEditor } from '@/components/json-code-editor'
@@ -88,7 +88,7 @@ const KNOWN_ENDPOINTS = [
  */
 function endpointsIssue(
   parsed: unknown,
-  t: (key: string) => string
+  t: TFunction
 ): string | undefined {
   if (!Array.isArray(parsed)) {
     return t('Expected a JSON array.')
@@ -132,7 +132,7 @@ function endpointsIssue(
   return undefined
 }
 
-const createGroupEndpointsSchema = (t: (key: string) => string) =>
+const createGroupEndpointsSchema = (t: TFunction) =>
   z.object({
     json: z.string().superRefine((value, ctx) => {
       const trimmed = value.trim()

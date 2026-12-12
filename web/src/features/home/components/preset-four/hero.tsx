@@ -43,7 +43,7 @@ const TITLE_LEAD = 'One endpoint.'
 const TITLE_ACCENT = 'Every frontier model.'
 // CJK has no capitals to space out and reads poorly at this size in mono.
 const LABEL_CLASS =
-  'text-muted-foreground in-data-[script=cjk]:font-public-sans font-mono text-[11px] tracking-[0.18em] uppercase in-data-[script=cjk]:text-xs in-data-[script=cjk]:tracking-[0.14em]'
+  'text-muted-foreground in-data-[script=cjk]:font-sans font-mono text-[11px] tracking-[0.18em] uppercase in-data-[script=cjk]:text-xs in-data-[script=cjk]:tracking-[0.14em]'
 // The endpoint is drawn as a station that spans every line leaving it.
 const DOCK_SPANS = [
   '[--lines:1]',
