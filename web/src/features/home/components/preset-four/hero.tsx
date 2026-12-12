@@ -99,6 +99,12 @@ export function PresetFourHero(props: PresetFourHeroProps) {
             />
           ))}
           <span className='p4-pop border-white/70 bg-[#050607] absolute top-0 right-[calc(100%_-_var(--p4-x)_-_var(--p4-track)_-_5px)] h-[calc(var(--p4-track)_+_10px)] w-[calc((var(--lines)_-_1)_*_var(--p4-pitch)_+_var(--p4-track)_+_10px)] -translate-y-1/2 rounded-full border-2 transition-[width] duration-500 ease-out [--p4-delay:0.8s]' />
+          {/* The fan starts here: a faint echo of the bundle's spread run out to
+              the page margin, so the widening below has a visible origin. */}
+          <span
+            aria-hidden='true'
+            className='p4-pop absolute top-0 h-px w-[calc(100vw_-_var(--p4-gutter))] translate-y-0 bg-[linear-gradient(to_right,var(--p4-line-1),var(--p4-line-3)_35%,var(--p4-line-5)_70%,transparent)] opacity-25 [--p4-delay:0.9s]'
+          />
         </div>
 
         <div className='col-start-2 row-start-1'>
