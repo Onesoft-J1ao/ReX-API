@@ -50,6 +50,7 @@ const defaultContentSettings: ContentSettings = {
   'console_setting.hide_models_without_enabled_channel': true,
   'console_setting.rankings_user_view_visible': false,
   'console_setting.group_families': '[]',
+  'console_setting.group_endpoints': '[]',
   DataExportEnabled: false,
   DataExportDefaultTime: 'hour',
   DataExportInterval: 5,

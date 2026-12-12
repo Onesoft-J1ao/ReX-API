@@ -29,6 +29,7 @@ import { DrawingSettingsSection } from './drawing-settings-section'
 import { FAQSection } from './faq-section'
 import { ModelSquareSection } from './model-square-section'
 import { GroupFamiliesSection } from './group-families-section'
+import { GroupEndpointsSection } from './group-endpoints-section'
 import { RankingsSection } from './rankings-section'
 import { StatusCheckSection } from './status-check-section'
 import { SupportSection } from './support-section'
@@ -153,6 +154,15 @@ const CONTENT_SECTIONS = [
     build: (settings: ContentSettings) => (
       <RankingsSection
         userViewVisible={settings['console_setting.rankings_user_view_visible']}
+      />
+    ),
+  },
+  {
+    id: 'group-endpoints',
+    titleKey: 'Group endpoints',
+    build: (settings: ContentSettings) => (
+      <GroupEndpointsSection
+        value={String(settings['console_setting.group_endpoints'] ?? '[]')}
       />
     ),
   },

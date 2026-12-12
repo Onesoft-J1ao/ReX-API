@@ -78,6 +78,16 @@ type ConsoleSetting struct {
 	// a rebuild and redeploy just to move one chip.
 	GroupFamilies string `json:"group_families"`
 
+	// GroupEndpoints narrows the protocols each group serves, as a JSON array of
+	// {group,endpoints}. Empty means every group keeps its full endpoint list,
+	// which is how every deployment behaved before this setting existed.
+	//
+	// A group is not always able to serve everything its channels can: an
+	// upstream may take /v1/chat/completions while rejecting /v1/responses. The
+	// gateway used to advertise whatever the channel type implied, so the model
+	// square offered an endpoint the group could not take.
+	GroupEndpoints string `json:"group_endpoints"`
+
 	// UpstreamStatusUrl mirrors an upstream provider's public status page into
 	// the console, next to our own monitors. It holds a complete status page URL
 	// rather than a base URL plus slug because operators copy it straight out of
@@ -127,6 +137,7 @@ var defaultConsoleSetting = ConsoleSetting{
 	ModelSquareVisibleGroups:        "[]",
 	GroupAccessRules:                "[]",
 	GroupFamilies:                   "[]",
+	GroupEndpoints:                  "[]",
 	HomepageStyle:                   "default",
 	HomepagePresetTitleMode:         "i18n",
 	HomepagePresetSLAEnabled:        true,
@@ -398,8 +409,11 @@ func ValidatePublicOption(key, value string) error {
 	case "group_families":
 		_, err := NormalizeGroupFamilies(value)
 		return err
+	case "group_endpoints":
+		_, err := NormalizeGroupEndpointRules(value)
+		return err
 	case "homepage_style":
-		return validateEnum(value, "default", "custom", "preset-1", "preset-2")
+		return validateEnum(value, "default", "custom", "preset-1", "preset-2", "preset-3")
 	case "homepage_preset_title_mode":
 		return validateEnum(value, "i18n", "english")
 	case "homepage_preset_sla_text":

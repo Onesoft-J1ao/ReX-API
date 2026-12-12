@@ -19,6 +19,7 @@ import (
 	relayconstant "github.com/QuantumNous/new-api/relay/constant"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/setting/console_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 
 	"github.com/gin-gonic/gin"
@@ -119,6 +120,15 @@ func Distribute() func(c *gin.Context) {
 			}
 		}
 		common.SetContextKey(c, constant.ContextKeyRequestStartTime, time.Now())
+		// The pricing page already narrows what this group advertises; this is
+		// the same rule on the request path, so a visitor cannot reach an
+		// endpoint through the public API that the square did not offer them.
+		if usingGroup := common.GetContextKeyString(c, constant.ContextKeyUsingGroup); usingGroup != "" {
+			enforceGroupEndpoint(c, usingGroup)
+			if c.IsAborted() {
+				return
+			}
+		}
 		SetupContextForSelectedChannel(c, channel, modelRequest.Model)
 		if shouldSelectChannel {
 			common.SetContextKey(c, constant.ContextKeySelectedModel, selectedModel)
@@ -365,6 +375,64 @@ func getJSONStringValue(result gjson.Result, field string) (string, error) {
 		return "", fmt.Errorf("field %s must be a string", field)
 	}
 	return result.String(), nil
+}
+
+// requestPathEndpointType resolves which protocol the request path speaks, or
+// "" for a path that is not a protocol of its own (model listing, task status
+// queries and so on). Only the canonical /v1 paths decide: the playground
+// prefix maps onto them, so one table covers both.
+func requestPathEndpointType(path string) constant.EndpointType {
+	path = relayconstant.CanonicalRelayPath(path)
+	switch {
+	case strings.HasPrefix(path, "/v1/chat/completions"), strings.HasPrefix(path, "/v1/completions"):
+		return constant.EndpointTypeOpenAI
+	case strings.HasPrefix(path, "/v1/responses"):
+		// The compact and alpha-search variants share the endpoint family;
+		// narrowing targets the family, not the packaging.
+		return constant.EndpointTypeOpenAIResponse
+	case strings.HasPrefix(path, "/v1/messages"):
+		return constant.EndpointTypeAnthropic
+	case strings.Contains(path, ":generateContent"), strings.Contains(path, ":streamGenerateContent"):
+		return constant.EndpointTypeGemini
+	case strings.HasPrefix(path, "/v1/embeddings"), strings.HasSuffix(path, "embeddings"):
+		return constant.EndpointTypeEmbeddings
+	case strings.HasPrefix(path, "/v1/rerank"), strings.Contains(path, "/rerank"):
+		return constant.EndpointTypeJinaRerank
+	case strings.HasPrefix(path, "/v1/images"):
+		return constant.EndpointTypeImageGeneration
+	case strings.HasPrefix(path, "/v1/videos"), strings.Contains(path, "/v1/video/"):
+		return constant.EndpointTypeOpenAIVideo
+	case strings.HasPrefix(path, "/v1/3d"):
+		return constant.EndpointType3D
+	case strings.HasPrefix(path, "/v1/systemone"):
+		return constant.EndpointTypeSystemOne
+	}
+	return ""
+}
+
+// enforceGroupEndpoint rejects the request when the operator narrowed this
+// group's protocols and the request speaks one it does not serve. Groups
+// without a rule allow everything, so the check is a no-op until an operator
+// writes a rule for that group.
+func enforceGroupEndpoint(c *gin.Context, group string) {
+	if group == "" {
+		return
+	}
+	endpoint := requestPathEndpointType(c.Request.URL.Path)
+	if endpoint == "" {
+		return
+	}
+	if console_setting.GroupEndpointAllowed(group, endpoint) {
+		return
+	}
+	abortWithOpenAiMessage(
+		c,
+		http.StatusForbidden,
+		i18n.T(c, i18n.MsgDistributorGroupEndpointDenied, map[string]any{
+			"Group":    group,
+			"Endpoint": string(endpoint),
+		}),
+	)
 }
 
 func getModelRequest(c *gin.Context) (*ModelRequest, bool, error) {

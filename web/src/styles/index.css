@@ -975,3 +975,240 @@ For commercial licensing, please contact support@quantumnous.com
     animation: none !important;
   }
 }
+
+/* ── Homepage preset 4 ──
+ * A line diagram that starts at our own hero and keeps running: the request
+ * comes down the margin into the endpoint, then one line per section sets off
+ * and turns into that section's own row, all the way down the page. Everything
+ * that moves is a transform or an opacity, so it animates on the compositor
+ * alone and stays smooth on slow devices. */
+.preset-four {
+  /* Neighbors are far apart in hue, so the bundle reads as separate lines and
+   * not as a spectrum. */
+  --p4-line-1: oklch(0.62 0.2 27);
+  --p4-line-2: oklch(0.57 0.18 262);
+  --p4-line-3: oklch(0.72 0.15 72);
+  --p4-line-4: oklch(0.63 0.16 152);
+  --p4-line-5: oklch(0.57 0.2 312);
+  --p4-line-6: oklch(0.64 0.12 208);
+  /* Thickness of a line, distance between neighbors, radius of a turn. */
+  --p4-track: 2px;
+  --p4-pitch: 5px;
+  --p4-turn: 8px;
+  /* Width of the margin the lines run in, and where the first one sits. */
+  --p4-gutter: 2.75rem;
+  --p4-x: calc(var(--p4-gutter) - var(--p4-turn) - var(--p4-track) - 6px);
+  /* How far below the top of its row a line runs along its stops: under the
+   * row's heading, through the middle of the stops. Counted in the theme's
+   * spacing unit so it holds at every theme scale. */
+  --p4-rail: calc(var(--spacing) * 9 + 4px);
+  /* How long a line takes to run from the endpoint to a section, to set off
+   * after its nearer neighbor, to pass a row and to come down a turn. A row
+   * takes about as long as the line needs to cover it at the speed it reaches
+   * the section with, so no line slows at the seam. */
+  --p4-depart: 0.8s;
+  --p4-stagger: 60ms;
+  --p4-row-time: 200ms;
+  --p4-bend-time: 80ms;
+}
+
+@media (min-width: 48rem) {
+  .preset-four {
+    --p4-track: 4px;
+    --p4-pitch: 12px;
+    --p4-turn: 16px;
+    --p4-gutter: 6rem;
+  }
+}
+
+.dark .preset-four {
+  --p4-line-1: oklch(0.7 0.18 27);
+  --p4-line-2: oklch(0.69 0.15 262);
+  --p4-line-3: oklch(0.8 0.14 78);
+  --p4-line-4: oklch(0.74 0.16 152);
+  --p4-line-5: oklch(0.7 0.17 312);
+  --p4-line-6: oklch(0.76 0.11 208);
+}
+
+@keyframes p4-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+@keyframes p4-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes p4-draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes p4-pulse {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 25%, 0);
+  }
+}
+
+/* Entrance of the hero, in the order the request travels. Each element sets
+ * its own place in the sequence through --p4-delay. */
+.p4-rise {
+  animation: p4-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--p4-delay, 0s) both;
+}
+
+.p4-pop {
+  animation: p4-pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--p4-delay, 0s)
+    both;
+}
+
+/* The request on its way down to the endpoint. */
+.p4-draw-down {
+  transform-origin: top;
+  animation: p4-draw-down 0.8s cubic-bezier(0.65, 0, 0.35, 1)
+    var(--p4-delay, 0s) both;
+}
+
+/* Lines leave the endpoint one after another, nearest first, and gather speed
+ * on the way down so they run on into the sections without a pause. */
+.p4-depart {
+  transform-origin: top;
+  animation: p4-draw-down var(--p4-depart) cubic-bezier(0.4, 0, 1, 1)
+    calc(var(--slot, 0) * var(--p4-stagger)) both;
+}
+
+/* On the page a line keeps that speed, a row at a time, until it turns into
+ * its own section. */
+.p4-pass,
+.p4-bend,
+.p4-bend-line {
+  --p4-reach: calc(
+    var(--p4-depart) + var(--slot, 0) * var(--p4-stagger) + var(--p4-row, 0) *
+      var(--p4-row-time)
+  );
+}
+
+.p4-pass {
+  transform-origin: top;
+  animation: p4-draw-down var(--p4-row-time) linear var(--p4-reach) both;
+}
+
+/* A turn is uncovered from the top instead of stretched, so its curve keeps its
+ * shape: the window slides down over the turn while the turn holds. The extra
+ * pixel keeps a turn that sits between pixels from showing at the window's
+ * edge before it is reached. */
+.p4-bend {
+  animation: p4-bend var(--p4-bend-time) linear var(--p4-reach) both;
+}
+
+.p4-bend-line {
+  animation: p4-bend-line var(--p4-bend-time) linear var(--p4-reach) both;
+}
+
+@keyframes p4-bend {
+  from {
+    transform: translate3d(0, calc(-100% - 1px), 0);
+  }
+}
+
+@keyframes p4-bend-line {
+  from {
+    transform: translate3d(0, calc(100% + 1px), 0);
+  }
+}
+
+/* A request on its way to the endpoint. Held while the hero is off screen. */
+.p4-pulse {
+  animation: p4-pulse 3.6s cubic-bezier(0.45, 0, 0.55, 1) 1.8s infinite both;
+}
+
+[data-live='false'] .p4-pulse {
+  animation-play-state: paused;
+}
+
+/* A line of a section draws itself out of its turn, already moving as it leaves
+ * it, then its stops follow one after another. */
+.p4-rail {
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.4, 0.4, 0.6, 1);
+}
+
+.p4-title {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.p4-stop {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(0.2s + var(--p4-stop, 0) * 70ms);
+}
+
+/* The line's end mark shows up as the line reaches it. */
+.p4-end {
+  transition: opacity 0.3s ease 0.75s;
+}
+
+.p4-stop:nth-child(2) {
+  --p4-stop: 1;
+}
+.p4-stop:nth-child(3) {
+  --p4-stop: 2;
+}
+.p4-stop:nth-child(4) {
+  --p4-stop: 3;
+}
+.p4-stop:nth-child(5) {
+  --p4-stop: 4;
+}
+.p4-stop:nth-child(n + 6) {
+  --p4-stop: 5;
+}
+
+[data-shown='false'] > .p4-rail {
+  transform: scaleX(0);
+}
+
+[data-shown='false'] .p4-stop,
+[data-shown='false'] > .p4-title {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+}
+
+[data-shown='false'] > .p4-end {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p4-rise,
+  .p4-pop,
+  .p4-draw-down,
+  .p4-depart,
+  .p4-pass,
+  .p4-bend,
+  .p4-bend-line {
+    animation: none !important;
+  }
+  .p4-pulse {
+    display: none;
+    animation: none !important;
+  }
+  .p4-rail,
+  .p4-stop,
+  .p4-title,
+  .p4-end {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
