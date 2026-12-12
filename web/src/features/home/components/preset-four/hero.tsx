@@ -74,7 +74,7 @@ export function PresetFourHero(props: PresetFourHeroProps) {
       <div
         ref={ref}
         data-live={live}
-        className='grid grid-cols-[var(--p4-gutter)_minmax(0,1fr)] grid-rows-[auto_calc(var(--p4-dock)_*_2)_auto] [--p4-dock:2rem] md:[--p4-dock:3rem]'
+        className='grid min-w-0 grid-cols-[var(--p4-gutter)_minmax(0,1fr)] grid-rows-[auto_calc(var(--p4-dock)_*_2)_auto] [--p4-dock:2rem] md:[--p4-dock:3rem]'
       >
         <div
           aria-hidden='true'
@@ -99,12 +99,7 @@ export function PresetFourHero(props: PresetFourHeroProps) {
             />
           ))}
           <span className='p4-pop border-white/70 bg-[#050607] absolute top-0 right-[calc(100%_-_var(--p4-x)_-_var(--p4-track)_-_5px)] h-[calc(var(--p4-track)_+_10px)] w-[calc((var(--lines)_-_1)_*_var(--p4-pitch)_+_var(--p4-track)_+_10px)] -translate-y-1/2 rounded-full border-2 transition-[width] duration-500 ease-out [--p4-delay:0.8s]' />
-          {/* The fan starts here: a faint echo of the bundle's spread run out to
-              the page margin, so the widening below has a visible origin. */}
-          <span
-            aria-hidden='true'
-            className='p4-pop absolute top-0 h-px w-[calc(100vw_-_var(--p4-gutter))] translate-y-0 bg-[linear-gradient(to_right,var(--p4-line-1),var(--p4-line-3)_35%,var(--p4-line-5)_70%,transparent)] opacity-25 [--p4-delay:0.9s]'
-          />
+
         </div>
 
         <div className='col-start-2 row-start-1'>
@@ -149,7 +144,7 @@ export function PresetFourHero(props: PresetFourHeroProps) {
           </p>
         </div>
 
-        <div className='p4-rise @container col-start-2 row-start-2 flex min-w-0 items-center gap-2 [--p4-delay:0.85s]'>
+        <div className='p4-rise @container col-start-2 row-start-2 flex min-w-0 items-center gap-2 overflow-hidden [--p4-delay:0.85s]'>
           <code
             style={
               {
@@ -157,7 +152,7 @@ export function PresetFourHero(props: PresetFourHeroProps) {
                 '--chars-full': props.endpoint.length,
               } as CSSProperties
             }
-            className='min-w-0 font-mono text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars)_*_0.62)))] font-medium tracking-[-0.02em] whitespace-nowrap sm:text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars-full)_*_0.62)))]'
+            className='min-w-0 flex-1 truncate font-mono text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars)_*_0.62)))] font-medium tracking-[-0.02em] whitespace-nowrap sm:text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars-full)_*_0.62)))]'
           >
             <span className='text-white/40 hidden sm:inline'>
               {protocol}

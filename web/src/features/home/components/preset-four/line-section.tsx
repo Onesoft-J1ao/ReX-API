@@ -21,13 +21,14 @@ import { type CSSProperties, type ReactNode, useRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { LINE_CLASSES, TRACK_CLASS } from './lines'
+import { LINE_CLASSES } from './lines'
 
 type LineSectionProps = {
   /**
    * This region's place in the diagram, counted from the first region the lines
-   * enter. It decides which line turns in here, how deep its rail sits, and how
-   * far the waiting bundle has drifted by now.
+   * enter. It picks which colour the rail carries here, so the diagram shifts
+   * through its palette as the visitor descends instead of drawing the same
+   * line five times.
    */
   index: number
   /** How many regions the diagram carries in total. */
@@ -40,24 +41,26 @@ type LineSectionProps = {
 /**
  * One region of the running diagram.
  *
- * The bundle keeps falling in the page gutter and fans outward as it descends,
- * and this region's own line peels out of it: it turns into the row, runs the
- * full width of the region as a band of colour, and drops a short stub at the
- * far end. That band is what makes the diagram read as reaching every region
- * rather than stopping at the first — the deeper the page, the further out the
- * waiting lines have drifted, so the whole column of content is enclosed by the
- * time the last line turns in.
+ * The diagram is a single rail in the page gutter that changes colour as it
+ * descends, and each region wears a short tick and a node where it meets the
+ * rail. Nothing is drawn across the content: the first version ran full-width
+ * bands through every section, which put coloured bars over the capability grid
+ * and the code sample and read as damage rather than as a diagram.
+ *
+ * The decorative layer is `pointer-events-none` and clipped to the region, so it
+ * can never sit between the visitor and a link.
  */
 export function LineSection(props: LineSectionProps) {
   const ref = useRef<HTMLDivElement>(null)
   // `margin` rather than `amount`: preset 2's regions are taller than a phone
-  // viewport, and waiting for a full height would leave their lines stuck in the
-  // gutter forever.
+  // viewport, and waiting for a full height would leave their nodes unlit.
   const shown = useInView(ref, { margin: '0px 0px -15% 0px', once: true })
-  const isLast = props.index >= props.lineCount - 1
-  // Every waiting line drifts further out as the page descends, which is what
-  // spreads the bundle across the width instead of keeping it in one column.
-  const drift = props.index * 10
+  // The rail is one line; its colour advances with each region so the diagram
+  // reads as one continuous run through the palette.
+  const line = LINE_CLASSES[props.index % LINE_CLASSES.length]
+  // A short tick reaching into the region, growing a little with depth so the
+  // diagram opens outward without ever crossing the content column.
+  const tickWidth = 14 + props.index * 6
 
   return (
     <div
@@ -65,80 +68,24 @@ export function LineSection(props: LineSectionProps) {
       data-shown={shown}
       style={
         {
-          '--p4-row': props.index,
-          '--p4-drift': `${drift}px`,
-          // Each region's band sits a little deeper than the one above it, so
-          // the lines distribute down the page as well as across it.
-          '--p4-band': `calc(var(--p4-rail) + ${props.index * 7}px)`,
+          '--p4-tick': `${tickWidth}px`,
         } as CSSProperties
       }
-      className={cn(
-        // The gutter belongs to the line track; a region's own px-5 sm:px-8
-        // already keeps its content clear of it.
-        'relative',
-        props.className
-      )}
+      className={cn('relative', props.className)}
     >
-      {/* The bundle that has not reached its own region yet, drifting outward. */}
-      {LINE_CLASSES.slice(props.index + 1, props.lineCount).map((line, offset) => (
-        <span
-          key={line}
-          aria-hidden='true'
-          className={cn(
-            TRACK_CLASS,
-            line,
-            'p4-pass top-0 bottom-0 -z-10 hidden md:block'
-          )}
-          style={{
-            transform: `translateX(calc(${offset + 1} * ${drift}px))`,
-          }}
-        />
-      ))}
-
-      {/* This region's line turning out of the bundle... */}
       <span
         aria-hidden='true'
-        className='p4-bend absolute top-0 left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_+_var(--p4-drift))] hidden h-[calc(var(--p4-band)_+_var(--p4-track))] w-(--p4-turn) overflow-hidden md:block'
+        className={cn(
+          'pointer-events-none absolute inset-y-0 left-0 hidden overflow-hidden md:block',
+          line
+        )}
       >
-        <span className='p4-bend-line absolute inset-0 rounded-bl-[var(--p4-turn)] border-b-[length:var(--p4-track)] border-l-[length:var(--p4-track)] border-[color:var(--line)]' />
+        {/* The rail: one continuous line down the gutter, this region's colour. */}
+        <span className='absolute inset-y-0 left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch))] w-(--p4-track) bg-(--line) opacity-70 transition-colors duration-700' />
+        {/* The node where the region meets the rail, and a short tick inward. */}
+        <span className='absolute top-(--p4-rail) left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch))] h-[calc(var(--p4-track)_+_6px)] w-[calc(var(--p4-track)_+_6px)] -translate-y-1/2 bg-[#050607] ring-2 ring-[color:var(--line)] ring-inset' />
+        <span className='absolute top-[calc(var(--p4-rail)_+_1px)] left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_+_var(--p4-track)_+_6px)] h-px w-(--p4-tick) bg-(--line) opacity-60' />
       </span>
-
-      {/* ...and running the full width of the region once it is in. */}
-      <span
-        aria-hidden='true'
-        className={cn(
-          'p4-rail absolute top-(--p4-band) left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch)_+_var(--p4-drift)_+_var(--p4-turn))] hidden h-(--p4-track) bg-(--line) md:block',
-          LINE_CLASSES[props.index]
-        )}
-        style={{ right: `calc(var(--p4-turn) * ${props.index + 1})` }}
-      />
-
-      {/* A short drop at the far end, so the band reads as framing the region
-          rather than as a rule drawn through it. */}
-      <span
-        aria-hidden='true'
-        className={cn(
-          'p4-end absolute top-(--p4-band) hidden h-6 w-(--p4-track) bg-(--line) md:block',
-          LINE_CLASSES[props.index]
-        )}
-        style={{ right: `calc(var(--p4-turn) * ${props.index + 1})` }}
-      />
-
-      {/* The last region closes the diagram instead of dropping again. */}
-      {isLast ? (
-        <span
-          aria-hidden='true'
-          className={cn(
-            'p4-end absolute top-[calc(var(--p4-band)_-_4px)] hidden size-[calc(var(--p4-track)_+_8px)] border-2 bg-[#050607] md:block',
-            LINE_CLASSES[props.index]
-          )}
-          style={{
-            borderColor: 'var(--line)',
-            right: `calc(var(--p4-turn) * ${props.index + 1} + var(--p4-track))`,
-          }}
-        />
-      ) : null}
-
       {props.children}
     </div>
   )

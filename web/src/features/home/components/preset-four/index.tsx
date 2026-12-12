@@ -152,27 +152,29 @@ export function PresetFour() {
       <div
         data-script={script}
         data-motion-mode={reduced ? 'reduced' : 'full'}
-        className='preset-four relative min-h-svh overflow-hidden bg-[#050607] text-white'
+        className='preset-four relative min-h-svh overflow-x-clip bg-[#050607] text-white'
       >
         <main className='relative z-10'>
           <section className='relative isolate mx-auto overflow-hidden px-5 pt-28 pb-5 sm:px-8 sm:pt-32'>
             {/* Preset 2's backdrop, kept so the hero is not a separate scene. */}
             <div
               aria-hidden='true'
-              className='absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-60'
+              className='absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat'
               style={{
                 backgroundImage: backgroundImage
                   ? `url(${JSON.stringify(backgroundImage)})`
                   : undefined,
               }}
             />
+            {/* Preset 2's own two layers, and no more: stacking a third dark
+                gradient on top of these turned the whole hero grey. */}
             <div
               aria-hidden='true'
               className='absolute inset-0 -z-10 bg-[#10181e]/55'
             />
             <div
               aria-hidden='true'
-              className='absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(5,6,7,0.2)_0%,rgba(5,6,7,0.55)_55%,#050607_100%)]'
+              className='absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_50%,rgba(5,6,7,0.35)_72%,rgba(5,6,7,0.85)_90%,#050607_100%)]'
             />
             <PresetFourHero
               titleMode={homepage.presetTitleMode}
