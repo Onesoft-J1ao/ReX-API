@@ -48,6 +48,7 @@ export interface LandingModelsResponse {
   success: boolean
   message?: string
   data?: string
+}
 
 /**
  * Response from the platform traffic API. Deployments without the endpoint
@@ -62,5 +63,4 @@ export interface PlatformTrafficResponse {
     /** Tokens served in the last minute, across all users. */
     tpm: number
   }
-}
 }
