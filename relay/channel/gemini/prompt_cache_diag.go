@@ -3,6 +3,7 @@ package gemini
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"maps"
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
@@ -132,4 +133,32 @@ func toolDeclarationBytes(raw []byte) []byte {
 	// rather than normalized: a reordering client changes its own cache state
 	// and the fingerprint should show that.
 	return raw
+}
+
+// recordGeminiUpstreamUsage attaches the raw usageMetadata the provider returned.
+//
+// A client hint that arrives intact and a prefix that never moves still leave one
+// question open: did upstream report a cache read at all? The answer is in this
+// object and nowhere else — the billing path normalizes it into token counts,
+// which loses the distinction between "the provider read a cache" and "the
+// provider sent no cache field". Recording it verbatim is what separates "our
+// conversion dropped the cache" from "this upstream does not cache".
+func recordGeminiUpstreamUsage(c *gin.Context, metadata *dto.GeminiUsageMetadata) {
+	if c == nil || metadata == nil {
+		return
+	}
+	encoded, err := kitutil.Marshal(metadata)
+	if err != nil || len(encoded) == 0 {
+		return
+	}
+	existing := common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState)
+	merged := make(map[string]any, len(existing)+1)
+	maps.Copy(merged, existing)
+	// Bounded: the object is small (token counts), but it is provider-controlled.
+	const maxSnapshot = 2048
+	if len(encoded) > maxSnapshot {
+		encoded = encoded[:maxSnapshot]
+	}
+	merged["upstream_usage"] = string(encoded)
+	common.SetContextKey(c, constant.ContextKeyPromptCacheKeyState, merged)
 }

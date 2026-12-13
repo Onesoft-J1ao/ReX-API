@@ -15,6 +15,7 @@ import (
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -716,4 +717,55 @@ func TestRecordResponsesPromptCacheStateCapturesHintAndPrefix(t *testing.T) {
 func promptCacheStateString(state map[string]any, key string) string {
 	value, _ := state[key].(string)
 	return value
+}
+
+// The normalised token counts cannot tell "the provider read a cache" apart
+// from "the provider sent no cache field", and that difference decides whether a
+// cache complaint is a gateway bug or an upstream that does not cache.
+func TestRecordGeminiUpstreamUsageKeepsTheRawMetadata(t *testing.T) {
+	t.Parallel()
+
+	newContext := func() (*gin.Context, *httptest.ResponseRecorder) {
+		recorder := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(recorder)
+		c.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+		return c, recorder
+	}
+
+	t.Run("records the provider object verbatim", func(t *testing.T) {
+		t.Parallel()
+		c, _ := newContext()
+		recordGeminiUpstreamUsage(c, &dto.GeminiUsageMetadata{
+			PromptTokenCount:        51422,
+			CandidatesTokenCount:    120,
+			CachedContentTokenCount: 0,
+		})
+
+		state := common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState)
+		raw := promptCacheStateString(state, "upstream_usage")
+		require.NotEmpty(t, raw)
+		assert.Contains(t, raw, "promptTokenCount")
+		// Zero is the whole point: it is recorded, not omitted.
+		assert.Contains(t, raw, "cachedContentTokenCount")
+	})
+
+	t.Run("keeps the hint recorded earlier", func(t *testing.T) {
+		t.Parallel()
+		c, _ := newContext()
+		recordResponsesPromptCacheState(c, &dto.OpenAIResponsesRequest{
+			PromptCacheKey: json.RawMessage(`"session-abc"`),
+		}, &dto.GeminiChatRequest{})
+		recordGeminiUpstreamUsage(c, &dto.GeminiUsageMetadata{PromptTokenCount: 10})
+
+		state := common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState)
+		assert.Equal(t, "session-abc", promptCacheStateString(state, "prompt_cache_key"))
+		assert.NotEmpty(t, promptCacheStateString(state, "upstream_usage"))
+	})
+
+	t.Run("ignores a missing object", func(t *testing.T) {
+		t.Parallel()
+		c, _ := newContext()
+		recordGeminiUpstreamUsage(c, nil)
+		require.Empty(t, common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState))
+	})
 }
