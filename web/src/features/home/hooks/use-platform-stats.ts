@@ -148,6 +148,9 @@ export function usePlatformStats(enabled: boolean): PlatformStats {
     vendors: catalog.length || undefined,
     catalog,
     traffic: traffic.data?.data,
-    settled: enabled && !pricing.isLoading && !traffic.isLoading,
+    // Traffic only decorates the hero: when the deployment does not publish the
+    // endpoint it never resolves to a number, and waiting for it would hold the
+    // whole catalog — every line, every row — in its pending state forever.
+    settled: enabled && !pricing.isLoading,
   }
 }
