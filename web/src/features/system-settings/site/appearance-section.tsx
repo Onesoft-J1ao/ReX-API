@@ -65,7 +65,7 @@ const appearanceSchema = z.object({
   defaultTheme: z.enum(['system', 'light', 'dark']),
   defaultThemeOverride: z.enum(['none', 'light', 'dark']),
   defaultThemePreset: z.string(),
-  defaultThemeFont: z.enum(['default', 'sans', 'serif']),
+  defaultThemeFont: z.enum(['default', 'system', 'sans', 'serif']),
   defaultThemeRadius: z.enum(['default', 'none', 'sm', 'md', 'lg', 'xl']),
   defaultThemeScale: z.enum(['default', 'sm', 'lg', 'xl']),
   defaultSidebarVariant: z.enum(['inset', 'floating', 'sidebar']),
@@ -174,6 +174,7 @@ export function AppearanceSection({ defaultValues }: AppearanceSectionProps) {
       label: 'Default font',
       options: [
         ['default', 'Auto'],
+        ['system', 'System sans'],
         ['sans', 'Sans'],
         ['serif', 'Serif'],
       ],

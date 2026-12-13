@@ -72,7 +72,7 @@ export interface SiteAppearanceConfig {
   defaultTheme: SiteTheme
   defaultThemeOverride: SiteThemeOverride
   defaultThemePreset: SiteThemePreset
-  defaultThemeFont: 'default' | 'sans' | 'serif'
+  defaultThemeFont: 'default' | 'system' | 'sans' | 'serif'
   defaultThemeRadius: 'default' | 'none' | 'sm' | 'md' | 'lg' | 'xl'
   defaultThemeScale: 'default' | 'sm' | 'lg' | 'xl'
   defaultSidebarVariant: 'inset' | 'floating' | 'sidebar'

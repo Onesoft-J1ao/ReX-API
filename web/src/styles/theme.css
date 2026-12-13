@@ -105,7 +105,12 @@ For commercial licensing, please contact support@quantumnous.com
    * `--font-sans` and `--font-serif` via `[data-theme-font='...']` blocks
    * in theme-presets.css. Default mirrors `--font-sans` so behavior is
    * identical when no font preference is set. */
-  --font-body: var(--font-sans);
+  /* The browser's own sans, used when the font axis is left on Auto. Explicit
+   * Sans swaps this for the project typeface; see the font axis in
+   * theme-presets.css. */
+  --font-ui-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-body: var(--font-ui-sans);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
