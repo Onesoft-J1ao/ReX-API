@@ -2,6 +2,7 @@ package gemini
 
 import (
 	"bytes"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -638,4 +639,81 @@ func TestGeminiStreamHandlerEmptyUsageMetadataBuildsEstimatedBillingUsage(t *tes
 	require.Equal(t, usage.PromptTokens, usage.BillingUsage.GeminiUsageMetadata.PromptTokenCount)
 	require.Equal(t, usage.CompletionTokens, usage.BillingUsage.GeminiUsageMetadata.CandidatesTokenCount)
 	require.True(t, common.GetContextKeyBool(c, constant.ContextKeyLocalCountTokens))
+}
+
+// A cached-token count of zero is ambiguous on its own. The converter records
+// the client's hint and a fingerprint of the cacheable prefix so a later cache
+// miss can be attributed to the client rather than guessed at as a gateway bug.
+func TestRecordResponsesPromptCacheStateCapturesHintAndPrefix(t *testing.T) {
+	t.Parallel()
+
+	newContext := func() (*gin.Context, *httptest.ResponseRecorder) {
+		recorder := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(recorder)
+		c.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+		return c, recorder
+	}
+
+	t.Run("records the hint and a stable prefix", func(t *testing.T) {
+		t.Parallel()
+		c, _ := newContext()
+		request := &dto.OpenAIResponsesRequest{
+			Instructions:   json.RawMessage(`"you are a helpful assistant"`),
+			PromptCacheKey: json.RawMessage(`"conversation-abc-123456"`),
+			Input:          json.RawMessage(`[{"type":"message","role":"user","content":"first"},{"type":"message","role":"user","content":"second"}]`),
+		}
+
+		recordResponsesPromptCacheState(c, request, &dto.GeminiChatRequest{})
+
+		state := common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState)
+		require.NotEmpty(t, state)
+		require.Equal(t, "conversation", promptCacheStateString(state, "prompt_cache_key"), "the hint is truncated for the log")
+		require.NotEmpty(t, promptCacheStateString(state, "prefix_fingerprint"))
+		require.NotContains(t, state, "cached_content")
+	})
+
+	t.Run("the fingerprint ignores the trailing turn", func(t *testing.T) {
+		t.Parallel()
+		fingerprint := func(lastTurn string) string {
+			c, _ := newContext()
+			request := &dto.OpenAIResponsesRequest{
+				Instructions: json.RawMessage(`"you are a helpful assistant"`),
+				Input:        json.RawMessage(`[{"type":"message","role":"user","content":"first"},{"type":"message","role":"user","content":"` + lastTurn + `"}]`),
+			}
+			recordResponsesPromptCacheState(c, request, &dto.GeminiChatRequest{})
+			return promptCacheStateString(common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState), "prefix_fingerprint")
+		}
+
+		require.NotEmpty(t, fingerprint("a"))
+		require.Equal(t, fingerprint("a"), fingerprint("b"),
+			"the current turn changes on every call, so it cannot be part of the cacheable prefix")
+	})
+
+	t.Run("moving the prefix changes the fingerprint", func(t *testing.T) {
+		t.Parallel()
+		fingerprint := func(instructions string) string {
+			c, _ := newContext()
+			request := &dto.OpenAIResponsesRequest{
+				Instructions: json.RawMessage(`"` + instructions + `"`),
+				Input:        json.RawMessage(`[{"type":"message","role":"user","content":"first"}]`),
+			}
+			recordResponsesPromptCacheState(c, request, &dto.GeminiChatRequest{})
+			return promptCacheStateString(common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState), "prefix_fingerprint")
+		}
+
+		require.NotEqual(t, fingerprint("system A"), fingerprint("system B"),
+			"a changed instruction means the client's prefix moved upstream")
+	})
+
+	t.Run("no hint and no prefix records nothing", func(t *testing.T) {
+		t.Parallel()
+		c, _ := newContext()
+		recordResponsesPromptCacheState(c, &dto.OpenAIResponsesRequest{}, &dto.GeminiChatRequest{})
+		require.Empty(t, common.GetContextKeyStringMap(c, constant.ContextKeyPromptCacheKeyState))
+	})
+}
+
+func promptCacheStateString(state map[string]any, key string) string {
+	value, _ := state[key].(string)
+	return value
 }

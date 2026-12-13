@@ -402,6 +402,9 @@ func (a *Adaptor) ConvertOpenAIResponsesRequest(c *gin.Context, info *relaycommo
 	if helper.ApplyEffortModelRoute(info) {
 		geminiRequest.SetModelName(info.UpstreamModelName)
 	}
+	// A cache miss upstream looks identical to a dropped hint, so record what
+	// the client asked for before the request leaves.
+	recordResponsesPromptCacheState(c, &request, geminiRequest)
 	return geminiRequest, nil
 }
 
