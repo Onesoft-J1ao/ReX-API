@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils'
 
 import { AuthParticleField } from './components/auth-particle-field'
 import { AuthTrustStrip } from './components/auth-trust-strip'
+import { SteveAuthLayout } from './steve-auth-layout'
 
 type AuthLayoutProps = {
   children: React.ReactNode
@@ -35,6 +36,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { appearance } = useSystemConfig()
   if (appearance.authPageStyle === 'split') {
     return <SplitAuthLayout>{children}</SplitAuthLayout>
+  }
+  if (appearance.authPageStyle === 'steve') {
+    return <SteveAuthLayout>{children}</SteveAuthLayout>
   }
   return <CenteredAuthLayout>{children}</CenteredAuthLayout>
 }

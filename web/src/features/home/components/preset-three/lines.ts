@@ -16,34 +16,30 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-
 /**
- * One colour per region, in the order the diagram descends.
- *
- * All six share `--slot: 0`: the rail is a single line down the gutter, and a
- * per-region slot would shift it sideways at every section boundary. What
- * changes between regions is the colour, which is how the diagram reads as one
- * continuous line passing through the palette rather than six parallel stripes.
+ * Color and slot of each line the diagram can carry. Slots count away from
+ * the page content, so the line that turns into the first row is the nearest
+ * one and no two lines ever cross.
  */
 export const LINE_CLASSES = [
-  '[--line:var(--p4-line-1)] [--slot:0]',
-  '[--line:var(--p4-line-2)] [--slot:0]',
-  '[--line:var(--p4-line-3)] [--slot:0]',
-  '[--line:var(--p4-line-4)] [--slot:0]',
-  '[--line:var(--p4-line-5)] [--slot:0]',
-  '[--line:var(--p4-line-6)] [--slot:0]',
+  '[--line:var(--p3-line-1)] [--slot:0]',
+  '[--line:var(--p3-line-2)] [--slot:1]',
+  '[--line:var(--p3-line-3)] [--slot:2]',
+  '[--line:var(--p3-line-4)] [--slot:3]',
+  '[--line:var(--p3-line-5)] [--slot:4]',
+  '[--line:var(--p3-line-6)] [--slot:5]',
 ] as const
 
-/** Sections past this count are summed up in words instead of drawn. */
+/** Vendors past this count are summed up in words instead of drawn. */
 export const MAX_LINES = LINE_CLASSES.length
 
 /** A vertical stretch of a line in its slot; the caller sets top and bottom. */
 export const TRACK_CLASS =
-  'absolute left-[calc(var(--p4-x)_-_var(--slot)_*_var(--p4-pitch))] w-(--p4-track) bg-(--line)'
+  'absolute left-[calc(var(--p3-x)_-_var(--slot)_*_var(--p3-pitch))] w-(--p3-track) bg-(--line)'
 
 /** The ring a line wears at each of its stops. */
 export const STOP_CLASS =
-  'bg-background relative block size-[calc(var(--p4-track)_+_8px)] rounded-full border-[length:var(--p4-track)] border-[color:var(--line)]'
+  'bg-background relative block size-[calc(var(--p3-track)_+_8px)] rounded-full border-[length:var(--p3-track)] border-[color:var(--line)]'
 
 /**
  * How long the entrance takes to bring the request down to the endpoint. No

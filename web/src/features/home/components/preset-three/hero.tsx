@@ -23,19 +23,19 @@ import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/components/copy-button'
 import { cn } from '@/lib/utils'
 
-import { PresetFourActions } from './actions'
+import { PresetThreeActions } from './actions'
 import { LINE_CLASSES, TRACK_CLASS } from './lines'
 
-type PresetFourHeroProps = {
+type PresetThreeHeroProps = {
   titleMode: 'i18n' | 'english'
   isAuthenticated: boolean
   docsUrl: string
   slaText: string
   /** Address clients send their requests to, without a trailing slash. */
   endpoint: string
-  /** Lines leaving the endpoint; none until the sections are known. */
+  /** Lines leaving the endpoint; none until the catalog is known. */
   lineCount: number
-  /** What the lines pass on their way down to the first section. */
+  /** What the lines pass on their way down to the catalog. */
   children: ReactNode
 }
 
@@ -43,7 +43,7 @@ const TITLE_LEAD = 'One endpoint.'
 const TITLE_ACCENT = 'Every frontier model.'
 // CJK has no capitals to space out and reads poorly at this size in mono.
 const LABEL_CLASS =
-  'text-white/45 in-data-[script=cjk]:font-sans font-mono text-[11px] tracking-[0.18em] uppercase in-data-[script=cjk]:text-xs in-data-[script=cjk]:tracking-[0.14em]'
+  'text-muted-foreground in-data-[script=cjk]:font-sans font-mono text-[11px] tracking-[0.18em] uppercase in-data-[script=cjk]:text-xs in-data-[script=cjk]:tracking-[0.14em]'
 // The endpoint is drawn as a station that spans every line leaving it.
 const DOCK_SPANS = [
   '[--lines:1]',
@@ -58,9 +58,9 @@ const DOCK_SPANS = [
 /**
  * Opens the page as the top of a line diagram: the request leaves the
  * visitor's app, runs down the margin past the pitch and arrives at the
- * endpoint, where one line per section sets off toward the content below.
+ * endpoint, where one line per provider sets off toward the catalog.
  */
-export function PresetFourHero(props: PresetFourHeroProps) {
+export function PresetThreeHero(props: PresetThreeHeroProps) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const live = useInView(ref)
@@ -74,39 +74,38 @@ export function PresetFourHero(props: PresetFourHeroProps) {
       <div
         ref={ref}
         data-live={live}
-        className='grid min-w-0 grid-cols-[var(--p4-gutter)_minmax(0,1fr)] grid-rows-[auto_calc(var(--p4-dock)_*_2)_auto] [--p4-dock:2rem] md:[--p4-dock:3rem]'
+        className='grid grid-cols-[var(--p3-gutter)_minmax(0,1fr)] grid-rows-[auto_calc(var(--p3-dock)_*_2)_auto] [--p3-dock:2rem] md:[--p3-dock:3rem]'
       >
         <div
           aria-hidden='true'
-          className='relative col-start-1 row-span-2 row-start-1 mt-3 mb-(--p4-dock)'
+          className='relative col-start-1 row-span-2 row-start-1 mt-3 mb-(--p3-dock)'
         >
-          <span className='p4-draw-down bg-white/20 absolute inset-y-0 left-(--p4-x) w-(--p4-track) overflow-hidden [--p4-delay:0.1s]'>
-            <span className='p4-pulse via-white/70 absolute inset-0 bg-linear-to-b from-transparent from-60% via-90% to-transparent' />
+          <span className='p3-draw-down bg-foreground/20 absolute inset-y-0 left-(--p3-x) w-(--p3-track) overflow-hidden [--p3-delay:0.1s]'>
+            <span className='p3-pulse via-foreground absolute inset-0 bg-linear-to-b from-transparent from-60% via-90% to-transparent' />
           </span>
-          <span className='p4-pop border-white/70 bg-[#050607] absolute top-0 left-[calc(var(--p4-x)_+_var(--p4-track)_/_2)] size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2' />
+          <span className='p3-pop border-foreground bg-background absolute top-0 left-[calc(var(--p3-x)_+_var(--p3-track)_/_2)] size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2' />
         </div>
         <div
           aria-hidden='true'
           className={cn(
-            'relative col-start-1 row-span-2 row-start-2 mt-(--p4-dock)',
+            'relative col-start-1 row-span-2 row-start-2 mt-(--p3-dock)',
             DOCK_SPANS[props.lineCount]
           )}
         >
           {LINE_CLASSES.slice(0, props.lineCount).map((line) => (
             <span
               key={line}
-              className={cn(TRACK_CLASS, line, 'p4-depart inset-y-0')}
+              className={cn(TRACK_CLASS, line, 'p3-depart inset-y-0')}
             />
           ))}
-          <span className='p4-pop border-white/70 bg-[#050607] absolute top-0 right-[calc(100%_-_var(--p4-x)_-_var(--p4-track)_-_5px)] h-[calc(var(--p4-track)_+_10px)] w-[calc((var(--lines)_-_1)_*_var(--p4-pitch)_+_var(--p4-track)_+_10px)] -translate-y-1/2 rounded-full border-2 transition-[width] duration-500 ease-out [--p4-delay:0.8s]' />
-
+          <span className='p3-pop border-foreground bg-background absolute top-0 right-[calc(100%_-_var(--p3-x)_-_var(--p3-track)_-_5px)] h-[calc(var(--p3-track)_+_10px)] w-[calc((var(--lines)_-_1)_*_var(--p3-pitch)_+_var(--p3-track)_+_10px)] -translate-y-1/2 rounded-full border-2 transition-[width] duration-500 ease-out [--p3-delay:0.8s]' />
         </div>
 
         <div className='col-start-2 row-start-1'>
-          <p className={cn(LABEL_CLASS, 'p4-rise flex h-6 items-center')}>
+          <p className={cn(LABEL_CLASS, 'p3-rise flex h-6 items-center')}>
             {t('Your app')}
           </p>
-          <h1 className='p4-rise mt-8 text-[clamp(2.5rem,6.4vw,5.25rem)] leading-[1.03] font-[650] tracking-[-0.035em] [--p4-delay:0.1s] in-data-[script=cjk]:leading-[1.14] in-data-[script=cjk]:tracking-[-0.01em] sm:break-keep'>
+          <h1 className='p3-rise mt-8 text-[clamp(2.5rem,6.4vw,5.25rem)] leading-[1.03] font-[650] tracking-[-0.035em] [--p3-delay:0.1s] in-data-[script=cjk]:leading-[1.14] in-data-[script=cjk]:tracking-[-0.01em] sm:break-keep'>
             <span
               lang={english ? 'en' : undefined}
               className='block text-balance'
@@ -115,23 +114,23 @@ export function PresetFourHero(props: PresetFourHeroProps) {
             </span>
             <span
               lang={english ? 'en' : undefined}
-              className='text-white/50 block font-normal text-balance'
+              className='text-foreground/55 block font-normal text-balance'
             >
               {english ? TITLE_ACCENT : t(TITLE_ACCENT)}
             </span>
           </h1>
-          <p className='p4-rise text-white/60 mt-7 max-w-xl text-base leading-relaxed text-pretty [--p4-delay:0.2s] md:text-lg'>
+          <p className='p3-rise text-muted-foreground mt-7 max-w-xl text-base leading-relaxed text-pretty [--p3-delay:0.2s] md:text-lg'>
             {t(
               'Route, meter, and govern every AI request through one gateway that speaks the OpenAI, Claude, and Gemini protocols natively.'
             )}
           </p>
-          <PresetFourActions
-            className='p4-rise mt-9 [--p4-delay:0.3s]'
+          <PresetThreeActions
+            className='p3-rise mt-9 [--p3-delay:0.3s]'
             isAuthenticated={props.isAuthenticated}
             docsUrl={props.docsUrl}
           />
           {props.slaText && (
-            <p className='p4-rise text-white/55 mt-5 flex items-center gap-2 text-[13px] [--p4-delay:0.4s]'>
+            <p className='p3-rise text-muted-foreground mt-5 flex items-center gap-2 text-[13px] [--p3-delay:0.4s]'>
               <span
                 aria-hidden='true'
                 className='bg-success size-1.5 rounded-full'
@@ -139,12 +138,12 @@ export function PresetFourHero(props: PresetFourHeroProps) {
               {props.slaText}
             </p>
           )}
-          <p className={cn(LABEL_CLASS, 'p4-rise mt-14 [--p4-delay:0.85s]')}>
+          <p className={cn(LABEL_CLASS, 'p3-rise mt-14 [--p3-delay:0.85s]')}>
             {t('Base URL')}
           </p>
         </div>
 
-        <div className='p4-rise @container col-start-2 row-start-2 flex min-w-0 items-center gap-2 overflow-hidden [--p4-delay:0.85s]'>
+        <div className='p3-rise @container col-start-2 row-start-2 flex min-w-0 items-center gap-2 [--p3-delay:0.85s]'>
           <code
             style={
               {
@@ -152,9 +151,9 @@ export function PresetFourHero(props: PresetFourHeroProps) {
                 '--chars-full': props.endpoint.length,
               } as CSSProperties
             }
-            className='min-w-0 flex-1 truncate font-mono text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars)_*_0.62)))] font-medium tracking-[-0.02em] whitespace-nowrap sm:text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars-full)_*_0.62)))]'
+            className='min-w-0 font-mono text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars)_*_0.62)))] font-medium tracking-[-0.02em] whitespace-nowrap sm:text-[length:min(3rem,calc((100cqw_-_3rem)_/_(var(--chars-full)_*_0.62)))]'
           >
-            <span className='text-white/40 hidden sm:inline'>
+            <span className='text-muted-foreground/70 hidden sm:inline'>
               {protocol}
             </span>
             {address}
@@ -162,7 +161,7 @@ export function PresetFourHero(props: PresetFourHeroProps) {
           <CopyButton
             value={props.endpoint}
             variant='outline'
-            className='border-white/20 text-white/60 hover:bg-white/10 hover:text-white ml-1 size-9'
+            className='text-muted-foreground ml-1 size-9'
           />
         </div>
 

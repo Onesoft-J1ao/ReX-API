@@ -18,7 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { api } from '@/lib/api'
 
-import type { HomePageContentResponse, LandingModelsResponse } from './types'
+import type {
+  HomePageContentResponse,
+  LandingModelsResponse,
+  PlatformTrafficResponse,
+} from './types'
 
 // ============================================================================
 // Home Page APIs
@@ -35,6 +39,15 @@ export async function getHomePageContent(): Promise<HomePageContentResponse> {
   const res = await api.get('/api/home_page_content', {
     headers: { 'Cache-Control': null },
   })
+  return res.data
+}
+
+/**
+ * Live platform traffic for the landing hero. Deployments that do not publish
+ * the endpoint make this reject; callers treat traffic as optional garnish.
+ */
+export async function getPlatformTraffic(): Promise<PlatformTrafficResponse> {
+  const res = await api.get('/api/rankings/traffic')
   return res.data
 }
 

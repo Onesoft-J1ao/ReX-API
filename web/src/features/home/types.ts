@@ -49,3 +49,18 @@ export interface LandingModelsResponse {
   message?: string
   data?: string
 }
+
+/**
+ * Response from the platform traffic API. Deployments without the endpoint
+ * omit it; callers treat the numbers as optional.
+ */
+export interface PlatformTrafficResponse {
+  success: boolean
+  message?: string
+  data?: {
+    /** Requests served in the last minute, across all users. */
+    rpm: number
+    /** Tokens served in the last minute, across all users. */
+    tpm: number
+  }
+}

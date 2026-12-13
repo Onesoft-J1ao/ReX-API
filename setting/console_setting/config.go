@@ -11,20 +11,20 @@ import (
 )
 
 type ConsoleSetting struct {
-	ApiInfo                  string `json:"api_info"`              // 控制台 API 信息 (JSON 数组字符串)
-	UptimeKumaGroups         string `json:"uptime_kuma_groups"`    // Uptime Kuma 分组配置 (JSON 数组字符串)
-	Announcements            string `json:"announcements"`         // 系统公告 (JSON 数组字符串)
-	FAQ                      string `json:"faq"`                   // 常见问题 (JSON 数组字符串)
-	ApiInfoEnabled           bool   `json:"api_info_enabled"`      // 是否启用 API 信息面板
-	UptimeKumaEnabled        bool   `json:"uptime_kuma_enabled"`   // 是否启用 Uptime Kuma 面板
-	AnnouncementsEnabled     bool   `json:"announcements_enabled"` // 是否启用系统公告面板
-	FAQEnabled               bool   `json:"faq_enabled"`           // 是否启用常见问答面板
+	ApiInfo              string `json:"api_info"`              // 控制台 API 信息 (JSON 数组字符串)
+	UptimeKumaGroups     string `json:"uptime_kuma_groups"`    // Uptime Kuma 分组配置 (JSON 数组字符串)
+	Announcements        string `json:"announcements"`         // 系统公告 (JSON 数组字符串)
+	FAQ                  string `json:"faq"`                   // 常见问题 (JSON 数组字符串)
+	ApiInfoEnabled       bool   `json:"api_info_enabled"`      // 是否启用 API 信息面板
+	UptimeKumaEnabled    bool   `json:"uptime_kuma_enabled"`   // 是否启用 Uptime Kuma 面板
+	AnnouncementsEnabled bool   `json:"announcements_enabled"` // 是否启用系统公告面板
+	FAQEnabled           bool   `json:"faq_enabled"`           // 是否启用常见问答面板
 	// RankingsUserViewVisible publishes the "Users" tab on the public rankings
 	// page. The user leaderboard lists real account names next to their quota,
 	// so it stays off until an operator decides those names may be published.
 	// Hiding the tab does not delete the endpoint; an administrator can still
 	// read it, which keeps the data available for reconciliation.
-	RankingsUserViewVisible bool `json:"rankings_user_view_visible"`
+	RankingsUserViewVisible  bool   `json:"rankings_user_view_visible"`
 	BackgroundImage          string `json:"background_image"`
 	BackgroundRandomCategory string `json:"background_random_category"`
 	BackgroundUnsplashQuery  string `json:"background_unsplash_query"`
@@ -364,7 +364,7 @@ func ValidatePublicOption(key, value string) error {
 	case "auth_background_enabled":
 		return validateEnum(value, "true", "false")
 	case "auth_page_style":
-		return validateEnum(value, "centered", "split")
+		return validateEnum(value, "centered", "split", "steve")
 	case "auth_split_image":
 		return validatePublicImageURL("login illustration", value)
 	case "background_blur_opacity":

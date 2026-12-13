@@ -982,78 +982,77 @@ For commercial licensing, please contact support@quantumnous.com
  * and turns into that section's own row, all the way down the page. Everything
  * that moves is a transform or an opacity, so it animates on the compositor
  * alone and stays smooth on slow devices. */
-.preset-four {
-  /* This page paints its own dark surface (`#050607`) whatever the theme is, so
-   * the lines take the brighter set here; the `.dark` block below repeats it for
-   * a page whose surface is themed rather than fixed.
-   *
-   * Neighbors are far apart in hue, so the bundle reads as separate lines and
-   * not as a spectrum. */
-  --p4-line-1: oklch(0.7 0.18 27);
-  --p4-line-2: oklch(0.69 0.15 262);
-  --p4-line-3: oklch(0.8 0.14 78);
-  --p4-line-4: oklch(0.74 0.16 152);
-  --p4-line-5: oklch(0.7 0.17 312);
-  --p4-line-6: oklch(0.76 0.11 208);
+ * it as one line per provider. Everything that moves is a transform or an
+ * opacity, so the page animates on the compositor alone. */
+.preset-three {
+  /* Neighbors are far apart in hue, so the bundle reads as separate lines
+   * and not as a spectrum. */
+  --p3-line-1: oklch(0.62 0.2 27);
+  --p3-line-2: oklch(0.57 0.18 262);
+  --p3-line-3: oklch(0.72 0.15 72);
+  --p3-line-4: oklch(0.63 0.16 152);
+  --p3-line-5: oklch(0.57 0.2 312);
+  --p3-line-6: oklch(0.64 0.12 208);
   /* Thickness of a line, distance between neighbors, radius of a turn. */
-  --p4-track: 2px;
-  --p4-pitch: 5px;
-  --p4-turn: 8px;
-  /* Width of the margin the lines run in, and where the first one sits. The
-   * diagram is decorative, so on a phone it gives its space back to the content. */
-  --p4-gutter: 1.25rem;
-  --p4-x: calc(var(--p4-gutter) - var(--p4-turn) - var(--p4-track) - 6px);
+  --p3-track: 2px;
+  --p3-pitch: 5px;
+  --p3-turn: 8px;
+  /* Width of the margin the lines run in, and where the first one sits. */
+  --p3-gutter: 2.75rem;
+  --p3-x: calc(var(--p3-gutter) - var(--p3-turn) - var(--p3-track) - 6px);
   /* How far below the top of its row a line runs along its stops: under the
    * row's heading, through the middle of the stops. Counted in the theme's
    * spacing unit so it holds at every theme scale. */
-  --p4-rail: calc(var(--spacing) * 9 + 4px);
-  /* How long a line takes to run from the endpoint to a section, to set off
-   * after its nearer neighbor, to pass a row and to come down a turn. A row
-   * takes about as long as the line needs to cover it at the speed it reaches
-   * the section with, so no line slows at the seam. */
-  --p4-depart: 0.8s;
-  --p4-stagger: 60ms;
+  --p3-rail: calc(var(--spacing) * 9 + 4px);
+  /* How long a line takes to run from the endpoint to the catalog, to set
+   * off after its nearer neighbor, to pass a row of the catalog and to come
+   * down a turn. A row takes about as long as the line needs to cover it at
+   * the speed it reaches the catalog with, so no line slows at the seam. */
+  --p3-depart: 0.8s;
+  --p3-stagger: 60ms;
+  --p3-row-time: 200ms;
+  --p3-bend-time: 80ms;
 }
 
 @media (min-width: 48rem) {
-  .preset-four {
-    --p4-track: 4px;
-    --p4-pitch: 12px;
-    --p4-turn: 16px;
-    --p4-gutter: 4rem;
+  .preset-three {
+    --p3-track: 4px;
+    --p3-pitch: 12px;
+    --p3-turn: 16px;
+    --p3-gutter: 6rem;
   }
 }
 
-.dark .preset-four {
-  --p4-line-1: oklch(0.7 0.18 27);
-  --p4-line-2: oklch(0.69 0.15 262);
-  --p4-line-3: oklch(0.8 0.14 78);
-  --p4-line-4: oklch(0.74 0.16 152);
-  --p4-line-5: oklch(0.7 0.17 312);
-  --p4-line-6: oklch(0.76 0.11 208);
+.dark .preset-three {
+  --p3-line-1: oklch(0.7 0.18 27);
+  --p3-line-2: oklch(0.69 0.15 262);
+  --p3-line-3: oklch(0.8 0.14 78);
+  --p3-line-4: oklch(0.74 0.16 152);
+  --p3-line-5: oklch(0.7 0.17 312);
+  --p3-line-6: oklch(0.76 0.11 208);
 }
 
-@keyframes p4-rise {
+@keyframes p3-rise {
   from {
     opacity: 0;
     transform: translate3d(0, 14px, 0);
   }
 }
 
-@keyframes p4-pop {
+@keyframes p3-pop {
   from {
     opacity: 0;
     transform: scale(0.4);
   }
 }
 
-@keyframes p4-draw-down {
+@keyframes p3-draw-down {
   from {
     transform: scaleY(0);
   }
 }
 
-@keyframes p4-pulse {
+@keyframes p3-pulse {
   from {
     transform: translate3d(0, -100%, 0);
   }
@@ -1063,62 +1062,175 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 /* Entrance of the hero, in the order the request travels. Each element sets
- * its own place in the sequence through --p4-delay. */
-.p4-rise {
-  animation: p4-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--p4-delay, 0s) both;
+ * its own place in the sequence through --p3-delay. */
+.p3-rise {
+  animation: p3-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--p3-delay, 0s) both;
 }
 
-.p4-pop {
-  animation: p4-pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--p4-delay, 0s)
+.p3-pop {
+  animation: p3-pop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) var(--p3-delay, 0s)
     both;
 }
 
 /* The request on its way down to the endpoint. */
-.p4-draw-down {
+.p3-draw-down {
   transform-origin: top;
-  animation: p4-draw-down 0.8s cubic-bezier(0.65, 0, 0.35, 1)
-    var(--p4-delay, 0s) both;
+  animation: p3-draw-down 0.8s cubic-bezier(0.65, 0, 0.35, 1)
+    var(--p3-delay, 0s) both;
 }
 
-/* Lines leave the endpoint one after another, nearest first, and gather speed
- * on the way down so they run on into the sections without a pause. */
-.p4-depart {
+/* Lines leave the endpoint one after another, nearest first, and gather
+ * speed on the way down so they run on into the catalog without a pause. */
+.p3-depart {
   transform-origin: top;
-  animation: p4-draw-down var(--p4-depart) cubic-bezier(0.4, 0, 1, 1)
-    calc(var(--slot, 0) * var(--p4-stagger)) both;
+  animation: p3-draw-down var(--p3-depart) cubic-bezier(0.4, 0, 1, 1)
+    calc(var(--slot, 0) * var(--p3-stagger)) both;
 }
 
-/* On the page a line keeps that speed, a row at a time, until it turns into
- * its own section. */
-/* A turn is uncovered from the top instead of stretched, so its curve keeps its
- * shape: the window slides down over the turn while the turn holds. The extra
- * pixel keeps a turn that sits between pixels from showing at the window's
- * edge before it is reached. */
+/* In the catalog a line keeps that speed, a row at a time, until it turns
+ * into its own row. */
+.p3-pass,
+.p3-bend,
+.p3-bend-line {
+  --p3-reach: calc(
+    var(--p3-depart) + var(--slot, 0) * var(--p3-stagger) + var(--p3-row, 0) *
+      var(--p3-row-time)
+  );
+}
+
+.p3-pass {
+  transform-origin: top;
+  animation: p3-draw-down var(--p3-row-time) linear var(--p3-reach) both;
+}
+
+/* A turn is uncovered from the top instead of stretched, so its curve keeps
+ * its shape: the window slides down over the turn while the turn holds. The
+ * extra pixel keeps a turn that sits between pixels from showing at the
+ * window's edge before it is reached. */
+.p3-bend {
+  animation: p3-bend var(--p3-bend-time) linear var(--p3-reach) both;
+}
+
+.p3-bend-line {
+  animation: p3-bend-line var(--p3-bend-time) linear var(--p3-reach) both;
+}
+
+@keyframes p3-bend {
+  from {
+    transform: translate3d(0, calc(-100% - 1px), 0);
+  }
+}
+
+@keyframes p3-bend-line {
+  from {
+    transform: translate3d(0, calc(100% + 1px), 0);
+  }
+}
+
 /* A request on its way to the endpoint. Held while the hero is off screen. */
-.p4-pulse {
-  animation: p4-pulse 3.6s cubic-bezier(0.45, 0, 0.55, 1) 1.8s infinite both;
+.p3-pulse {
+  animation: p3-pulse 3.6s cubic-bezier(0.45, 0, 0.55, 1) 1.8s infinite both;
 }
 
-[data-live='false'] .p4-pulse {
+[data-live='false'] .p3-pulse {
   animation-play-state: paused;
 }
 
-/* A line of a section draws itself out of its turn, already moving as it leaves
- * it, then its stops follow one after another. */
-.p4-rail {
+@keyframes p3-tour {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The tour of the supported agents: the line runs from the agent on show to
+ * the next stop, and reaching it is what moves the tour on. It holds while
+ * the visitor's pointer is on the tour or the tour is off screen. */
+.p3-tour {
+  transform-origin: left;
+  animation: p3-tour 5s linear both;
+}
+
+[data-paused='true'] .p3-tour {
+  animation-play-state: paused;
+}
+
+/* A line of the catalog draws itself out of its turn, already moving as it
+ * leaves it, then its stops follow one after another. */
+.p3-rail {
   transform-origin: left;
   transition: transform 0.9s cubic-bezier(0.4, 0.4, 0.6, 1);
 }
 
+.p3-title {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.p3-stop {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(0.2s + var(--p3-stop, 0) * 70ms);
+}
+
+/* The line's end mark shows up as the line reaches it. */
+.p3-end {
+  transition: opacity 0.3s ease 0.75s;
+}
+
+.p3-stop:nth-child(2) {
+  --p3-stop: 1;
+}
+.p3-stop:nth-child(3) {
+  --p3-stop: 2;
+}
+.p3-stop:nth-child(4) {
+  --p3-stop: 3;
+}
+.p3-stop:nth-child(5) {
+  --p3-stop: 4;
+}
+.p3-stop:nth-child(n + 6) {
+  --p3-stop: 5;
+}
+
+[data-shown='false'] > .p3-rail {
+  transform: scaleX(0);
+}
+
+[data-shown='false'] .p3-stop,
+[data-shown='false'] > .p3-title {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+}
+
+[data-shown='false'] > .p3-end {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .p4-rise,
-  .p4-pop,
-  .p4-draw-down,
-  .p4-depart {
+  .p3-rise,
+  .p3-pop,
+  .p3-draw-down,
+  .p3-depart,
+  .p3-pass,
+  .p3-bend,
+  .p3-bend-line {
     animation: none !important;
   }
-  .p4-pulse {
+  /* Without its line the tour never moves on, so nothing changes unasked. */
+  .p3-pulse,
+  .p3-tour {
     display: none;
     animation: none !important;
+  }
+  .p3-rail,
+  .p3-stop,
+  .p3-title,
+  .p3-end {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

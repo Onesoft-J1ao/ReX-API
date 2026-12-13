@@ -67,7 +67,7 @@ export interface SiteAppearanceConfig {
   backgroundBlurOpacity: number
   legalBackgroundEnabled: boolean
   authBackgroundEnabled: boolean
-  authPageStyle: 'centered' | 'split'
+  authPageStyle: 'centered' | 'split' | 'steve'
   authSplitImage: string
   defaultTheme: SiteTheme
   defaultThemeOverride: SiteThemeOverride
