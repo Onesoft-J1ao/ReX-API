@@ -111,6 +111,10 @@ func countGeminiBillableFunctionCalls(info *relaycommon.RelayInfo, response *dto
 
 func buildUsageFromGeminiResponse(c *gin.Context, info *relaycommon.RelayInfo, response *dto.GeminiChatResponse) dto.Usage {
 	metadata := response.GetUsageMetadata()
+	// Keep the provider's own object alongside the normalized counts: once it is
+	// converted to tokens, "no cache field" and "a cache field of zero" look the
+	// same, and that difference is the whole question on a cache complaint.
+	recordGeminiUpstreamUsage(c, metadata)
 	if dto.HasGeminiUsageMetadataTokens(metadata) {
 		usage := buildUsageFromGeminiMetadata(metadata, info.GetEstimatePromptTokens())
 		patchGeminiZeroCompletionUsage(c, info, &usage, geminiResponseUsageText(response), geminiResponseInlineImageCount(response))

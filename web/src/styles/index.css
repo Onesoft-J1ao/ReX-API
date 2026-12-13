@@ -976,13 +976,10 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* ── Homepage preset 4 ──
- * A line diagram that starts at our own hero and keeps running: the request
- * comes down the margin into the endpoint, then one line per section sets off
- * and turns into that section's own row, all the way down the page. Everything
- * that moves is a transform or an opacity, so it animates on the compositor
- * alone and stays smooth on slow devices. */
- * it as one line per provider. Everything that moves is a transform or an
+/* ── Homepage preset 3 ──
+ * A line diagram: the request comes down the margin into the endpoint and
+ * leaves it as one line per provider, and each line turns into its provider's
+ * own row in the catalog below. Everything that moves is a transform or an
  * opacity, so the page animates on the compositor alone. */
 .preset-three {
   /* Neighbors are far apart in hue, so the bundle reads as separate lines
