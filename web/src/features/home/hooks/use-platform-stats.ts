@@ -130,17 +130,12 @@ export function usePlatformStats(enabled: boolean): PlatformStats {
       entry.models.push(model.model_name)
     }
 
-    // Models missing from the recommended order follow it by name, as on the
-    // pricing page.
-    const recommended = pricingData?.model_order?.recommended ?? []
-    const rank = new Map(recommended.map((name, index) => [name, index]))
+    // This deployment's pricing payload carries no recommended ordering, so the
+    // catalog lists each vendor's models alphabetically: stable between renders
+    // and, unlike the payload's own order, the same for every visitor.
     const vendors = [...byName.values()]
     for (const vendor of vendors) {
-      vendor.models.sort(
-        (a, b) =>
-          (rank.get(a) ?? recommended.length) -
-            (rank.get(b) ?? recommended.length) || a.localeCompare(b)
-      )
+      vendor.models.sort((a, b) => a.localeCompare(b))
     }
     return vendors.sort(
       (a, b) =>

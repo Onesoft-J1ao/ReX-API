@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
 
-import { AuthTrustStrip } from './auth-trust-strip'
+import { AuthTrustStrip } from './components/auth-trust-strip'
 
 /**
  * The site's third sign-in layout: the form on a plain surface, with no frosted
