@@ -28,8 +28,8 @@ const (
 	/* playground keys */
 	ContextKeyPlaygroundFingerprint ContextKey = "playground_fingerprint"
 	ContextKeyPlaygroundIP          ContextKey = "playground_ip"
-	ContextKeyTokenAutoGroups        ContextKey = "token_auto_groups"
-	ContextKeyTokenAutoRoutes        ContextKey = "token_auto_routes"
+	ContextKeyTokenAutoGroups       ContextKey = "token_auto_groups"
+	ContextKeyTokenAutoRoutes       ContextKey = "token_auto_routes"
 
 	/* channel related keys */
 	ContextKeyChannelId                ContextKey = "channel_id"
@@ -90,4 +90,16 @@ const (
 	ContextKeyTokenAuditParams ContextKey = "token_audit_params"
 	// ContextKeyTokenAuditSucceeded disambiguates token responses that exceed the audit buffer.
 	ContextKeyTokenAuditSucceeded ContextKey = "token_audit_succeeded"
+
+	// ContextKeyPromptCacheKeyState carries what a request-phase converter
+	// learned about the client's prompt cache hint, so the consume log can show
+	// whether a cache miss is the gateway's fault or the client's.
+	//
+	// Gemini decides implicit caching on the prefix it actually receives, and
+	// that decision is invisible from here: a request with no cache key and a
+	// request whose prefix changed produce the same empty cachedContentTokenCount.
+	// Recording the key's presence and stability is the only way to tell those
+	// apart after the fact, and it is admin-only because it also describes the
+	// client's conversation structure.
+	ContextKeyPromptCacheKeyState ContextKey = "prompt_cache_key_state"
 )

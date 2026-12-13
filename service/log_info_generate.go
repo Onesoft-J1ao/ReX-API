@@ -108,6 +108,13 @@ func AppendRelayLogAdminInfo(ctx *gin.Context, relayInfo *relaycommon.RelayInfo,
 	if events := RequestPolicy(ctx).Events(); len(events) > 0 {
 		other.SetAdmin("request_policy", events)
 	}
+	// A cached-token count of zero is ambiguous on its own: the prompt may not
+	// have been cacheable, the client may have sent no hint, or the prefix may
+	// have moved. The converter records what it saw so the log can be read
+	// afterwards instead of guessed at.
+	if state := common.GetContextKeyStringMap(ctx, constant.ContextKeyPromptCacheKeyState); len(state) > 0 {
+		other.SetAdmin("prompt_cache", state)
+	}
 }
 
 func GenerateTextOtherInfo(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, modelRatio, groupRatio, completionRatio float64,
