@@ -60,7 +60,7 @@ const appearanceSchema = z.object({
   backgroundBlurOpacity: z.coerce.number().min(0).max(100).default(40),
   legalBackgroundEnabled: z.boolean(),
   authBackgroundEnabled: z.boolean(),
-  authPageStyle: z.enum(['centered', 'split']),
+  authPageStyle: z.enum(['centered', 'split', 'steve']),
   authSplitImage: z.string(),
   defaultTheme: z.enum(['system', 'light', 'dark']),
   defaultThemeOverride: z.enum(['none', 'light', 'dark']),
@@ -312,11 +312,14 @@ export function AppearanceSection({ defaultValues }: AppearanceSectionProps) {
                         <SelectItem value='split'>
                           {t('Two-column with illustration')}
                         </SelectItem>
+                        <SelectItem value='steve'>
+                          {t('Minimal (no glass, no backdrop)')}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>
                       {t(
-                        'The two-column layout collapses to the centered form below the large breakpoint.'
+                        'The two-column layout collapses to the centered form below the large breakpoint. The minimal layout drops the frosted panel and the background image, drawing the form directly on a plain surface.'
                       )}
                     </FormDescription>
                   </FormItem>

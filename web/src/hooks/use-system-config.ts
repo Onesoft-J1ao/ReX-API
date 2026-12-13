@@ -120,7 +120,7 @@ function normalizeAppearance(
       value?.auth_background_enabled ?? defaults.authBackgroundEnabled,
     authPageStyle: enumValue(
       value?.auth_page_style,
-      ['centered', 'split'],
+      ['centered', 'split', 'steve'],
       defaults.authPageStyle
     ),
     authSplitImage: value?.auth_split_image?.trim() || '',
