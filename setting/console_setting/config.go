@@ -381,7 +381,7 @@ func ValidatePublicOption(key, value string) error {
 	case "default_theme_preset":
 		return validateEnum(value, "default", "anthropic", "simple-large", "underground", "rose-garden", "lake-view", "sunset-glow", "forest-whisper", "ocean-breeze", "lavender-dream")
 	case "default_theme_font":
-		return validateEnum(value, "default", "sans", "serif")
+		return validateEnum(value, "default", "system", "sans", "serif")
 	case "default_theme_radius":
 		return validateEnum(value, "default", "none", "sm", "md", "lg", "xl")
 	case "default_theme_scale":

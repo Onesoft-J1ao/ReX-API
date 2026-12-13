@@ -621,8 +621,17 @@ For commercial licensing, please contact support@quantumnous.com
  * active preset before writing the attribute, so the DOM always carries a
  * concrete value and CSS only needs the simple `[data-theme-font='serif']`
  * selector below (no `:not()`, no per-preset branches). */
+/* Auto resolves to the browser's default sans unless a preset names a font;
+ * an explicit Sans switches the body and the `font-sans` utility to Public
+ * Sans. `system` therefore has to be a real axis value rather than "unset":
+ * a deployment that leaves the choice on Auto should look like the browser,
+ * not like our typeface. */
+[data-theme-font='system'] {
+  --font-body: var(--font-ui-sans);
+}
 [data-theme-font='sans'] {
-  --font-body: var(--font-sans);
+  --font-ui-sans: var(--font-sans);
+  --font-body: var(--font-ui-sans);
 }
 [data-theme-font='serif'] {
   --font-body: var(--font-serif);

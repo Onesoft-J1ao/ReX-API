@@ -152,7 +152,7 @@ function normalizeAppearance(
     ),
     defaultThemeFont: enumValue(
       value?.default_theme_font,
-      ['default', 'sans', 'serif'],
+      ['default', 'system', 'sans', 'serif'],
       defaults.defaultThemeFont
     ),
     defaultThemeRadius: enumValue(
