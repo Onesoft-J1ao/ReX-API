@@ -98,6 +98,13 @@ import I59 from '@lobehub/icons/es/Recraft'
 import I60 from '@lobehub/icons/es/Replicate'
 import I61 from '@lobehub/icons/es/Runway'
 import I62 from '@lobehub/icons/es/Sora'
+import I83 from '@lobehub/icons/es/ClaudeCode'
+import I84 from '@lobehub/icons/es/Cline'
+import I85 from '@lobehub/icons/es/Codex'
+import I86 from '@lobehub/icons/es/Cursor'
+import I87 from '@lobehub/icons/es/GeminiCLI'
+import I88 from '@lobehub/icons/es/KiloCode'
+import I89 from '@lobehub/icons/es/RooCode'
 import I63 from '@lobehub/icons/es/Spark'
 import I64 from '@lobehub/icons/es/Stability'
 import I65 from '@lobehub/icons/es/Stepfun'
@@ -197,6 +204,13 @@ const ICONS: Record<string, unknown> = {
   LongCat: I80,
   OpenCode: I81,
   ZAI: I82,
+  ClaudeCode: I83,
+  Cline: I84,
+  Codex: I85,
+  Cursor: I86,
+  GeminiCLI: I87,
+  KiloCode: I88,
+  RooCode: I89,
 }
 
 export const lobeIconRegistry = ICONS
