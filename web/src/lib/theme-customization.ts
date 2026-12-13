@@ -106,7 +106,7 @@ export type ContentLayout = 'full' | 'centered'
  *   "soul" typography. Inherits across the whole UI; monospace contexts
  *   keep their own family via Tailwind preflight and `.font-mono`.
  */
-export type ThemeFont = 'default' | 'sans' | 'serif'
+export type ThemeFont = 'default' | 'system' | 'sans' | 'serif'
 
 /**
  * The resolved (non-`default`) font value applied to the DOM. The provider
@@ -114,7 +114,7 @@ export type ThemeFont = 'default' | 'sans' | 'serif'
  * needs simple attribute selectors (no `:not()` gymnastics, no per-preset
  * font branches).
  */
-export type ResolvedThemeFont = 'system' | Exclude<ThemeFont, 'default'>
+export type ResolvedThemeFont = Exclude<ThemeFont, 'default'>
 
 export type ThemeCustomization = {
   preset: ThemePreset
@@ -138,6 +138,7 @@ export const THEME_PRESET_VALUES = new Set(
 
 export const THEME_FONT_VALUES: ReadonlySet<ThemeFont> = new Set([
   'default',
+  'system',
   'sans',
   'serif',
 ])
