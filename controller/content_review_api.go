@@ -10,6 +10,7 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/gin-gonic/gin"
@@ -168,7 +169,6 @@ func DeleteContentReview(c *gin.Context) {
 // down. A second prune now reports the running one instead of starting another.
 var (
 	contentCleanupMu      sync.Mutex
-	contentCleanupRunning bool
 	contentCleanupDeleted int64
 	contentCleanupTotal   int64
 	contentCleanupCancel  context.CancelFunc
@@ -194,9 +194,7 @@ func CleanupContentReview(c *gin.Context) {
 		return
 	}
 
-	contentCleanupMu.Lock()
-	defer contentCleanupMu.Unlock()
-	if contentCleanupRunning {
+	if !service.TryLockContentCleanup() {
 		c.JSON(http.StatusConflict, gin.H{
 			"success": false,
 			"message": "清理已在进行中",
@@ -211,7 +209,6 @@ func CleanupContentReview(c *gin.Context) {
 	// 没有请求上下文的后台 ctx，但可以取消：管理员可以中途停下，退出点在校验
 	// 批与批之间，不会打断一条正在执行的 DELETE。
 	ctx, cancel := context.WithCancel(context.Background())
-	contentCleanupRunning = true
 	contentCleanupDeleted = 0
 	contentCleanupTotal = pending
 	contentCleanupCancel = cancel
@@ -223,10 +220,10 @@ func CleanupContentReview(c *gin.Context) {
 			contentCleanupMu.Unlock()
 		})
 		contentCleanupMu.Lock()
-		contentCleanupRunning = false
 		contentCleanupDeleted = deleted
 		contentCleanupCancel = nil
 		contentCleanupMu.Unlock()
+		service.UnlockContentCleanup()
 		cancel()
 		if runErr != nil {
 			common.SysError(fmt.Sprintf("content review cleanup stopped after %d rows: %v", deleted, runErr))
@@ -246,7 +243,7 @@ func GetContentCleanupProgress(c *gin.Context) {
 	contentCleanupMu.Lock()
 	defer contentCleanupMu.Unlock()
 	common.ApiSuccess(c, gin.H{
-		"running": contentCleanupRunning,
+		"running": service.ContentCleanupInProgress(),
 		"deleted": contentCleanupDeleted,
 		"total":   contentCleanupTotal,
 	})

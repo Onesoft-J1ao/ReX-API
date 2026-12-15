@@ -235,6 +235,12 @@ func geminiStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 	})
 	info.StreamStatus.RequireTerminal()
 
+	// Streams carry usage in the last chunks, so the snapshot is recorded once
+	// the accumulator is final rather than per chunk: the earlier chunks repeat
+	// the same prompt counts and taking any one of them would misreport a
+	// truncated stream as the whole request.
+	recordGeminiUpstreamUsage(c, accumulatedUsageMetadata)
+
 	if !hasBillableUsageMetadata {
 		if info.ReceivedResponseCount > 0 {
 			usage = service.ResponseText2Usage(c, responseText.String(), info.UpstreamModelName, info.GetEstimatePromptTokens())
