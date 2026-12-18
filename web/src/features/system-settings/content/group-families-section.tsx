@@ -44,6 +44,7 @@ const GROUP_FAMILIES_EXAMPLE = `[
     "id": "kimi",
     "label": "Kimi",
     "color": "#0f172a",
+    "icon": "Kimi",
     "prefixes": ["kimi"]
   },
   {
@@ -58,6 +59,8 @@ const GROUP_FAMILIES_EXAMPLE = `[
 type FamilyRule = {
   id?: unknown
   label?: unknown
+  color?: unknown
+  icon?: unknown
   prefixes?: unknown
   contains?: unknown
 }

@@ -28,8 +28,13 @@ export type GroupFamily = {
   id: string
   /** Display name shown on the collapsed row. */
   label: string
-  /** Dot colour; keeps families distinguishable without shipping logos. */
+  /**
+   * Dot colour, used only when the family names no icon. Families that map to a
+   * vendor with a brand mark show that mark instead.
+   */
   color: string
+  /** Lobe icon name for the vendor behind this family, when it has one. */
+  icon?: string
   groups: string[]
 }
 
@@ -37,6 +42,7 @@ type FamilyRule = {
   id: string
   label: string
   color: string
+  icon?: string
   /** Matched against the group name after normalising case and separators. */
   test: (normalized: string) => boolean
 }
@@ -46,12 +52,14 @@ const FAMILY_RULES: FamilyRule[] = [
     id: 'image',
     label: '图像',
     color: '#0891b2',
+    icon: 'Gemini',
     test: (n) => n.includes('image') || n.includes('生图'),
   },
   {
     id: 'chatgpt',
     label: 'ChatGPT',
     color: '#10a37f',
+    icon: 'OpenAI',
     test: (n) =>
       n.startsWith('chatgpt') || n.startsWith('codex') || n.startsWith('gpt'),
   },
@@ -59,30 +67,35 @@ const FAMILY_RULES: FamilyRule[] = [
     id: 'claude',
     label: 'Claude',
     color: '#d97757',
+    icon: 'Anthropic',
     test: (n) => n.startsWith('claude') || n.startsWith('kiro'),
   },
   {
     id: 'deepseek',
     label: 'DeepSeek',
     color: '#4d6bfe',
+    icon: 'DeepSeek',
     test: (n) => n.startsWith('deepseek') || n.startsWith('ds'),
   },
   {
     id: 'gemini',
     label: 'Gemini',
     color: '#4285f4',
+    icon: 'Gemini',
     test: (n) => n.startsWith('gemini'),
   },
   {
     id: 'grok',
     label: 'Grok',
     color: '#111827',
+    icon: 'XAI',
     test: (n) => n.startsWith('grok'),
   },
   {
     id: 'kimi',
     label: 'Kimi',
     color: '#0f172a',
+    icon: 'Kimi',
     // Only the `kimi` prefix: `K3.1限时免费` deliberately stays in the free
     // family, where it sits beside the other time-limited free groups.
     test: (n) => n.startsWith('kimi'),
@@ -155,6 +168,8 @@ export type GroupFamilyConfig = {
   id: string
   label: string
   color?: string
+  /** Lobe icon name; the row shows it instead of the colour dot. */
+  icon?: string
   prefixes?: string[]
   contains?: string[]
 }
@@ -170,6 +185,7 @@ function ruleFromConfig(config: GroupFamilyConfig): FamilyRule {
     id: config.id,
     label: config.label,
     color: config.color || FALLBACK.color,
+    icon: config.icon,
     test: (normalized) =>
       prefixes.some((prefix) => normalized.startsWith(prefix)) ||
       contains.some((term) => normalized.includes(term)),
@@ -201,6 +217,7 @@ export function groupIntoFamilies(
       id: rule.id,
       label: rule.label,
       color: rule.color,
+      icon: rule.icon,
       groups: [],
     })
   }

@@ -18,9 +18,13 @@ import (
 // underscores and hyphens, which is the same normalisation the frontend applies
 // to its built-in rules.
 type GroupFamilyRule struct {
-	ID       string   `json:"id"`
-	Label    string   `json:"label"`
-	Color    string   `json:"color"`
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	Color string `json:"color"`
+	// Icon names a vendor mark for the family row. Absent means the row keeps
+	// its colour dot, which is what an aggregate family (国模 / 自部署) needs
+	// because no single vendor's logo speaks for it.
+	Icon     string   `json:"icon,omitempty"`
 	Prefixes []string `json:"prefixes"`
 	Contains []string `json:"contains"`
 }
@@ -90,6 +94,7 @@ func NormalizeGroupFamilies(value string) (string, error) {
 			ID:       id,
 			Label:    label,
 			Color:    strings.TrimSpace(rule.Color),
+			Icon:     strings.TrimSpace(rule.Icon),
 			Prefixes: prefixes,
 			Contains: contains,
 		})

@@ -123,6 +123,34 @@ describe('group families', () => {
     expect(families.find((f) => f.id === 'gemini')).toBeUndefined()
   })
 
+
+  it('carries a vendor icon through to the family, and keeps the colour as fallback', () => {
+    const config = [
+      {
+        id: 'claude',
+        label: 'Claude',
+        color: '#d97757',
+        icon: 'Anthropic',
+        prefixes: ['claude'],
+      },
+      {
+        id: 'domestic',
+        label: '国模 / 自部署',
+        color: '#8b5cf6',
+        prefixes: ['glm'],
+      },
+    ]
+
+    const families = groupIntoFamilies(['Claude免费', 'GLM免费'], config)
+
+    // A family that names a vendor shows its mark instead of the colour dot.
+    expect(families.find((f) => f.id === 'claude')?.icon).toBe('Anthropic')
+    // One with no single vendor behind it keeps only the colour, so the sidebar
+    // still has something to draw.
+    expect(families.find((f) => f.id === 'domestic')?.icon).toBeUndefined()
+    expect(families.find((f) => f.id === 'domestic')?.color).toBe('#8b5cf6')
+  })
+
   it('falls back to the built-in rules when no config is supplied', () => {
     // Both calls must agree, and an empty array must behave like "unset".
     const implicit = groupIntoFamilies(['Kimi免费', 'default'])
