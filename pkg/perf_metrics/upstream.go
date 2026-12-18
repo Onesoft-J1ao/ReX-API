@@ -245,7 +245,12 @@ func UpstreamMirrorRow(source, localGroup, modelName string, hours int) (GroupMo
 	if !ok {
 		return GroupModelSummary{}, false
 	}
-	mirror, found := findUpstreamModel(summary.Models, modelName)
+	// A local model may be sold under a name the upstream does not use: a dated
+	// build ("-1214") is advertised locally while the supplier keys the same
+	// model without the suffix, and the channel mapping is what bridges them.
+	// Resolving through it first keeps such a row mirrored instead of leaving the
+	// group blank on a name the upstream summary never carries.
+	mirror, found := findUpstreamModel(summary.Models, upstreamModelNameForRow(localGroup, source, modelName))
 	if !found {
 		return GroupModelSummary{}, false
 	}
@@ -654,4 +659,34 @@ func requestUpstreamDetail(ctx context.Context, url string) (QueryResult, error)
 		return QueryResult{}, errors.New("upstream detail reported failure")
 	}
 	return envelope.Data, nil
+}
+
+// upstreamModelNameForRow resolves the name the supplier uses for a model this
+// group sells, via the channel model mapping that routes it.
+//
+// The mapping lives on the channel, and one local model can be served by several
+// channels with different mappings. A name that resolves for none of them is
+// returned unchanged, so a group without a mapping behaves exactly as before.
+func upstreamModelNameForRow(localGroup, source, localModel string) string {
+	// A caller that only merges a mirrored summary may run with no database
+	// opened, and the lookup reads through the shared handle.
+	if model.DB == nil {
+		return localModel
+	}
+	mappings, err := model.GetEnabledGroupModelMappings([]string{localGroup})
+	if err != nil {
+		return localModel
+	}
+	for _, m := range mappings {
+		if m.ModelName != localModel || m.UpstreamModelName == "" {
+			continue
+		}
+		// Only an entry served by this source describes this row; a channel on a
+		// different upstream would name a model this source never listed.
+		if upstreamSourceForBaseURL(m.BaseURL) != source {
+			continue
+		}
+		return m.UpstreamModelName
+	}
+	return localModel
 }
