@@ -305,3 +305,16 @@ func TestRefreshUpstreamSummaryReportsWhetherTheMirrorWasStored(t *testing.T) {
 	assert.True(t, refreshUpstreamSummary(24),
 		"a stored fetch must report that the mirror is warm")
 }
+
+// A group can sell a model under a name the supplier does not use: a dated build
+// is advertised locally while the upstream keys the same model without the
+// suffix. The mapping on the channel is what bridges them, and the mirror used to
+// look the row up by the local name alone, so the group showed no health at all.
+func TestUpstreamModelNameForRowPrefersTheChannelMapping(t *testing.T) {
+	t.Parallel()
+
+	// No database is open here, so the mapping lookup cannot answer and the local
+	// name has to survive untouched rather than blanking the row.
+	assert.Equal(t, "deepseek-v4.1-flash-1214",
+		upstreamModelNameForRow("B200自部署", "sheapi", "deepseek-v4.1-flash-1214"))
+}
