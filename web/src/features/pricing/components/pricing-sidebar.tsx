@@ -281,10 +281,22 @@ function GroupSection(props: {
                       !open && '-rotate-90'
                     )}
                   />
-                  <span
-                    className='size-1.5 shrink-0 rounded-full'
-                    style={{ backgroundColor: family.color }}
-                  />
+                  {family.icon ? (
+                    // The vendor's own mark instead of a colour: a row of
+                    // families is a list of companies, and a logo is what a
+                    // visitor recognises faster than a hue they have to learn.
+                    <span
+                      aria-hidden='true'
+                      className='flex size-3.5 shrink-0 items-center justify-center'
+                    >
+                      {getLobeIcon(family.icon, 14)}
+                    </span>
+                  ) : (
+                    <span
+                      className='size-1.5 shrink-0 rounded-full'
+                      style={{ backgroundColor: family.color }}
+                    />
+                  )}
                   <span className='truncate font-medium'>{family.label}</span>
                   <span className='text-muted-foreground ml-auto shrink-0 tabular-nums'>
                     {family.groups.length}

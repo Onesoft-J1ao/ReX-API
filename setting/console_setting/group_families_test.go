@@ -3,6 +3,7 @@ package console_setting
 import (
 	"testing"
 
+	"github.com/QuantumNous/new-api/common"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -76,4 +77,26 @@ func TestNormalizeFamilyTermStripsSeparators(t *testing.T) {
 	// rule or in the group name cannot make a rule miss.
 	assert.Equal(t, "goplan", normalizeFamilyTerm(" Go_Plan "))
 	assert.Equal(t, "kimi免费", normalizeFamilyTerm("Kimi-免费"))
+}
+
+// The normaliser rebuilds each rule from a fixed field list, so a field the list
+// does not name is dropped on save. `icon` names the vendor mark the sidebar row
+// draws instead of its colour dot, and losing it turned every family back into a
+// dot the moment an operator saved the form.
+func TestNormalizeGroupFamiliesKeepsTheVendorIcon(t *testing.T) {
+	out, err := NormalizeGroupFamilies(`[
+		{"id":"claude","label":"Claude","color":"#d97757","icon":"Anthropic","prefixes":["claude"]},
+		{"id":"domestic","label":"国模 / 自部署","color":"#8b5cf6","prefixes":["glm"]}
+	]`)
+	require.NoError(t, err)
+
+	var rules []GroupFamilyRule
+	require.NoError(t, common.UnmarshalJsonStr(out, &rules))
+	require.Len(t, rules, 2)
+
+	assert.Equal(t, "Anthropic", rules[0].Icon)
+	// A family with no single vendor behind it simply has no icon; the colour
+	// still survives so the row can be drawn.
+	assert.Empty(t, rules[1].Icon)
+	assert.Equal(t, "#8b5cf6", rules[1].Color)
 }
