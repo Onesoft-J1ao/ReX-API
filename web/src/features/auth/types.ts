@@ -162,6 +162,12 @@ export interface SystemStatus {
     notice_popup_mode?: 'home' | 'dashboard' | 'both'
     notice_popup_on_dashboard?: boolean
     notice_header_button_mode?: 'popover' | 'dialog'
+    new_user_notice_enabled?: boolean
+    new_user_notice_max_age_days?: number
+    new_user_notice_title?: string
+    new_user_notice_content?: string
+    new_user_notice_link_url?: string
+    new_user_notice_link_text?: string
     status_check_announcement?: string
     playground?: PlaygroundPublicSettings
     [key: string]: unknown
@@ -230,6 +236,12 @@ export interface SystemStatus {
   notice_popup_mode?: 'home' | 'dashboard' | 'both'
   notice_popup_on_dashboard?: boolean
   notice_header_button_mode?: 'popover' | 'dialog'
+  new_user_notice_enabled?: boolean
+  new_user_notice_max_age_days?: number
+  new_user_notice_title?: string
+  new_user_notice_content?: string
+  new_user_notice_link_url?: string
+  new_user_notice_link_text?: string
   support_enabled?: boolean
   status_check_announcement?: string
   playground?: PlaygroundPublicSettings

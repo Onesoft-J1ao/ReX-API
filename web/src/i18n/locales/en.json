@@ -8268,6 +8268,17 @@
     "Upstream model (optional)": "Upstream model (optional)",
     "Response model (optional)": "Response model (optional)",
     "Remove rule": "Remove rule",
-    "Save model name rewrite": "Save model name rewrite"
+    "Save model name rewrite": "Save model name rewrite",
+    "New User Notice": "New User Notice",
+    "Show a welcome notice to recently registered users.": "Show a welcome notice to recently registered users.",
+    "Enable new user notice": "Enable new user notice",
+    "Shown once per user, then dismissed on the device.": "Shown once per user, then dismissed on the device.",
+    "Account age window (days)": "Account age window (days)",
+    "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.": "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.",
+    "Supports Markdown, and HTML when the content starts with HTML tags.": "Supports Markdown, and HTML when the content starts with HTML tags.",
+    "Link URL": "Link URL",
+    "Relative path such as /wallet, or an http(s) URL.": "Relative path such as /wallet, or an http(s) URL.",
+    "Link text": "Link text",
+    "Save new user notice": "Save new user notice"
   }
 }

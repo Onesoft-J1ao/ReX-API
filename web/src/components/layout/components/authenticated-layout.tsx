@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useState } from 'react'
 
+import { NewUserPopup } from '@/components/new-user-popup'
 import { NoticeDialog } from '@/components/notice-dialog'
 import { AnimatedOutlet } from '@/components/page-transition'
 import { SkipToMain } from '@/components/skip-to-main'
@@ -106,6 +107,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
               }}
             />
             <NoticeDialog />
+            <NewUserPopup />
             <div className='flex min-h-0 w-full flex-1'>
               <AppSidebar />
               <SidebarInset
