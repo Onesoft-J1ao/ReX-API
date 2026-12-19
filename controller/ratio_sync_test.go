@@ -8,6 +8,7 @@ import (
 	"github.com/QuantumNous/new-api/setting/billing_setting"
 	"github.com/QuantumNous/new-api/setting/config"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/QuantumNous/new-api/setting/system_setting"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -126,6 +127,20 @@ func TestPricingSyncCompleteSourcesAndArrayFormats(t *testing.T) {
 			TestResults []dto.TestResult `json:"test_results"`
 		}
 	}
+	// The sync endpoint now applies the same fetch policy as every other
+	// operator-supplied URL, and this fixture points at a loopback httptest
+	// server on an ephemeral port. Open both gates for the duration of the test
+	// so it keeps exercising the sync itself rather than the address filter.
+	fetchSetting := system_setting.GetFetchSetting()
+	previousAllowPrivate := fetchSetting.AllowPrivateIp
+	previousPorts := fetchSetting.AllowedPorts
+	fetchSetting.AllowPrivateIp = true
+	fetchSetting.AllowedPorts = nil
+	t.Cleanup(func() {
+		fetchSetting.AllowPrivateIp = previousAllowPrivate
+		fetchSetting.AllowedPorts = previousPorts
+	})
+
 	body := map[string]any{"upstreams": []map[string]any{
 		{"id": 1, "name": "Expressions", "base_url": server.URL, "endpoint": "/ratio_config"},
 		{"id": 2, "name": "Legacy", "base_url": server.URL, "endpoint": "/pricing"},

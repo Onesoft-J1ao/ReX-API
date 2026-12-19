@@ -21,6 +21,7 @@ import (
 
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/billing_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 	"github.com/samber/lo"
@@ -254,13 +255,35 @@ func FetchUpstreamRatios(c *gin.Context) {
 
 	if len(req.Upstreams) > 0 {
 		for _, u := range req.Upstreams {
-			if strings.HasPrefix(u.BaseURL, "http") {
-				if u.Endpoint == "" {
-					u.Endpoint = defaultEndpoint
-				}
-				u.BaseURL = strings.TrimRight(u.BaseURL, "/")
-				upstreams = append(upstreams, u)
+			if !strings.HasPrefix(u.BaseURL, "http") {
+				continue
 			}
+			// The caller supplies this address, and the server fetches it. A
+			// scheme prefix says nothing about where it points, so it has to pass
+			// the same fetch policy every other operator-supplied URL does --
+			// otherwise the sync endpoint is a way to make the gateway issue
+			// requests at internal hosts and report back what answered.
+			if err := service.ValidateSSRFProtectedFetchURL(u.BaseURL); err != nil {
+				c.JSON(http.StatusBadRequest, gin.H{
+					"success": false,
+					"message": fmt.Sprintf("upstream base_url %q failed validation: %v", u.BaseURL, err),
+				})
+				return
+			}
+			if strings.HasPrefix(u.Endpoint, "http") {
+				if err := service.ValidateSSRFProtectedFetchURL(u.Endpoint); err != nil {
+					c.JSON(http.StatusBadRequest, gin.H{
+						"success": false,
+						"message": fmt.Sprintf("upstream endpoint %q failed validation: %v", u.Endpoint, err),
+					})
+					return
+				}
+			}
+			if u.Endpoint == "" {
+				u.Endpoint = defaultEndpoint
+			}
+			u.BaseURL = strings.TrimRight(u.BaseURL, "/")
+			upstreams = append(upstreams, u)
 		}
 	} else if len(req.ChannelIDs) > 0 {
 		intIds := make([]int, 0, len(req.ChannelIDs))
