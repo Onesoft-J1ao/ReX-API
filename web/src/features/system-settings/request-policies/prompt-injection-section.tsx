@@ -95,8 +95,11 @@ export function PromptInjectionSection(props: PromptInjectionSectionProps) {
   const storedEnabled = props.defaultValues['prompt_setting.enabled']
   const storedPrompt = props.defaultValues['prompt_setting.prompt']
   const storedGroups = props.defaultValues['prompt_setting.groups']
-  const storedGroupPrompts = parseGroupPrompts(
+  const storedGroupPromptsRaw =
     props.defaultValues['prompt_setting.group_prompts']
+  const storedGroupPrompts = useMemo(
+    () => parseGroupPrompts(storedGroupPromptsRaw),
+    [storedGroupPromptsRaw]
   )
   const defaults = useMemo<PromptInjectionFormValues>(
     () => ({
