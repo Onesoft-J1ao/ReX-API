@@ -35,6 +35,7 @@ export function isResponseModelMismatch(
   observation: ResponseModelObservation | undefined
 ): boolean {
   if (!observation) return false
+  if (observation.rewritten) return false
   const returned = (observation.returned_model ?? '').toLowerCase()
   if (returned.trim() === '') return false
   for (const candidate of [

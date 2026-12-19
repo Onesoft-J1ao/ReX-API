@@ -210,6 +210,7 @@ export interface LogOtherData {
     requested_model: string
     upstream_model: string
     returned_model: string
+    rewritten?: boolean
   }
   audio_ratio?: number
   audio_completion_ratio?: number
