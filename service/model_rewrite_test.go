@@ -6,6 +6,8 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
+	"github.com/QuantumNous/new-api/model"
+	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/setting/config"
 	"github.com/QuantumNous/new-api/setting/model_rewrite_setting"
 	"github.com/gin-gonic/gin"
@@ -60,4 +62,25 @@ func TestRewriteResponseModelLeavesInvalidJSONUnchanged(t *testing.T) {
 	body := []byte("not-json")
 
 	require.Equal(t, body, RewriteResponseModelOrOriginal(c, body))
+}
+
+func TestAppendResponseModelLogInfoRecordsRewrittenResponseModel(t *testing.T) {
+	setModelRewriteForTest(t, true, false, `[{"request_model":"alias","upstream_model":"real","response_model":"display"}]`)
+	info := &relaycommon.RelayInfo{
+		OriginModelName: "alias",
+		ChannelMeta:     &relaycommon.ChannelMeta{UpstreamModelName: "real", IsModelMapped: true},
+	}
+	info.ObserveResponseModel("real")
+	other := model.NewLogOther()
+
+	AppendResponseModelLogInfo(info, other)
+
+	require.Equal(t, relaycommon.ResponseModel{
+		RequestedModel: "alias",
+		UpstreamModel:  "real",
+		ReturnedModel:  "display",
+		Rewritten:      true,
+	}, other.Snapshot()["response_model"])
+	require.False(t, info.ResponseModel.Rewritten)
+	require.Equal(t, "real", info.ResponseModel.ReturnedModel)
 }

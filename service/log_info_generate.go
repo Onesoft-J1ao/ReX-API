@@ -13,6 +13,7 @@ import (
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/QuantumNous/new-api/setting/model_rewrite_setting"
 	hosttypes "github.com/QuantumNous/new-api/types"
 
 	"github.com/gin-gonic/gin"
@@ -159,12 +160,17 @@ func AppendResponseModelLogInfo(relayInfo *relaycommon.RelayInfo, other *model.L
 		return
 	}
 	observation := relayInfo.ResponseModel
-	if observation.ReturnedModel == observation.RequestedModel &&
-		(observation.UpstreamModel == "" || observation.UpstreamModel == observation.RequestedModel) &&
+	logged := *observation
+	if target := model_rewrite_setting.GetResponseModel(observation.RequestedModel); target != "" {
+		logged.ReturnedModel = target
+		logged.Rewritten = true
+	}
+	if logged.ReturnedModel == logged.RequestedModel &&
+		(logged.UpstreamModel == "" || logged.UpstreamModel == logged.RequestedModel) &&
 		(relayInfo.ChannelMeta == nil || !relayInfo.IsModelMapped) {
 		return
 	}
-	other.SetPublic("response_model", *observation)
+	other.SetPublic("response_model", logged)
 }
 
 func appendParamOverrideInfo(relayInfo *relaycommon.RelayInfo, other *model.LogOther) {

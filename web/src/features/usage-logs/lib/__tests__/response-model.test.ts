@@ -87,4 +87,16 @@ describe('isResponseModelMismatch', () => {
     expect(isResponseModelMismatch(undefined)).toBe(false)
     expect(isResponseModelMismatch(observation(''))).toBe(false)
   })
+
+  test('does not warn when an operator response rewrite replaced the model', () => {
+    expect(
+      isResponseModelMismatch(
+        observation('deepseek-v4.1-flash-uncensored', {
+          requested_model: 'deepseek-v4.1-flash-1214-uncensored',
+          upstream_model: 'deepseek-v4.1-flash-1214',
+          rewritten: true,
+        })
+      )
+    ).toBe(false)
+  })
 })

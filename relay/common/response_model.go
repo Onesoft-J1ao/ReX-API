@@ -10,6 +10,10 @@ type ResponseModel struct {
 	RequestedModel string `json:"requested_model"`
 	UpstreamModel  string `json:"upstream_model"`
 	ReturnedModel  string `json:"returned_model"`
+	// Rewritten marks an observation whose delivered model was replaced by an
+	// operator-configured response rewrite. The logged ReturnedModel then holds
+	// the delivered name, so the upstream declaration is no longer a mismatch.
+	Rewritten bool `json:"rewritten,omitempty"`
 }
 
 // matches reports whether an upstream declaration is compatible with the
@@ -30,7 +34,7 @@ func (r *ResponseModel) matches(model string) bool {
 // Mismatch reports whether the retained upstream declaration disagrees with
 // both the requested and upstream models.
 func (r *ResponseModel) Mismatch() bool {
-	return r != nil && r.ReturnedModel != "" && !r.matches(r.ReturnedModel)
+	return r != nil && !r.Rewritten && r.ReturnedModel != "" && !r.matches(r.ReturnedModel)
 }
 
 // ObserveResponseModel retains the first differing model for inspection, with
