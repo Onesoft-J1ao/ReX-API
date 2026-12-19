@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -73,4 +74,29 @@ func TestResolveClientIPRejectsMalformedHeaderValue(t *testing.T) {
 	})
 
 	assert.Equal(t, "127.0.0.1", *seen)
+}
+
+// The header this gate trusts is set by the caller, so the only safe peer is one
+// the public cannot reach. A container bridge address is reachable whenever the
+// API is published on the host, and this deployment runs exactly that shape: nginx
+// on the host forwards to the container over the bridge. Trusting the whole
+// private range there let a direct caller set the header and choose its own
+// client IP, which the audit reproduced against the live origin.
+func TestTrustedPeerCIDRsTrustLoopbackOnly(t *testing.T) {
+	reachesEveryone := func(raw string) bool {
+		for _, block := range trustedPeerCIDRs {
+			if block.Contains(net.ParseIP(raw)) {
+				return true
+			}
+		}
+		return false
+	}
+
+	assert.True(t, reachesEveryone("127.0.0.1"), "loopback stays trusted")
+	assert.True(t, reachesEveryone("::1"), "IPv6 loopback stays trusted")
+
+	for _, addr := range []string{"172.18.0.1", "10.0.0.5", "192.168.1.10", "172.16.0.1"} {
+		assert.False(t, reachesEveryone(addr),
+			"%s must not be trusted to speak for the visitor: it is reachable from outside this host", addr)
+	}
 }

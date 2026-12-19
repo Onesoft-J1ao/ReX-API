@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net"
+	"os"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -54,18 +55,34 @@ func isTrustedPeer(ip net.IP) bool {
 	return false
 }
 
-// trustedPeerCIDRs mirrors the loopback and private ranges a tunnel or reverse
-// proxy connects from.
+// trustedPeerCIDRs are the peers allowed to speak for the visitor.
+//
+// Loopback only. The header this gate protects is set by the client, so the
+// question is not "is the peer a proxy" but "could the public reach this peer
+// directly". A container bridge (172.18.0.1) and the private ranges generally are
+// reachable whenever the API is published on the host, which is exactly how this
+// deployment runs: nginx on the host forwards to the container over the bridge.
+// Trusting the whole private range there let any caller set the header and have
+// the gateway believe it — the audit found precisely that, with a spoofed address
+// landing in the access log over a direct connection to the origin.
+//
+// A deployment that terminates a tunnel on a private address instead must opt in
+// through CLIENT_IP_TRUSTED_PEERS rather than inheriting the trust.
 var trustedPeerCIDRs = func() []*net.IPNet {
-	parsed := make([]*net.IPNet, 0, 8)
-	for _, raw := range []string{
+	raws := []string{
 		"127.0.0.0/8",
 		"::1/128",
-		"10.0.0.0/8",
-		"172.16.0.0/12",
-		"192.168.0.0/16",
-		"fc00::/7",
-	} {
+	}
+	if extra := strings.TrimSpace(os.Getenv("CLIENT_IP_TRUSTED_PEERS")); extra != "" {
+		for _, part := range strings.Split(extra, ",") {
+			raws = append(raws, strings.TrimSpace(part))
+		}
+	}
+	parsed := make([]*net.IPNet, 0, len(raws))
+	for _, raw := range raws {
+		if raw == "" {
+			continue
+		}
 		if _, block, err := net.ParseCIDR(raw); err == nil {
 			parsed = append(parsed, block)
 		}
