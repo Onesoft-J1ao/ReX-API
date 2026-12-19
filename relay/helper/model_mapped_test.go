@@ -69,7 +69,10 @@ func TestModelMappedHelperAppliesConfiguredUpstreamRewrite(t *testing.T) {
 		}))
 	})
 	c, _ := gin.CreateTestContext(nil)
-	info := &relaycommon.RelayInfo{OriginModelName: "alias", UpstreamModelName: "alias"}
+	info := &relaycommon.RelayInfo{
+		OriginModelName: "alias",
+		ChannelMeta:     &relaycommon.ChannelMeta{UpstreamModelName: "alias"},
+	}
 	request := &dto.GeneralOpenAIRequest{}
 
 	require.NoError(t, ModelMappedHelper(c, info, request))
