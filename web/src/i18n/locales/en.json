@@ -8244,5 +8244,15 @@
   "Window": "Window",
   "The counter resets once this much time passes without a new attempt.": "The counter resets once this much time passes without a new attempt.",
   "seconds": "seconds",
-  "Save login rate limit": "Save login rate limit"
+  "Save login rate limit": "Save login rate limit",
+  "Prompt Injection": "Prompt Injection",
+  "Prepend an operator system prompt to matching chat requests before they are forwarded upstream.": "Prepend an operator system prompt to matching chat requests before they are forwarded upstream.",
+  "Enable prompt injection": "Enable prompt injection",
+  "Only requests routed to a matching group receive the prompt.": "Only requests routed to a matching group receive the prompt.",
+  "Target groups": "Target groups",
+  "Comma-separated group names. Leave empty to apply to every group.": "Comma-separated group names. Leave empty to apply to every group.",
+  "Prepended prompt": "Prepended prompt",
+  "Enter the prompt prepended at the top": "Enter the prompt prepended at the top",
+  "Inserted at the very top of the system prompt; existing system content stays below it.": "Inserted at the very top of the system prompt; existing system content stays below it.",
+  "Save prompt injection": "Save prompt injection"
 }

@@ -48,6 +48,7 @@ func prepareResponsesRequestInput(c *gin.Context, info *relaycommon.RelayInfo, r
 	if err := helper.ApplyReasoningModelSuffix(c, info, request); err != nil {
 		return nil, newConvertRequestFailedError(c, info, err)
 	}
+	helper.PrependSystemPromptForResponses(c, info, request)
 	remoteCompactV2, err := helper.PrepareSimulatedRemoteCompactV2Request(request, info.ChannelSetting.SimulateRemoteCompactV2)
 	if err != nil {
 		return nil, types.NewError(err, types.ErrorCodeInvalidRequest, types.ErrOptionWithSkipRetry(), types.ErrOptionWithStatusCode(http.StatusBadRequest))

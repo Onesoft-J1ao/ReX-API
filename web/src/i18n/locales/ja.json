@@ -8178,5 +8178,15 @@
   "Window": "時間枠",
   "The counter resets once this much time passes without a new attempt.": "この時間が経過して新しい試行がなければカウントはリセットされます。",
   "seconds": "秒",
-  "Save login rate limit": "制限を保存"
+  "Save login rate limit": "制限を保存",
+  "Prompt Injection": "プロンプト注入",
+  "Prepend an operator system prompt to matching chat requests before they are forwarded upstream.": "一致するチャットリクエストを上流へ転送する前に、運営者が設定したシステムプロンプトを先頭に追加します。",
+  "Enable prompt injection": "プロンプト注入を有効にする",
+  "Only requests routed to a matching group receive the prompt.": "一致するグループにルーティングされたリクエストにのみプロンプトが適用されます。",
+  "Target groups": "対象グループ",
+  "Comma-separated group names. Leave empty to apply to every group.": "グループ名をカンマで区切って入力します。空欄ならすべてのグループに適用されます。",
+  "Prepended prompt": "先頭に追加するプロンプト",
+  "Enter the prompt prepended at the top": "先頭に追加するプロンプトを入力してください",
+  "Inserted at the very top of the system prompt; existing system content stays below it.": "システムプロンプトの先頭に挿入され、既存のシステム内容はその下に残ります。",
+  "Save prompt injection": "プロンプト注入を保存"
 }

@@ -286,6 +286,12 @@ export function useSidebarData(): SidebarData {
             activeUrls: ['/system-settings'],
             icon: Settings,
           },
+          {
+            title: t('Prompt Injection'),
+            url: '/system-settings/request-policies/prompt',
+            icon: MessageSquare,
+            requiredRole: ROLE.SUPER_ADMIN,
+          },
           ...customItems('admin'),
         ],
       },

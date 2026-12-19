@@ -45,6 +45,8 @@ func ClaudeHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *typ
 	if adaptor == nil {
 		return types.NewError(fmt.Errorf("invalid api type: %d", info.ApiType), types.ErrorCodeInvalidApiType, types.ErrOptionWithSkipRetry())
 	}
+	helper.PrependSystemPromptForClaude(c, info, request)
+
 	adaptor.Init(info)
 
 	if request.MaxTokens == nil || *request.MaxTokens == 0 {

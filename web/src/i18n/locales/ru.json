@@ -8178,5 +8178,15 @@
   "Window": "Период",
   "The counter resets once this much time passes without a new attempt.": "Счётчик сбрасывается, если за это время не было новых попыток.",
   "seconds": "секунд",
-  "Save login rate limit": "Сохранить ограничение"
+  "Save login rate limit": "Сохранить ограничение",
+  "Prompt Injection": "Внедрение промпта",
+  "Prepend an operator system prompt to matching chat requests before they are forwarded upstream.": "Добавляет системный промпт оператора в начало подходящих чат-запросов перед отправкой наверх.",
+  "Enable prompt injection": "Включить внедрение промпта",
+  "Only requests routed to a matching group receive the prompt.": "Промпт получают только запросы, направленные в совпадающую группу.",
+  "Target groups": "Целевые группы",
+  "Comma-separated group names. Leave empty to apply to every group.": "Имена групп через запятую. Оставьте пустым для применения ко всем группам.",
+  "Prepended prompt": "Добавляемый промпт",
+  "Enter the prompt prepended at the top": "Введите промпт, добавляемый в начало",
+  "Inserted at the very top of the system prompt; existing system content stays below it.": "Вставляется в самое начало системного промпта; существующее содержимое остаётся ниже.",
+  "Save prompt injection": "Сохранить внедрение промпта"
 }

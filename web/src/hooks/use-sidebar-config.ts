@@ -127,6 +127,10 @@ const URL_TO_CONFIG_MAP: Record<string, { section: string; module: string }> = {
   '/refunds': { section: 'admin', module: 'subscription' },
   '/system-settings': { section: 'admin', module: 'setting' },
   '/system-settings/site': { section: 'admin', module: 'setting' },
+  '/system-settings/request-policies/prompt': {
+    section: 'admin',
+    module: 'setting',
+  },
 }
 
 /**
