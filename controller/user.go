@@ -1557,6 +1557,35 @@ type UpdateUserSettingRequest struct {
 	ExcludeFromLeaderboard           *bool   `json:"exclude_from_leaderboard,omitempty"`
 }
 
+// isValidNotifyURLScheme reports whether a notify URL uses http or https.
+//
+// `url.ParseRequestURI` accepts any absolute URI, including `file://`, `gopher://`
+// and `data://`. Every notifier here issues an HTTP request, so a value that is
+// not an http(s) URL can never be a working address — and accepting one only
+// widens what the stored setting allows.
+func isValidNotifyURLScheme(rawURL string) bool {
+	parsed, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil {
+		return false
+	}
+	return parsed.Scheme == "http" || parsed.Scheme == "https"
+}
+
+// validateNotifyURL applies the full policy to a notify address: an http(s)
+// scheme and the same internal-address filter every other operator-supplied URL
+// goes through. These URLs are stored per user and fetched by the server on the
+// user's behalf, so without the second check any account can point the gateway at
+// an internal host and use the request as a probe.
+func validateNotifyURL(rawURL string) error {
+	if !isValidNotifyURLScheme(rawURL) {
+		return fmt.Errorf("notify url must be http or https")
+	}
+	if _, err := url.ParseRequestURI(rawURL); err != nil {
+		return err
+	}
+	return service.ValidateSSRFProtectedFetchURL(rawURL)
+}
+
 func UpdateUserSetting(c *gin.Context) {
 	var req UpdateUserSettingRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -1582,8 +1611,8 @@ func UpdateUserSetting(c *gin.Context) {
 			common.ApiErrorI18n(c, i18n.MsgSettingWebhookEmpty)
 			return
 		}
-		// 验证URL格式
-		if _, err := url.ParseRequestURI(req.WebhookUrl); err != nil {
+		// 验证URL格式与目标地址
+		if err := validateNotifyURL(req.WebhookUrl); err != nil {
 			common.ApiErrorI18n(c, i18n.MsgSettingWebhookInvalid)
 			return
 		}
@@ -1604,14 +1633,9 @@ func UpdateUserSetting(c *gin.Context) {
 			common.ApiErrorI18n(c, i18n.MsgSettingBarkUrlEmpty)
 			return
 		}
-		// 验证URL格式
-		if _, err := url.ParseRequestURI(req.BarkUrl); err != nil {
+		// 验证URL格式与目标地址
+		if err := validateNotifyURL(req.BarkUrl); err != nil {
 			common.ApiErrorI18n(c, i18n.MsgSettingBarkUrlInvalid)
-			return
-		}
-		// 检查是否是HTTP或HTTPS
-		if !strings.HasPrefix(req.BarkUrl, "https://") && !strings.HasPrefix(req.BarkUrl, "http://") {
-			common.ApiErrorI18n(c, i18n.MsgSettingUrlMustHttp)
 			return
 		}
 	}
@@ -1626,14 +1650,9 @@ func UpdateUserSetting(c *gin.Context) {
 			common.ApiErrorI18n(c, i18n.MsgSettingGotifyTokenEmpty)
 			return
 		}
-		// 验证URL格式
-		if _, err := url.ParseRequestURI(req.GotifyUrl); err != nil {
+		// 验证URL格式与目标地址
+		if err := validateNotifyURL(req.GotifyUrl); err != nil {
 			common.ApiErrorI18n(c, i18n.MsgSettingGotifyUrlInvalid)
-			return
-		}
-		// 检查是否是HTTP或HTTPS
-		if !strings.HasPrefix(req.GotifyUrl, "https://") && !strings.HasPrefix(req.GotifyUrl, "http://") {
-			common.ApiErrorI18n(c, i18n.MsgSettingUrlMustHttp)
 			return
 		}
 	}
