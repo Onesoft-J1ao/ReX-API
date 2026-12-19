@@ -92,21 +92,20 @@ function parseGroupPrompts(raw: string): Array<{ group: string; prompt: string }
 export function PromptInjectionSection(props: PromptInjectionSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
+  const storedEnabled = props.defaultValues['prompt_setting.enabled']
+  const storedPrompt = props.defaultValues['prompt_setting.prompt']
+  const storedGroups = props.defaultValues['prompt_setting.groups']
+  const storedGroupPrompts = parseGroupPrompts(
+    props.defaultValues['prompt_setting.group_prompts']
+  )
   const defaults = useMemo<PromptInjectionFormValues>(
     () => ({
-      enabled: props.defaultValues['prompt_setting.enabled'],
-      prompt: props.defaultValues['prompt_setting.prompt'],
-      groups: props.defaultValues['prompt_setting.groups'],
-      groupPrompts: parseGroupPrompts(
-        props.defaultValues['prompt_setting.group_prompts']
-      ),
+      enabled: storedEnabled,
+      prompt: storedPrompt,
+      groups: storedGroups,
+      groupPrompts: storedGroupPrompts,
     }),
-    [
-      props.defaultValues['prompt_setting.enabled'],
-      props.defaultValues['prompt_setting.prompt'],
-      props.defaultValues['prompt_setting.groups'],
-      props.defaultValues['prompt_setting.group_prompts'],
-    ]
+    [storedEnabled, storedPrompt, storedGroups, storedGroupPrompts]
   )
   const form = useForm<PromptInjectionFormValues>({
     resolver: zodResolver(promptInjectionSchema),
@@ -128,19 +127,38 @@ export function PromptInjectionSection(props: PromptInjectionSectionProps) {
         prompt: entry.prompt,
       }))
       .filter((entry) => entry.group !== '')
-    const changes: Array<[string, string | boolean]> = [
-      ['prompt_setting.enabled', values.enabled],
-      ['prompt_setting.prompt', values.prompt],
-      ['prompt_setting.groups', values.groups],
-      ['prompt_setting.group_prompts', JSON.stringify(groupPrompts)],
+    const changes: Array<{
+      key: string
+      value: string | boolean
+      stored: string | boolean
+    }> = [
+      {
+        key: 'prompt_setting.enabled',
+        value: values.enabled,
+        stored: storedEnabled,
+      },
+      {
+        key: 'prompt_setting.prompt',
+        value: values.prompt,
+        stored: storedPrompt,
+      },
+      {
+        key: 'prompt_setting.groups',
+        value: values.groups,
+        stored: storedGroups,
+      },
+      {
+        key: 'prompt_setting.group_prompts',
+        value: JSON.stringify(groupPrompts),
+        stored: JSON.stringify(storedGroupPrompts),
+      },
     ]
-    for (const [key, value] of changes) {
-      const stored =
-        key === 'prompt_setting.group_prompts'
-          ? JSON.stringify(parseGroupPrompts(props.defaultValues['prompt_setting.group_prompts']))
-          : props.defaultValues[key as keyof PromptInjectionSectionProps['defaultValues']]
-      if (value !== stored) {
-        await updateOption.mutateAsync({ key, value })
+    for (const change of changes) {
+      if (change.value !== change.stored) {
+        await updateOption.mutateAsync({
+          key: change.key,
+          value: change.value,
+        })
       }
     }
   }
