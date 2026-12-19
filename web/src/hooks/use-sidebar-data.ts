@@ -298,6 +298,12 @@ export function useSidebarData(): SidebarData {
             icon: RotateCcw,
             requiredRole: ROLE.SUPER_ADMIN,
           },
+          {
+            title: t('New User Notice'),
+            url: '/system-settings/request-policies/new-user-notice',
+            icon: MessageSquare,
+            requiredRole: ROLE.SUPER_ADMIN,
+          },
           ...customItems('admin'),
         ],
       },

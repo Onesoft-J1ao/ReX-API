@@ -135,6 +135,10 @@ const URL_TO_CONFIG_MAP: Record<string, { section: string; module: string }> = {
     section: 'admin',
     module: 'setting',
   },
+  '/system-settings/request-policies/new-user-notice': {
+    section: 'admin',
+    module: 'setting',
+  },
 }
 
 /**

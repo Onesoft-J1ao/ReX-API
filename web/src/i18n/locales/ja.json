@@ -8205,6 +8205,17 @@
     "Upstream model (optional)": "上流モデル（任意）",
     "Response model (optional)": "レスポンスモデル（任意）",
     "Remove rule": "ルールを削除",
-    "Save model name rewrite": "モデル名書き換えを保存"
+    "Save model name rewrite": "モデル名書き換えを保存",
+    "New User Notice": "新規ユーザー向けお知らせ",
+    "Show a welcome notice to recently registered users.": "最近登録したユーザーにウェルカムお知らせを表示します。",
+    "Enable new user notice": "新規ユーザーお知らせを有効にする",
+    "Shown once per user, then dismissed on the device.": "ユーザーごとに1回表示し、端末上で閉じた後は再表示しません。",
+    "Account age window (days)": "アカウント経過日数の範囲（日）",
+    "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.": "登録からこの日数以内のユーザーに1回表示します。0 の場合は経過日数に関係なくすべての新規アカウントに表示します。",
+    "Supports Markdown, and HTML when the content starts with HTML tags.": "Markdown に対応し、内容が HTML タグで始まる場合は HTML として表示します。",
+    "Link URL": "リンク URL",
+    "Relative path such as /wallet, or an http(s) URL.": "/wallet などの相対パス、または http(s) URL。",
+    "Link text": "リンクテキスト",
+    "Save new user notice": "新規ユーザーお知らせを保存"
   }
 }
