@@ -8178,5 +8178,21 @@
   "Window": "Fenêtre",
   "The counter resets once this much time passes without a new attempt.": "Le compteur se réinitialise après cette durée sans nouvelle tentative.",
   "seconds": "secondes",
-  "Save login rate limit": "Enregistrer la limite"
+  "Save login rate limit": "Enregistrer la limite",
+  "Prompt Injection": "Injection de prompt",
+  "Prepend an operator system prompt to matching chat requests before they are forwarded upstream.": "Ajoute un prompt système opérateur au début des requêtes de chat correspondantes avant leur envoi en amont.",
+  "Enable prompt injection": "Activer l’injection de prompt",
+  "Only requests routed to a matching group receive the prompt.": "Seules les requêtes routées vers un groupe correspondant reçoivent le prompt.",
+  "Target groups": "Groupes cibles",
+  "Comma-separated group names. Leave empty to apply to every group.": "Noms de groupes séparés par des virgules. Laissez vide pour appliquer à tous les groupes.",
+  "Prepended prompt": "Prompt préfixé",
+  "Enter the prompt prepended at the top": "Saisissez le prompt ajouté au début",
+  "Inserted at the very top of the system prompt; existing system content stays below it.": "Inséré tout en haut du prompt système ; le contenu système existant reste en dessous.",
+  "Save prompt injection": "Enregistrer l’injection de prompt",
+  "Per-group prompts": "Prompts par groupe",
+  "A per-group prompt overrides the default prompt for that group.": "Un prompt par groupe remplace le prompt par défaut pour ce groupe.",
+  "Add group prompt": "Ajouter un prompt de groupe",
+  "No per-group prompts configured.": "Aucun prompt par groupe configuré.",
+  "Group name": "Nom du groupe",
+  "Remove group prompt": "Supprimer le prompt du groupe"
 }

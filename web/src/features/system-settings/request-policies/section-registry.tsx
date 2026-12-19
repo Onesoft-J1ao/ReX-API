@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { createSectionRegistry } from '../utils/section-registry'
 import { ChannelHealthSection } from './channel-health-section'
 import type { RequestPolicySettings } from './defaults'
+import { PromptInjectionSection } from './prompt-injection-section'
 import { RequestChecksSection } from './request-checks-section'
 import { RoutingPolicySection } from './routing-section'
 
@@ -40,6 +41,21 @@ const POLICY_SECTIONS = [
     id: 'routing',
     titleKey: 'Sessions and retries',
     build: () => <RoutingPolicySection />,
+  },
+  {
+    id: 'prompt',
+    titleKey: 'Prompt Injection',
+    build: (settings: RequestPolicySettings) => (
+      <PromptInjectionSection
+        defaultValues={{
+          'prompt_setting.enabled': settings['prompt_setting.enabled'],
+          'prompt_setting.prompt': settings['prompt_setting.prompt'],
+          'prompt_setting.groups': settings['prompt_setting.groups'],
+          'prompt_setting.group_prompts':
+            settings['prompt_setting.group_prompts'],
+        }}
+      />
+    ),
   },
   {
     id: 'health',

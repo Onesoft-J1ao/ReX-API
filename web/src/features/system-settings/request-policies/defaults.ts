@@ -42,10 +42,18 @@ export type FilteringSettings = Pick<
   SecuritySettings,
   'CheckSensitiveEnabled' | 'CheckSensitiveOnPromptEnabled' | 'SensitiveWords'
 >
+export type PromptInjectionSettings = {
+  'prompt_setting.enabled': boolean
+  'prompt_setting.prompt': string
+  'prompt_setting.groups': string
+  'prompt_setting.group_prompts': string
+}
+
 export type RequestPolicySettings = RetrySettings &
   HealthSettings &
   FilteringSettings &
-  Pick<ChannelAffinitySettings, keyof ChannelAffinitySettings>
+  Pick<ChannelAffinitySettings, keyof ChannelAffinitySettings> &
+  PromptInjectionSettings
 
 export const defaultRequestPolicySettings: RequestPolicySettings = {
   RetryTimes: 0,
@@ -71,4 +79,8 @@ export const defaultRequestPolicySettings: RequestPolicySettings = {
   CheckSensitiveEnabled: false,
   CheckSensitiveOnPromptEnabled: false,
   SensitiveWords: '',
+  'prompt_setting.enabled': false,
+  'prompt_setting.prompt': '',
+  'prompt_setting.groups': '',
+  'prompt_setting.group_prompts': '[]',
 }

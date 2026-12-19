@@ -8274,5 +8274,21 @@
   "Window": "时间窗",
   "The counter resets once this much time passes without a new attempt.": "超过该时长没有新尝试后，计数重置。",
   "seconds": "秒",
-  "Save login rate limit": "保存登录限制"
+  "Save login rate limit": "保存登录限制",
+  "Prompt Injection": "提示词注入",
+  "Prepend an operator system prompt to matching chat requests before they are forwarded upstream.": "在匹配的聊天请求转发到上游前，把运营配置的系统提示词插入到最顶端。",
+  "Enable prompt injection": "启用提示词注入",
+  "Only requests routed to a matching group receive the prompt.": "只有路由到匹配分组的请求会收到这段提示词。",
+  "Target groups": "目标分组",
+  "Comma-separated group names. Leave empty to apply to every group.": "分组名用英文逗号分隔；留空表示应用到所有分组。",
+  "Prepended prompt": "前置提示词",
+  "Enter the prompt prepended at the top": "输入要插入到最顶端的提示词",
+  "Inserted at the very top of the system prompt; existing system content stays below it.": "插入到系统提示词的最顶端，原有的系统提示词保留在其下方。",
+  "Save prompt injection": "保存提示词注入",
+  "Per-group prompts": "单分组提示词",
+  "A per-group prompt overrides the default prompt for that group.": "单分组提示词会覆盖该分组的默认提示词。",
+  "Add group prompt": "添加分组提示词",
+  "No per-group prompts configured.": "尚未配置单分组提示词。",
+  "Group name": "分组名称",
+  "Remove group prompt": "移除分组提示词"
 }

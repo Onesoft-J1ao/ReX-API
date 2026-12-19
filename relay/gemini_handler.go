@@ -43,6 +43,7 @@ func GeminiHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *typ
 	if helper.ApplyEffortModelRoute(info) {
 		request.SetModelName(info.UpstreamModelName)
 	}
+	helper.PrependSystemPromptForGemini(c, info, request)
 
 	adaptor := GetAdaptor(info.ApiType)
 	if adaptor == nil {

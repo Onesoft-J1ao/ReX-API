@@ -17,6 +17,7 @@ import (
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/setting/performance_setting"
 	"github.com/QuantumNous/new-api/setting/playground_setting"
+	"github.com/QuantumNous/new-api/setting/prompt_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 	"github.com/QuantumNous/new-api/setting/system_setting"
 	"gorm.io/gorm"
@@ -344,6 +345,9 @@ func SyncOptions(frequency int) {
 func validateOptionValue(key string, value string) error {
 	if err := console_setting.ValidatePublicOption(key, value); err != nil {
 		return err
+	}
+	if strings.HasPrefix(key, "prompt_setting.") {
+		return prompt_setting.ValidateOption(key, value)
 	}
 	if key == "console_setting.model_square_visible_groups" {
 		_, err := console_setting.NormalizeModelSquareVisibleGroups(value)
