@@ -15,6 +15,7 @@ import (
 	"github.com/QuantumNous/new-api/setting/console_setting"
 	"github.com/QuantumNous/new-api/setting/model_rewrite_setting"
 	"github.com/QuantumNous/new-api/setting/model_setting"
+	"github.com/QuantumNous/new-api/setting/new_user_notice_setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/setting/performance_setting"
 	"github.com/QuantumNous/new-api/setting/playground_setting"
@@ -352,6 +353,9 @@ func validateOptionValue(key string, value string) error {
 	}
 	if strings.HasPrefix(key, "model_rewrite_setting.") {
 		return model_rewrite_setting.ValidateOption(key, value)
+	}
+	if strings.HasPrefix(key, "new_user_notice_setting.") {
+		return new_user_notice_setting.ValidateOption(key, value)
 	}
 	if key == "console_setting.model_square_visible_groups" {
 		_, err := console_setting.NormalizeModelSquareVisibleGroups(value)

@@ -8216,6 +8216,17 @@
     "Upstream model (optional)": "上游模型（選填）",
     "Response model (optional)": "回應模型（選填）",
     "Remove rule": "移除規則",
-    "Save model name rewrite": "儲存模型名稱改寫"
+    "Save model name rewrite": "儲存模型名稱改寫",
+    "New User Notice": "新用戶公告",
+    "Show a welcome notice to recently registered users.": "向最近註冊的新用戶顯示一則歡迎公告。",
+    "Enable new user notice": "啟用新用戶公告",
+    "Shown once per user, then dismissed on the device.": "同一用戶顯示一次，關閉後在目前裝置不再彈出。",
+    "Account age window (days)": "新用戶時間範圍（天）",
+    "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.": "註冊時間在此天數內的用戶會看到一次公告；填 0 表示所有新帳號都顯示。",
+    "Supports Markdown, and HTML when the content starts with HTML tags.": "支援 Markdown；內容以 HTML 標籤開頭時依 HTML 渲染。",
+    "Link URL": "跳轉連結",
+    "Relative path such as /wallet, or an http(s) URL.": "站內相對路徑（如 /wallet）或 http(s) 連結。",
+    "Link text": "按鈕文字",
+    "Save new user notice": "儲存新用戶公告"
   }
 }

@@ -26,10 +26,13 @@ interface NotificationState {
   readAnnouncementKeys: string[]
   // Timestamp of last "Close Today" action
   closedUntilDate: string | null
+  // Read markers for the new-user welcome popup, keyed by user and content
+  readNewUserNoticeKeys: string[]
 
   // Actions
   markNoticeRead: (noticeContent: string) => void
   markAnnouncementsRead: (keys: string[]) => void
+  markNewUserNoticeRead: (key: string) => void
   setClosedUntilDate: (date: string | null) => void
   isAnnouncementRead: (key: string) => boolean
   isNoticeClosed: () => boolean
@@ -45,6 +48,7 @@ export const useNotificationStore = create<NotificationState>()(
       lastReadNotice: '',
       readAnnouncementKeys: [],
       closedUntilDate: null,
+      readNewUserNoticeKeys: [],
 
       markNoticeRead: (noticeContent: string) => {
         // Persist the full trimmed content so edits beyond 100 chars register
@@ -56,6 +60,14 @@ export const useNotificationStore = create<NotificationState>()(
         set((state) => ({
           readAnnouncementKeys: [
             ...new Set([...state.readAnnouncementKeys, ...keys]),
+          ],
+        }))
+      },
+
+      markNewUserNoticeRead: (key: string) => {
+        set((state) => ({
+          readNewUserNoticeKeys: [
+            ...new Set([...state.readNewUserNoticeKeys, key]),
           ],
         }))
       },
@@ -81,6 +93,7 @@ export const useNotificationStore = create<NotificationState>()(
       partialize: (state) => ({
         lastReadNotice: state.lastReadNotice,
         readAnnouncementKeys: state.readAnnouncementKeys,
+        readNewUserNoticeKeys: state.readNewUserNoticeKeys,
         closedUntilDate: state.closedUntilDate,
       }),
     }

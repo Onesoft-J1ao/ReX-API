@@ -20,6 +20,7 @@ import { createSectionRegistry } from '../utils/section-registry'
 import { ChannelHealthSection } from './channel-health-section'
 import type { RequestPolicySettings } from './defaults'
 import { ModelRewriteSection } from './model-rewrite-section'
+import { NewUserNoticeSection } from './new-user-notice-section'
 import { PromptInjectionSection } from './prompt-injection-section'
 import { RequestChecksSection } from './request-checks-section'
 import { RoutingPolicySection } from './routing-section'
@@ -68,6 +69,28 @@ const POLICY_SECTIONS = [
           'model_rewrite_setting.return_requested_model':
             settings['model_rewrite_setting.return_requested_model'],
           'model_rewrite_setting.rules': settings['model_rewrite_setting.rules'],
+        }}
+      />
+    ),
+  },
+  {
+    id: 'new-user-notice',
+    titleKey: 'New User Notice',
+    build: (settings: RequestPolicySettings) => (
+      <NewUserNoticeSection
+        defaultValues={{
+          'new_user_notice_setting.enabled':
+            settings['new_user_notice_setting.enabled'],
+          'new_user_notice_setting.max_age_days':
+            settings['new_user_notice_setting.max_age_days'],
+          'new_user_notice_setting.title':
+            settings['new_user_notice_setting.title'],
+          'new_user_notice_setting.content':
+            settings['new_user_notice_setting.content'],
+          'new_user_notice_setting.link_url':
+            settings['new_user_notice_setting.link_url'],
+          'new_user_notice_setting.link_text':
+            settings['new_user_notice_setting.link_text'],
         }}
       />
     ),

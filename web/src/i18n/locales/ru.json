@@ -8205,6 +8205,17 @@
     "Upstream model (optional)": "Верхняя модель (необязательно)",
     "Response model (optional)": "Модель ответа (необязательно)",
     "Remove rule": "Удалить правило",
-    "Save model name rewrite": "Сохранить переименование модели"
+    "Save model name rewrite": "Сохранить переименование модели",
+    "New User Notice": "Объявление для новых пользователей",
+    "Show a welcome notice to recently registered users.": "Показывать приветственное объявление недавно зарегистрированным пользователям.",
+    "Enable new user notice": "Включить объявление для новых пользователей",
+    "Shown once per user, then dismissed on the device.": "Показывается один раз на пользователя и закрывается на устройстве.",
+    "Account age window (days)": "Окно возраста аккаунта (дней)",
+    "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.": "Пользователи, зарегистрированные в течение стольких дней, увидят объявление один раз. 0 — для всех новых аккаунтов.",
+    "Supports Markdown, and HTML when the content starts with HTML tags.": "Поддерживает Markdown и HTML, если содержимое начинается с HTML-тегов.",
+    "Link URL": "URL ссылки",
+    "Relative path such as /wallet, or an http(s) URL.": "Относительный путь, например /wallet, или URL http(s).",
+    "Link text": "Текст ссылки",
+    "Save new user notice": "Сохранить объявление"
   }
 }

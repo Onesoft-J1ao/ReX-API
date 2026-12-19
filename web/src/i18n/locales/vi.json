@@ -8205,6 +8205,17 @@
     "Upstream model (optional)": "Mô hình upstream (tùy chọn)",
     "Response model (optional)": "Mô hình phản hồi (tùy chọn)",
     "Remove rule": "Xóa quy tắc",
-    "Save model name rewrite": "Lưu ghi đè tên mô hình"
+    "Save model name rewrite": "Lưu ghi đè tên mô hình",
+    "New User Notice": "Thông báo cho người dùng mới",
+    "Show a welcome notice to recently registered users.": "Hiển thị thông báo chào mừng cho người dùng mới đăng ký.",
+    "Enable new user notice": "Bật thông báo người dùng mới",
+    "Shown once per user, then dismissed on the device.": "Hiển thị một lần cho mỗi người dùng, sau khi đóng sẽ ẩn trên thiết bị.",
+    "Account age window (days)": "Cửa sổ tuổi tài khoản (ngày)",
+    "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.": "Người dùng đăng ký trong số ngày này sẽ thấy thông báo một lần. Dùng 0 cho mọi tài khoản mới.",
+    "Supports Markdown, and HTML when the content starts with HTML tags.": "Hỗ trợ Markdown, và HTML khi nội dung bắt đầu bằng thẻ HTML.",
+    "Link URL": "URL liên kết",
+    "Relative path such as /wallet, or an http(s) URL.": "Đường dẫn tương đối như /wallet, hoặc URL http(s).",
+    "Link text": "Chữ trên nút",
+    "Save new user notice": "Lưu thông báo người dùng mới"
   }
 }

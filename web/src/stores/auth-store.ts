@@ -30,6 +30,7 @@ export type UserPermissions = {
 export interface AuthUser {
   has_password?: boolean
   id: number
+  created_at?: number
   username: string
   display_name?: string
   email?: string

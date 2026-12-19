@@ -55,12 +55,22 @@ export type ModelRewriteSettings = {
   'model_rewrite_setting.rules': string
 }
 
+export type NewUserNoticeSettings = {
+  'new_user_notice_setting.enabled': boolean
+  'new_user_notice_setting.max_age_days': number
+  'new_user_notice_setting.title': string
+  'new_user_notice_setting.content': string
+  'new_user_notice_setting.link_url': string
+  'new_user_notice_setting.link_text': string
+}
+
 export type RequestPolicySettings = RetrySettings &
   HealthSettings &
   FilteringSettings &
   Pick<ChannelAffinitySettings, keyof ChannelAffinitySettings> &
   PromptInjectionSettings &
-  ModelRewriteSettings
+  ModelRewriteSettings &
+  NewUserNoticeSettings
 
 export const defaultRequestPolicySettings: RequestPolicySettings = {
   RetryTimes: 0,
@@ -93,4 +103,10 @@ export const defaultRequestPolicySettings: RequestPolicySettings = {
   'model_rewrite_setting.enabled': false,
   'model_rewrite_setting.return_requested_model': false,
   'model_rewrite_setting.rules': '[]',
+  'new_user_notice_setting.enabled': false,
+  'new_user_notice_setting.max_age_days': 7,
+  'new_user_notice_setting.title': '新用户专享',
+  'new_user_notice_setting.content': '',
+  'new_user_notice_setting.link_url': '/wallet',
+  'new_user_notice_setting.link_text': '查看 DS 2 元套餐',
 }

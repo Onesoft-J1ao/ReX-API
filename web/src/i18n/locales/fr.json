@@ -8205,6 +8205,17 @@
     "Upstream model (optional)": "Modèle amont (facultatif)",
     "Response model (optional)": "Modèle de réponse (facultatif)",
     "Remove rule": "Supprimer la règle",
-    "Save model name rewrite": "Enregistrer la réécriture du modèle"
+    "Save model name rewrite": "Enregistrer la réécriture du modèle",
+    "New User Notice": "Annonce pour les nouveaux utilisateurs",
+    "Show a welcome notice to recently registered users.": "Affiche un message de bienvenue aux utilisateurs récemment inscrits.",
+    "Enable new user notice": "Activer l’annonce pour les nouveaux utilisateurs",
+    "Shown once per user, then dismissed on the device.": "Affichée une fois par utilisateur, puis masquée sur l’appareil.",
+    "Account age window (days)": "Fenêtre d’ancienneté du compte (jours)",
+    "Users registered within this many days see the notice once. Use 0 for every new account regardless of age.": "Les utilisateurs inscrits depuis ce nombre de jours voient l’annonce une fois. Utilisez 0 pour tous les nouveaux comptes.",
+    "Supports Markdown, and HTML when the content starts with HTML tags.": "Prend en charge Markdown, et HTML lorsque le contenu commence par des balises HTML.",
+    "Link URL": "URL du lien",
+    "Relative path such as /wallet, or an http(s) URL.": "Chemin relatif comme /wallet, ou URL http(s).",
+    "Link text": "Texte du lien",
+    "Save new user notice": "Enregistrer l’annonce"
   }
 }

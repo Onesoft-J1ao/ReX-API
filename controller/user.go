@@ -592,6 +592,7 @@ func buildSelfUserData(user *model.User) map[string]any {
 	permissions["admin_permissions"] = authz.Capabilities(user.Id, user.Role)
 	return map[string]any{
 		"id":                user.Id,
+		"created_at":        user.CreatedAt,
 		"username":          user.Username,
 		"display_name":      user.DisplayName,
 		"has_password":      user.HasPassword,
