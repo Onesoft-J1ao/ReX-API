@@ -8203,6 +8203,19 @@
     "Content Review": "內容審查",
     "Detection": "降智檢測",
     "Detection Results": "偵測結果",
-    "Distributors": "下游"
+    "Distributors": "下游",
+    "Model Name Rewrite": "模型名稱改寫",
+    "Rewrite the model sent upstream and the model name returned to the caller for matching requests.": "對符合的請求改寫送往上游的模型名稱，以及回傳給呼叫方的回應模型名稱。",
+    "Enable model name rewrite": "啟用模型名稱改寫",
+    "Applies globally when enabled.": "啟用後全域生效。",
+    "Return requested model": "回傳請求模型",
+    "When no per-rule response model is set, return the client-requested model name in responses.": "單條規則未設定回應模型時，回應中回傳用戶端請求的模型名稱。",
+    "Each rule matches the client-requested model exactly. Empty upstream or response fields leave that side unchanged.": "每條規則精確符合用戶端請求的模型名稱；上游模型或回應模型留空表示該側維持原樣。",
+    "No rewrite rules configured.": "尚未設定改寫規則。",
+    "Request model": "請求模型",
+    "Upstream model (optional)": "上游模型（選填）",
+    "Response model (optional)": "回應模型（選填）",
+    "Remove rule": "移除規則",
+    "Save model name rewrite": "儲存模型名稱改寫"
   }
 }

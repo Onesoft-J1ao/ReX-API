@@ -69,6 +69,7 @@ func ClaudeData(c *gin.Context, resp dto.ClaudeResponse) error {
 		common.SysError("error marshalling stream response: " + err.Error())
 	} else {
 		jsonData = service.RewriteMeshyImageProxyResponseOrOriginal(c, jsonData)
+		jsonData = service.RewriteResponseModelOrOriginal(c, jsonData)
 		c.Render(-1, common.CustomEvent{Data: fmt.Sprintf("event: %s\n", resp.Type)})
 		c.Render(-1, common.CustomEvent{Data: "data: " + string(jsonData)})
 	}
@@ -82,6 +83,7 @@ func ClaudeChunkData(c *gin.Context, resp dto.ClaudeResponse, data string) {
 	}
 
 	data = string(service.RewriteMeshyImageProxyResponseOrOriginal(c, common.StringToByteSlice(data)))
+	data = string(service.RewriteResponseModelOrOriginal(c, common.StringToByteSlice(data)))
 	c.Render(-1, common.CustomEvent{Data: fmt.Sprintf("event: %s\n", resp.Type)})
 	c.Render(-1, common.CustomEvent{Data: fmt.Sprintf("data: %s\n", data)})
 	_ = FlushWriter(c)
@@ -100,6 +102,7 @@ func writeResponsesChunkData(c *gin.Context, resp dto.ResponsesStreamResponse, d
 	}
 
 	data = string(service.RewriteMeshyImageProxyResponseOrOriginal(c, common.StringToByteSlice(data)))
+	data = string(service.RewriteResponseModelOrOriginal(c, common.StringToByteSlice(data)))
 	c.Render(-1, common.CustomEvent{Data: fmt.Sprintf("event: %s\n", resp.Type)})
 	c.Render(-1, common.CustomEvent{Data: fmt.Sprintf("data: %s", data)})
 	return FlushWriter(c)
@@ -115,6 +118,7 @@ func StringData(c *gin.Context, str string) error {
 	}
 
 	str = string(service.RewriteMeshyImageProxyResponseOrOriginal(c, common.StringToByteSlice(str)))
+	str = string(service.RewriteResponseModelOrOriginal(c, common.StringToByteSlice(str)))
 	c.Render(-1, common.CustomEvent{Data: "data: " + str})
 	return FlushWriter(c)
 }

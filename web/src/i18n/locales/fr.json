@@ -8192,6 +8192,19 @@
     "Content Review": "Revue du contenu",
     "Detection": "Détection",
     "Detection Results": "Résultats de détection",
-    "Distributors": "Distributeurs"
+    "Distributors": "Distributeurs",
+    "Model Name Rewrite": "Réécriture du nom de modèle",
+    "Rewrite the model sent upstream and the model name returned to the caller for matching requests.": "Réécrit le modèle envoyé en amont et le nom de modèle renvoyé à l’appelant pour les requêtes correspondantes.",
+    "Enable model name rewrite": "Activer la réécriture du nom de modèle",
+    "Applies globally when enabled.": "S’applique globalement lorsqu’activé.",
+    "Return requested model": "Renvoyer le modèle demandé",
+    "When no per-rule response model is set, return the client-requested model name in responses.": "Lorsqu’aucun modèle de réponse par règle n’est défini, renvoie le nom de modèle demandé par le client dans les réponses.",
+    "Each rule matches the client-requested model exactly. Empty upstream or response fields leave that side unchanged.": "Chaque règle correspond exactement au modèle demandé par le client. Un champ upstream ou réponse vide laisse ce côté inchangé.",
+    "No rewrite rules configured.": "Aucune règle de réécriture configurée.",
+    "Request model": "Modèle demandé",
+    "Upstream model (optional)": "Modèle amont (facultatif)",
+    "Response model (optional)": "Modèle de réponse (facultatif)",
+    "Remove rule": "Supprimer la règle",
+    "Save model name rewrite": "Enregistrer la réécriture du modèle"
   }
 }

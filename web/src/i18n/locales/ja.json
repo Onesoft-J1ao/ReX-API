@@ -8192,6 +8192,19 @@
     "Content Review": "コンテンツ審査",
     "Detection": "検出",
     "Detection Results": "検出結果",
-    "Distributors": "ディストリビューター"
+    "Distributors": "ディストリビューター",
+    "Model Name Rewrite": "モデル名書き換え",
+    "Rewrite the model sent upstream and the model name returned to the caller for matching requests.": "一致するリクエストについて、上流へ送るモデル名と呼び出し元へ返すレスポンスモデル名を書き換えます。",
+    "Enable model name rewrite": "モデル名書き換えを有効にする",
+    "Applies globally when enabled.": "有効にすると全体に適用されます。",
+    "Return requested model": "リクエストモデルを返す",
+    "When no per-rule response model is set, return the client-requested model name in responses.": "ルールごとのレスポンスモデルが未設定の場合、レスポンスでクライアントが要求したモデル名を返します。",
+    "Each rule matches the client-requested model exactly. Empty upstream or response fields leave that side unchanged.": "各ルールはクライアントが要求したモデル名に完全一致します。上流またはレスポンス側を空欄にすると、その側は変更されません。",
+    "No rewrite rules configured.": "書き換えルールは設定されていません。",
+    "Request model": "リクエストモデル",
+    "Upstream model (optional)": "上流モデル（任意）",
+    "Response model (optional)": "レスポンスモデル（任意）",
+    "Remove rule": "ルールを削除",
+    "Save model name rewrite": "モデル名書き換えを保存"
   }
 }

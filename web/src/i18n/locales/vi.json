@@ -8192,6 +8192,19 @@
     "Content Review": "Kiểm duyệt nội dung",
     "Detection": "Phát hiện",
     "Detection Results": "Kết quả phát hiện",
-    "Distributors": "Nhà phân phối"
+    "Distributors": "Nhà phân phối",
+    "Model Name Rewrite": "Ghi đè tên mô hình",
+    "Rewrite the model sent upstream and the model name returned to the caller for matching requests.": "Ghi đè mô hình gửi lên upstream và tên mô hình trả về cho bên gọi đối với các yêu cầu khớp.",
+    "Enable model name rewrite": "Bật ghi đè tên mô hình",
+    "Applies globally when enabled.": "Áp dụng toàn cục khi được bật.",
+    "Return requested model": "Trả về mô hình được yêu cầu",
+    "When no per-rule response model is set, return the client-requested model name in responses.": "Khi quy tắc không đặt mô hình phản hồi, trả về tên mô hình mà client yêu cầu trong phản hồi.",
+    "Each rule matches the client-requested model exactly. Empty upstream or response fields leave that side unchanged.": "Mỗi quy tắc khớp chính xác mô hình do client yêu cầu. Trường upstream hoặc response để trống sẽ giữ nguyên phía đó.",
+    "No rewrite rules configured.": "Chưa cấu hình quy tắc ghi đè.",
+    "Request model": "Mô hình yêu cầu",
+    "Upstream model (optional)": "Mô hình upstream (tùy chọn)",
+    "Response model (optional)": "Mô hình phản hồi (tùy chọn)",
+    "Remove rule": "Xóa quy tắc",
+    "Save model name rewrite": "Lưu ghi đè tên mô hình"
   }
 }

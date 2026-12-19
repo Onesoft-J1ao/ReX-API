@@ -8284,6 +8284,19 @@
     "A per-group prompt overrides the default prompt for that group.": "单分组提示词会覆盖该分组的默认提示词。",
     "Add group prompt": "添加分组提示词",
     "No per-group prompts configured.": "尚未配置单分组提示词。",
-    "Remove group prompt": "移除分组提示词"
+    "Remove group prompt": "移除分组提示词",
+    "Model Name Rewrite": "模型名改写",
+    "Rewrite the model sent upstream and the model name returned to the caller for matching requests.": "对匹配的请求改写发往上游的模型名以及回传给调用方的响应模型名。",
+    "Enable model name rewrite": "启用模型名改写",
+    "Applies globally when enabled.": "启用后全局生效。",
+    "Return requested model": "回传请求模型",
+    "When no per-rule response model is set, return the client-requested model name in responses.": "单条规则未设置响应模型时，响应中回传客户端请求的模型名。",
+    "Each rule matches the client-requested model exactly. Empty upstream or response fields leave that side unchanged.": "每条规则精确匹配客户端请求的模型名；上游模型或响应模型留空表示该侧保持原样。",
+    "No rewrite rules configured.": "尚未配置改写规则。",
+    "Request model": "请求模型",
+    "Upstream model (optional)": "上游模型（可选）",
+    "Response model (optional)": "响应模型（可选）",
+    "Remove rule": "移除规则",
+    "Save model name rewrite": "保存模型名改写"
   }
 }

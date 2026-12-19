@@ -8192,6 +8192,19 @@
     "Content Review": "Проверка контента",
     "Detection": "Обнаружение",
     "Detection Results": "Результаты обнаружения",
-    "Distributors": "Дистрибьюторы"
+    "Distributors": "Дистрибьюторы",
+    "Model Name Rewrite": "Переименование модели",
+    "Rewrite the model sent upstream and the model name returned to the caller for matching requests.": "Переписывает модель, отправляемую наверх, и имя модели, возвращаемое вызывающей стороне, для соответствующих запросов.",
+    "Enable model name rewrite": "Включить переименование модели",
+    "Applies globally when enabled.": "Применяется глобально после включения.",
+    "Return requested model": "Возвращать запрошенную модель",
+    "When no per-rule response model is set, return the client-requested model name in responses.": "Если модель ответа для правила не задана, возвращает в ответах имя модели, запрошенное клиентом.",
+    "Each rule matches the client-requested model exactly. Empty upstream or response fields leave that side unchanged.": "Каждое правило точно соответствует модели, запрошенной клиентом. Пустое поле upstream или response оставляет эту сторону без изменений.",
+    "No rewrite rules configured.": "Правила переименования не настроены.",
+    "Request model": "Запрошенная модель",
+    "Upstream model (optional)": "Верхняя модель (необязательно)",
+    "Response model (optional)": "Модель ответа (необязательно)",
+    "Remove rule": "Удалить правило",
+    "Save model name rewrite": "Сохранить переименование модели"
   }
 }

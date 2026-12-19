@@ -49,11 +49,18 @@ export type PromptInjectionSettings = {
   'prompt_setting.group_prompts': string
 }
 
+export type ModelRewriteSettings = {
+  'model_rewrite_setting.enabled': boolean
+  'model_rewrite_setting.return_requested_model': boolean
+  'model_rewrite_setting.rules': string
+}
+
 export type RequestPolicySettings = RetrySettings &
   HealthSettings &
   FilteringSettings &
   Pick<ChannelAffinitySettings, keyof ChannelAffinitySettings> &
-  PromptInjectionSettings
+  PromptInjectionSettings &
+  ModelRewriteSettings
 
 export const defaultRequestPolicySettings: RequestPolicySettings = {
   RetryTimes: 0,
@@ -83,4 +90,7 @@ export const defaultRequestPolicySettings: RequestPolicySettings = {
   'prompt_setting.prompt': '',
   'prompt_setting.groups': '',
   'prompt_setting.group_prompts': '[]',
+  'model_rewrite_setting.enabled': false,
+  'model_rewrite_setting.return_requested_model': false,
+  'model_rewrite_setting.rules': '[]',
 }
