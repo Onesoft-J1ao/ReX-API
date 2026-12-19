@@ -8,6 +8,7 @@ import (
 	newapicommon "github.com/QuantumNous/new-api/common"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/QuantumNous/new-api/setting/model_rewrite_setting"
 	hostreasoning "github.com/QuantumNous/new-api/setting/reasoning"
 	"github.com/gin-gonic/gin"
 )
@@ -71,6 +72,10 @@ func ModelMappedHelper(c *gin.Context, info *relaycommon.RelayInfo, request dto.
 		if info.IsModelMapped {
 			info.UpstreamModelName = currentModel
 		}
+	}
+	if rewritten := model_rewrite_setting.GetUpstreamModel(info.OriginModelName); rewritten != "" {
+		info.UpstreamModelName = rewritten
+		info.IsModelMapped = true
 	}
 	if request != nil {
 		request.SetModelName(info.UpstreamModelName)

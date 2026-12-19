@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { createSectionRegistry } from '../utils/section-registry'
 import { ChannelHealthSection } from './channel-health-section'
 import type { RequestPolicySettings } from './defaults'
+import { ModelRewriteSection } from './model-rewrite-section'
 import { PromptInjectionSection } from './prompt-injection-section'
 import { RequestChecksSection } from './request-checks-section'
 import { RoutingPolicySection } from './routing-section'
@@ -53,6 +54,20 @@ const POLICY_SECTIONS = [
           'prompt_setting.groups': settings['prompt_setting.groups'],
           'prompt_setting.group_prompts':
             settings['prompt_setting.group_prompts'],
+        }}
+      />
+    ),
+  },
+  {
+    id: 'model-rewrite',
+    titleKey: 'Model Name Rewrite',
+    build: (settings: RequestPolicySettings) => (
+      <ModelRewriteSection
+        defaultValues={{
+          'model_rewrite_setting.enabled': settings['model_rewrite_setting.enabled'],
+          'model_rewrite_setting.return_requested_model':
+            settings['model_rewrite_setting.return_requested_model'],
+          'model_rewrite_setting.rules': settings['model_rewrite_setting.rules'],
         }}
       />
     ),

@@ -292,6 +292,12 @@ export function useSidebarData(): SidebarData {
             icon: MessageSquare,
             requiredRole: ROLE.SUPER_ADMIN,
           },
+          {
+            title: t('Model Name Rewrite'),
+            url: '/system-settings/request-policies/model-rewrite',
+            icon: RotateCcw,
+            requiredRole: ROLE.SUPER_ADMIN,
+          },
           ...customItems('admin'),
         ],
       },
