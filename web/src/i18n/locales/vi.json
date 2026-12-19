@@ -8188,5 +8188,11 @@
   "Prepended prompt": "Prompt thêm vào đầu",
   "Enter the prompt prepended at the top": "Nhập prompt được thêm vào đầu",
   "Inserted at the very top of the system prompt; existing system content stays below it.": "Được chèn vào đầu system prompt; nội dung hệ thống hiện có vẫn ở bên dưới.",
-  "Save prompt injection": "Lưu chèn prompt"
+  "Save prompt injection": "Lưu chèn prompt",
+  "Per-group prompts": "Prompt theo nhóm",
+  "A per-group prompt overrides the default prompt for that group.": "Prompt theo nhóm sẽ ghi đè prompt mặc định cho nhóm đó.",
+  "Add group prompt": "Thêm prompt nhóm",
+  "No per-group prompts configured.": "Chưa cấu hình prompt theo nhóm.",
+  "Group name": "Tên nhóm",
+  "Remove group prompt": "Xóa prompt nhóm"
 }

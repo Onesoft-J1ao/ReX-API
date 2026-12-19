@@ -17,11 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { Plus, Trash2 } from 'lucide-react'
+import { useEffect, useMemo } from 'react'
+import { useFieldArray, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
@@ -40,10 +42,16 @@ import { SettingsPageFormActions } from '../components/settings-page-context'
 import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 
+const groupPromptSchema = z.object({
+  group: z.string().max(128),
+  prompt: z.string().max(32768),
+})
+
 const promptInjectionSchema = z.object({
   enabled: z.boolean(),
   prompt: z.string().max(32768),
   groups: z.string().max(1024),
+  groupPrompts: z.array(groupPromptSchema).max(100),
 })
 
 type PromptInjectionFormValues = z.infer<typeof promptInjectionSchema>
@@ -53,40 +61,84 @@ type PromptInjectionSectionProps = {
     'prompt_setting.enabled': boolean
     'prompt_setting.prompt': string
     'prompt_setting.groups': string
+    'prompt_setting.group_prompts': string
+  }
+}
+
+function parseGroupPrompts(raw: string): Array<{ group: string; prompt: string }> {
+  if (!raw.trim()) return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter(
+        (entry): entry is { group: string; prompt: string } =>
+          typeof entry === 'object' &&
+          entry !== null &&
+          typeof (entry as { group?: unknown }).group === 'string' &&
+          typeof (entry as { prompt?: unknown }).prompt === 'string'
+      )
+      .map((entry) => ({ group: entry.group, prompt: entry.prompt }))
+  } catch {
+    return []
   }
 }
 
 /**
  * Operator system prompt prepended to matching chat requests before they are
- * forwarded upstream. Target groups are a comma-separated list; empty means
- * every group. The option API is root-only, and the relay checks group
- * membership for every request, so an uninvolved group is never touched.
+ * forwarded upstream. A per-group entry wins over the default prompt; leaving
+ * the default target groups empty applies the default prompt to every group.
  */
 export function PromptInjectionSection(props: PromptInjectionSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
-  const defaults: PromptInjectionFormValues = {
-    enabled: props.defaultValues['prompt_setting.enabled'],
-    prompt: props.defaultValues['prompt_setting.prompt'],
-    groups: props.defaultValues['prompt_setting.groups'],
-  }
+  const defaults = useMemo<PromptInjectionFormValues>(
+    () => ({
+      enabled: props.defaultValues['prompt_setting.enabled'],
+      prompt: props.defaultValues['prompt_setting.prompt'],
+      groups: props.defaultValues['prompt_setting.groups'],
+      groupPrompts: parseGroupPrompts(
+        props.defaultValues['prompt_setting.group_prompts']
+      ),
+    }),
+    [
+      props.defaultValues['prompt_setting.enabled'],
+      props.defaultValues['prompt_setting.prompt'],
+      props.defaultValues['prompt_setting.groups'],
+      props.defaultValues['prompt_setting.group_prompts'],
+    ]
+  )
   const form = useForm<PromptInjectionFormValues>({
     resolver: zodResolver(promptInjectionSchema),
     defaultValues: defaults,
   })
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'groupPrompts',
+  })
 
   useEffect(() => {
     form.reset(defaults)
-  }, [props.defaultValues['prompt_setting.enabled'], props.defaultValues['prompt_setting.prompt'], props.defaultValues['prompt_setting.groups'], form])
+  }, [defaults, form])
 
   const onSubmit = async (values: PromptInjectionFormValues) => {
+    const groupPrompts = values.groupPrompts
+      .map((entry) => ({
+        group: entry.group.trim(),
+        prompt: entry.prompt,
+      }))
+      .filter((entry) => entry.group !== '')
     const changes: Array<[string, string | boolean]> = [
       ['prompt_setting.enabled', values.enabled],
       ['prompt_setting.prompt', values.prompt],
       ['prompt_setting.groups', values.groups],
+      ['prompt_setting.group_prompts', JSON.stringify(groupPrompts)],
     ]
     for (const [key, value] of changes) {
-      const stored = props.defaultValues[key as keyof PromptInjectionSectionProps['defaultValues']]
+      const stored =
+        key === 'prompt_setting.group_prompts'
+          ? JSON.stringify(parseGroupPrompts(props.defaultValues['prompt_setting.group_prompts']))
+          : props.defaultValues[key as keyof PromptInjectionSectionProps['defaultValues']]
       if (value !== stored) {
         await updateOption.mutateAsync({ key, value })
       }
@@ -136,10 +188,7 @@ export function PromptInjectionSection(props: PromptInjectionSectionProps) {
               <FormItem>
                 <FormLabel>{t('Target groups')}</FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder='Deepseek测试'
-                    {...field}
-                  />
+                  <Input placeholder='Deepseek测试' {...field} />
                 </FormControl>
                 <FormDescription>
                   {t(
@@ -158,7 +207,7 @@ export function PromptInjectionSection(props: PromptInjectionSectionProps) {
                 <FormLabel>{t('Prepended prompt')}</FormLabel>
                 <FormControl>
                   <Textarea
-                    rows={14}
+                    rows={12}
                     placeholder={t('Enter the prompt prepended at the top')}
                     {...field}
                   />
@@ -172,6 +221,79 @@ export function PromptInjectionSection(props: PromptInjectionSectionProps) {
               </FormItem>
             )}
           />
+          <div className='space-y-3'>
+            <div className='flex items-center justify-between'>
+              <div>
+                <h3 className='text-sm font-medium'>
+                  {t('Per-group prompts')}
+                </h3>
+                <p className='text-muted-foreground text-sm'>
+                  {t(
+                    'A per-group prompt overrides the default prompt for that group.'
+                  )}
+                </p>
+              </div>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => append({ group: '', prompt: '' })}
+              >
+                <Plus className='mr-1 h-4 w-4' />
+                {t('Add group prompt')}
+              </Button>
+            </div>
+            {fields.length === 0 ? (
+              <p className='text-muted-foreground text-sm'>
+                {t('No per-group prompts configured.')}
+              </p>
+            ) : null}
+            {fields.map((entry, index) => (
+              <div key={entry.id} className='space-y-2 rounded-md border p-3'>
+                <div className='flex items-end gap-2'>
+                  <FormField
+                    control={form.control}
+                    name={`groupPrompts.${index}.group`}
+                    render={({ field }) => (
+                      <FormItem className='flex-1'>
+                        <FormLabel>{t('Group name')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder='Deepseek测试' {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    aria-label={t('Remove group prompt')}
+                    onClick={() => remove(index)}
+                  >
+                    <Trash2 className='h-4 w-4' />
+                  </Button>
+                </div>
+                <FormField
+                  control={form.control}
+                  name={`groupPrompts.${index}.prompt`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Prepended prompt')}</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={6}
+                          placeholder={t('Enter the prompt prepended at the top')}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            ))}
+          </div>
         </SettingsForm>
       </Form>
     </SettingsSection>

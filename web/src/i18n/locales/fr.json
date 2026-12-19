@@ -8188,5 +8188,11 @@
   "Prepended prompt": "Prompt préfixé",
   "Enter the prompt prepended at the top": "Saisissez le prompt ajouté au début",
   "Inserted at the very top of the system prompt; existing system content stays below it.": "Inséré tout en haut du prompt système ; le contenu système existant reste en dessous.",
-  "Save prompt injection": "Enregistrer l’injection de prompt"
+  "Save prompt injection": "Enregistrer l’injection de prompt",
+  "Per-group prompts": "Prompts par groupe",
+  "A per-group prompt overrides the default prompt for that group.": "Un prompt par groupe remplace le prompt par défaut pour ce groupe.",
+  "Add group prompt": "Ajouter un prompt de groupe",
+  "No per-group prompts configured.": "Aucun prompt par groupe configuré.",
+  "Group name": "Nom du groupe",
+  "Remove group prompt": "Supprimer le prompt du groupe"
 }

@@ -51,6 +51,8 @@ const POLICY_SECTIONS = [
           'prompt_setting.enabled': settings['prompt_setting.enabled'],
           'prompt_setting.prompt': settings['prompt_setting.prompt'],
           'prompt_setting.groups': settings['prompt_setting.groups'],
+          'prompt_setting.group_prompts':
+            settings['prompt_setting.group_prompts'],
         }}
       />
     ),

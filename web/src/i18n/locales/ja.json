@@ -8188,5 +8188,11 @@
   "Prepended prompt": "先頭に追加するプロンプト",
   "Enter the prompt prepended at the top": "先頭に追加するプロンプトを入力してください",
   "Inserted at the very top of the system prompt; existing system content stays below it.": "システムプロンプトの先頭に挿入され、既存のシステム内容はその下に残ります。",
-  "Save prompt injection": "プロンプト注入を保存"
+  "Save prompt injection": "プロンプト注入を保存",
+  "Per-group prompts": "グループ別プロンプト",
+  "A per-group prompt overrides the default prompt for that group.": "グループ別プロンプトはそのグループの既定プロンプトを上書きします。",
+  "Add group prompt": "グループプロンプトを追加",
+  "No per-group prompts configured.": "グループ別プロンプトは設定されていません。",
+  "Group name": "グループ名",
+  "Remove group prompt": "グループプロンプトを削除"
 }

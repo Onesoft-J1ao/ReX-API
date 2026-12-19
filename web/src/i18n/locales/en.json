@@ -8254,5 +8254,11 @@
   "Prepended prompt": "Prepended prompt",
   "Enter the prompt prepended at the top": "Enter the prompt prepended at the top",
   "Inserted at the very top of the system prompt; existing system content stays below it.": "Inserted at the very top of the system prompt; existing system content stays below it.",
-  "Save prompt injection": "Save prompt injection"
+  "Save prompt injection": "Save prompt injection",
+  "Per-group prompts": "Per-group prompts",
+  "A per-group prompt overrides the default prompt for that group.": "A per-group prompt overrides the default prompt for that group.",
+  "Add group prompt": "Add group prompt",
+  "No per-group prompts configured.": "No per-group prompts configured.",
+  "Group name": "Group name",
+  "Remove group prompt": "Remove group prompt"
 }

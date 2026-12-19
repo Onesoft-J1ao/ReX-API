@@ -8199,5 +8199,11 @@
   "Prepended prompt": "前置提示詞",
   "Enter the prompt prepended at the top": "輸入要插入到最頂端的提示詞",
   "Inserted at the very top of the system prompt; existing system content stays below it.": "插入到系統提示詞的最頂端，原有的系統提示詞保留在其下方。",
-  "Save prompt injection": "儲存提示詞注入"
+  "Save prompt injection": "儲存提示詞注入",
+  "Per-group prompts": "單分組提示詞",
+  "A per-group prompt overrides the default prompt for that group.": "單分組提示詞會覆蓋該分組的預設提示詞。",
+  "Add group prompt": "新增分組提示詞",
+  "No per-group prompts configured.": "尚未設定單分組提示詞。",
+  "Group name": "分組名稱",
+  "Remove group prompt": "移除分組提示詞"
 }

@@ -8188,5 +8188,11 @@
   "Prepended prompt": "Добавляемый промпт",
   "Enter the prompt prepended at the top": "Введите промпт, добавляемый в начало",
   "Inserted at the very top of the system prompt; existing system content stays below it.": "Вставляется в самое начало системного промпта; существующее содержимое остаётся ниже.",
-  "Save prompt injection": "Сохранить внедрение промпта"
+  "Save prompt injection": "Сохранить внедрение промпта",
+  "Per-group prompts": "Промпты по группам",
+  "A per-group prompt overrides the default prompt for that group.": "Промпт для группы заменяет промпт по умолчанию для этой группы.",
+  "Add group prompt": "Добавить промпт группы",
+  "No per-group prompts configured.": "Промпты по группам не настроены.",
+  "Group name": "Название группы",
+  "Remove group prompt": "Удалить промпт группы"
 }
